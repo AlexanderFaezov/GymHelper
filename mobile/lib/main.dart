@@ -1,14 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:pulseup/core/storage/local_storage.dart';
-import 'package:pulseup/core/theme/app_theme.dart';
-import 'features/auth/bloc/auth_bloc.dart';
-import 'features/auth/data/auth_repository.dart';
-import 'features/auth/presentation/login_screen.dart';
-import 'features/navigation/main_navigation_screen.dart';
-import 'features/onboarding/presentation/onboarding_screen.dart';
-import 'package:pulseup/shared/widgets/animated_mesh_gradient.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -31,96 +23,65 @@ class PulseUpApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiRepositoryProvider(
-      providers: [
-        RepositoryProvider(create: (_) => AuthRepository()),
-      ],
-      child: MultiBlocProvider(
-        providers: [
-          BlocProvider(
-            create: (context) => AuthBloc(
-              authRepository: context.read<AuthRepository>(),
-            )..add(AuthCheckRequested()),
-          ),
-        ],
-        child: MaterialApp(
-          title: 'PulseUp',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.darkLiquidGlassTheme,
-          home: const RootScreen(),
-        ),
+    return MaterialApp(
+      title: 'PulseUp Fitness',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData.dark().copyWith(
+        scaffoldBackgroundColor: const Color(0xFF0F1115),
       ),
+      home: const WebPrototypeScreen(),
     );
   }
 }
 
-class RootScreen extends StatefulWidget {
-  const RootScreen({super.key});
+class WebPrototypeScreen extends StatefulWidget {
+  const WebPrototypeScreen({super.key});
 
   @override
-  State<RootScreen> createState() => _RootScreenState();
+  State<WebPrototypeScreen> createState() => _WebPrototypeScreenState();
 }
 
-class _RootScreenState extends State<RootScreen> {
-  bool _isOnboardingDone = false;
-  bool _isCheckingOnboarding = true;
+class _WebPrototypeScreenState extends State<WebPrototypeScreen> {
+  late final WebViewController _controller;
+  bool _isLoading = true;
 
   @override
   void initState() {
     super.initState();
-    _checkOnboarding();
-  }
-
-  Future<void> _checkOnboarding() async {
-    final done = await LocalStorage.isOnboardingCompleted();
-    setState(() {
-      _isOnboardingDone = done;
-      _isCheckingOnboarding = false;
-    });
+    _controller = WebViewController()
+      ..setJavaScriptMode(JavaScriptMode.unrestricted)
+      ..setBackgroundColor(const Color(0xFF0F1115))
+      ..setNavigationDelegate(
+        NavigationDelegate(
+          onPageFinished: (String url) {
+            if (mounted) {
+              setState(() {
+                _isLoading = false;
+              });
+            }
+          },
+        ),
+      )
+      ..loadFlutterAsset('assets/prototype/index.html');
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isCheckingOnboarding) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-
-    return BlocBuilder<AuthBloc, AuthState>(
-      builder: (context, state) {
-        Widget screen;
-
-        if (state is AuthAuthenticated) {
-          if (!_isOnboardingDone) {
-            screen = OnboardingScreen(
-              onCompleted: () {
-                setState(() {
-                  _isOnboardingDone = true;
-                });
-              },
-            );
-          } else {
-            screen = const MainNavigationScreen();
-          }
-        } else if (state is AuthUnauthenticated || state is AuthFailure) {
-          screen = const LoginScreen();
-        } else {
-          screen = const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        // Wrap in deep sapphire mesh gradient background
-        return Stack(
+    return Scaffold(
+      backgroundColor: const Color(0xFF0F1115),
+      body: SafeArea(
+        top: false,
+        bottom: false,
+        child: Stack(
           children: [
-            Positioned.fill(
-              child: AnimatedMeshGradient(),
-            ),
-            screen,
+            WebViewWidget(controller: _controller),
+            if (_isLoading)
+              const Center(
+                child: CircularProgressIndicator(color: Color(0xFF22E57C)),
+              ),
           ],
-        );
-      },
+        ),
+      ),
     );
   }
 }
