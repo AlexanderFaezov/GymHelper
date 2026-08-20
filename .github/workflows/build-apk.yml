@@ -27,13 +27,10 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Generate Android Native Platform & Install Dependencies
+      - name: Install Dependencies
         run: |
           cd mobile
-          flutter create . --org com.pulseup.app --platforms android
           flutter pub get
-          sed -i 's/minSdkVersion flutter.minSdkVersion/minSdkVersion 21/g' android/app/build.gradle || true
-          sed -i 's/minSdk = flutter.minSdkVersion/minSdk = 21/g' android/app/build.gradle || true
 
       - name: Build Release APK
         run: |
