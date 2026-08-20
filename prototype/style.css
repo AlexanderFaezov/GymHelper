@@ -4050,13 +4050,12 @@ body {
 }
 
 .alt-card-action-chip {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--neon-lime);
-  background: rgba(184, 245, 38, 0.1);
-  padding: 2px 6px;
-  border-radius: 6px;
-  border: 1px solid rgba(184, 245, 38, 0.25);
+  background: transparent;
+  padding: 0;
+  border: none;
 }
 
 .detail-modal-footer {

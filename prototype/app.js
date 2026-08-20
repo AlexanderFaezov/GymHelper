@@ -1749,7 +1749,13 @@ function openExerciseDetail(ex) {
       // Option 2: Truly seamless infinite carousel via Dynamic DOM Node Relocation
       const baseAlts = alternatives.slice(0, 15);
 
-      altBox.innerHTML = baseAlts.map(alt => {
+      // Pre-rotate so the last item is placed before the first item in the DOM
+      // This allows immediate left scrolling from moment 1!
+      const rotatedList = baseAlts.length > 1
+        ? [baseAlts[baseAlts.length - 1], ...baseAlts.slice(0, baseAlts.length - 1)]
+        : baseAlts;
+
+      altBox.innerHTML = rotatedList.map(alt => {
         const altIcon = equipmentIcons[alt.equipment] || '🏋️';
         const altEquip = equipmentLabels[alt.equipment] || alt.equipment;
         const altPreviewHtml = alt.image
@@ -1775,6 +1781,15 @@ function openExerciseDetail(ex) {
       if (altContainer) {
         initAltCarouselDrag(altContainer, altBox);
 
+        const cardStep = 274; // 260px card + 14px gap
+
+        // Start at index 1 so exercise #1 is centered, but left scrolling is instantly active!
+        setTimeout(() => {
+          altContainer.style.scrollBehavior = 'auto';
+          altContainer.scrollLeft = cardStep;
+          setTimeout(() => { altContainer.style.scrollBehavior = 'smooth'; }, 50);
+        }, 20);
+
         // Responsive 1-card step per mouse wheel tick
         let wheelThrottle = false;
         altContainer.onwheel = (e) => {
@@ -1785,21 +1800,19 @@ function openExerciseDetail(ex) {
             wheelThrottle = true;
             setTimeout(() => { wheelThrottle = false; }, 140);
 
-            const cardWidth = 274; // 260px card + 14px gap
             const direction = delta > 0 ? 1 : -1;
             const currentScroll = altContainer.scrollLeft;
-            const currentIndex = Math.round(currentScroll / cardWidth);
+            const currentIndex = Math.round(currentScroll / cardStep);
             const targetIndex = currentIndex + direction;
 
             altContainer.scrollTo({
-              left: Math.max(0, targetIndex * cardWidth),
+              left: Math.max(0, targetIndex * cardStep),
               behavior: 'smooth'
             });
           }
         };
 
         // 100% Seam-Free Dynamic DOM Relocation on scroll
-        const cardStep = 274; // 260px card + 14px gap
         let ticking = false;
 
         altContainer.onscroll = () => {
