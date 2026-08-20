@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/glass_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/glass_colors.dart';
 import '../../../shared/widgets/glass_card.dart';
 import '../../../shared/widgets/glass_button.dart';
 import '../data/workout_model.dart';

@@ -1,7 +1,7 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/glass_colors.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/glass_colors.dart';
 import '../../../shared/widgets/glass_card.dart';
 import '../data/analytics_model.dart';
 import '../data/analytics_repository.dart';
