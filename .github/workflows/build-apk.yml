@@ -37,6 +37,7 @@ jobs:
           echo "flutter.buildMode=release" >> mobile/android/local.properties
           echo "flutter.versionName=1.0.0" >> mobile/android/local.properties
           echo "flutter.versionCode=1" >> mobile/android/local.properties
+          cp mobile/android/local.properties mobile/android/app/local.properties
 
       - name: Install dependencies
         run: |
@@ -46,7 +47,7 @@ jobs:
       - name: Build Release APK
         run: |
           cd mobile
-          flutter build apk --release --no-tree-shake-icons
+          flutter build apk --release --no-tree-shake-icons --verbose
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
