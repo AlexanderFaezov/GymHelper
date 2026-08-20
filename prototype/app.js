@@ -1733,8 +1733,8 @@ function openExerciseDetail(ex) {
     }
 
     if (alternatives.length > 0) {
-      // 1. Take top 6 alternatives and repeat 3 times for a seamless pseudo-infinite loop
-      const baseAlts = alternatives.slice(0, 6);
+      // Include ALL matching alternative exercises from database, repeated 3 times for infinite circular scroll
+      const baseAlts = alternatives;
       const loopList = [...baseAlts, ...baseAlts, ...baseAlts];
 
       altBox.innerHTML = loopList.map(alt => {
