@@ -3926,8 +3926,9 @@ body {
   scrollbar-width: none;
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
   border-radius: 20px;
-  padding: 8px 4px 12px;
+  padding: 8px 0 12px;
   cursor: grab;
   user-select: none;
   -webkit-user-select: none;
@@ -3936,6 +3937,7 @@ body {
 .alt-carousel-container.is-dragging {
   cursor: grabbing !important;
   scroll-behavior: auto !important;
+  scroll-snap-type: none !important;
 }
 
 .alt-carousel-container::-webkit-scrollbar {
@@ -3947,11 +3949,12 @@ body {
   gap: 12px;
   width: max-content;
   align-items: stretch;
-  padding: 0 4px;
+  padding: 0 calc(50% - 82.5px);
 }
 
 .alt-carousel-card {
   width: 165px;
+  scroll-snap-align: center;
   background: var(--bg-card);
   border: 1.5px solid rgba(255, 255, 255, 0.07);
   border-radius: 20px;
