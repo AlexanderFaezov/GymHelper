@@ -1583,32 +1583,31 @@ body {
 /* ── Playful Micro-Animations for Center Neon Lime (+) Button ── */
 @keyframes ballBounce {
   0% {
-    transform: translateY(0) scale(1, 1);
+    transform: translate3d(0, 0, 0) scale(1, 1);
   }
 
   14% {
-    transform: translateY(4px) scale(1.24, 0.76);
+    transform: translate3d(0, 4px, 0) scale(1.24, 0.76);
   }
 
   45% {
-    transform: translateY(-24px) scale(0.84, 1.22);
-    box-shadow: 0 24px 40px rgba(184, 245, 38, 0.75), 0 8px 18px rgba(0, 0, 0, 0.8);
+    transform: translate3d(0, -24px, 0) scale(0.84, 1.22);
   }
 
   68% {
-    transform: translateY(3px) scale(1.14, 0.88);
+    transform: translate3d(0, 3px, 0) scale(1.14, 0.88);
   }
 
   82% {
-    transform: translateY(-8px) scale(0.95, 1.06);
+    transform: translate3d(0, -8px, 0) scale(0.95, 1.06);
   }
 
   92% {
-    transform: translateY(0) scale(1.03, 0.98);
+    transform: translate3d(0, 0, 0) scale(1.03, 0.98);
   }
 
   100% {
-    transform: translateY(0) scale(1, 1);
+    transform: translate3d(0, 0, 0) scale(1, 1);
   }
 }
 
@@ -1618,19 +1617,19 @@ body {
   }
 
   15% {
-    transform: rotate(-24deg) scale(1.16) translateY(-4px);
+    transform: rotate(-24deg) scale(1.16) translate3d(0, -4px, 0);
   }
 
   32% {
-    transform: rotate(22deg) scale(1.16) translateY(-4px);
+    transform: rotate(22deg) scale(1.16) translate3d(0, -4px, 0);
   }
 
   50% {
-    transform: rotate(-14deg) scale(1.08) translateY(-2px);
+    transform: rotate(-14deg) scale(1.08) translate3d(0, -2px, 0);
   }
 
   68% {
-    transform: rotate(10deg) scale(1.04) translateY(-1px);
+    transform: rotate(10deg) scale(1.04) translate3d(0, -1px, 0);
   }
 
   85% {
@@ -1644,48 +1643,42 @@ body {
 
 @keyframes energyPop {
   0% {
-    transform: scale(1);
-    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4);
+    transform: scale3d(1, 1, 1);
   }
 
   30% {
-    transform: scale(1.36);
-    box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), 0 16px 36px rgba(0, 0, 0, 0.85);
+    transform: scale3d(1.36, 1.36, 1);
   }
 
   55% {
-    transform: scale(0.88);
+    transform: scale3d(0.88, 0.88, 1);
   }
 
   75% {
-    transform: scale(1.16);
+    transform: scale3d(1.16, 1.16, 1);
   }
 
   90% {
-    transform: scale(0.97);
+    transform: scale3d(0.97, 0.97, 1);
   }
 
   100% {
-    transform: scale(1);
-    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4);
+    transform: scale3d(1, 1, 1);
   }
 }
 
 /* Turbine Spin: Button floats gently up while shadow stays naturally grounded, icon spins smoothly 360 */
 @keyframes turbineFloat {
   0% {
-    transform: translateY(0) scale(1);
-    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 
   45% {
-    transform: translateY(-12px) scale(1.14);
-    box-shadow: 0 22px 36px rgba(184, 245, 38, 0.75), 0 6px 14px rgba(0, 0, 0, 0.8);
+    transform: translate3d(0, -12px, 0) scale(1.14);
   }
 
   100% {
-    transform: translateY(0) scale(1);
-    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -1705,20 +1698,19 @@ body {
   }
 
   25% {
-    transform: scale3d(1.36, 0.68, 1) translateY(4px);
+    transform: scale3d(1.36, 0.68, 1) translate3d(0, 4px, 0);
   }
 
   45% {
-    transform: scale3d(0.72, 1.34, 1) translateY(-14px);
-    box-shadow: 0 20px 32px rgba(184, 245, 38, 0.6);
+    transform: scale3d(0.72, 1.34, 1) translate3d(0, -14px, 0);
   }
 
   65% {
-    transform: scale3d(1.18, 0.84, 1) translateY(2px);
+    transform: scale3d(1.18, 0.84, 1) translate3d(0, 2px, 0);
   }
 
   82% {
-    transform: scale3d(0.94, 1.06, 1) translateY(-2px);
+    transform: scale3d(0.94, 1.06, 1) translate3d(0, -2px, 0);
   }
 
   100% {
@@ -1729,53 +1721,46 @@ body {
 /* Double Cardio Heartbeat Pulse: lub-dub rhythmic vitality */
 @keyframes cardioHeartbeat {
   0% {
-    transform: scale(1);
-    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: scale3d(1, 1, 1);
   }
 
   14% {
-    transform: scale(1.22);
-    box-shadow: 0 0 35px rgba(184, 245, 38, 0.85), 0 10px 20px rgba(0, 0, 0, 0.7);
+    transform: scale3d(1.22, 1.22, 1);
   }
 
   28% {
-    transform: scale(1.02);
+    transform: scale3d(1.02, 1.02, 1);
   }
 
   42% {
-    transform: scale(1.3);
-    box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), 0 14px 28px rgba(0, 0, 0, 0.8);
+    transform: scale3d(1.3, 1.3, 1);
   }
 
   68% {
-    transform: scale(0.96);
+    transform: scale3d(0.96, 0.96, 1);
   }
 
   85% {
-    transform: scale(1.03);
+    transform: scale3d(1.03, 1.03, 1);
   }
 
   100% {
-    transform: scale(1);
-    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: scale3d(1, 1, 1);
   }
 }
 
 /* Zero-G Floating Levitation: pure continuous sinusoidal breath into air and back */
 @keyframes zeroGFloat {
   0% {
-    transform: translateY(0) scale(1);
-    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 
   50% {
-    transform: translateY(-16px) scale(1.08);
-    box-shadow: 0 24px 38px rgba(184, 245, 38, 0.68), 0 8px 18px rgba(0, 0, 0, 0.75);
+    transform: translate3d(0, -16px, 0) scale(1.08);
   }
 
   100% {
-    transform: translateY(0) scale(1);
-    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
