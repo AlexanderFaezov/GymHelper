@@ -1733,11 +1733,10 @@ function openExerciseDetail(ex) {
     }
 
     if (alternatives.length > 0) {
-      // Repeat max 5 items 3 times for a lightweight infinite circular scroll
-      const limitedAlts = alternatives.slice(0, 5);
-      const loopList = [...limitedAlts, ...limitedAlts, ...limitedAlts];
+      // Clean single list of alternatives (up to 10 max) matching calendar strip behavior
+      const listToRender = alternatives.slice(0, 10);
 
-      altBox.innerHTML = loopList.map(alt => {
+      altBox.innerHTML = listToRender.map(alt => {
         const altIcon = equipmentIcons[alt.equipment] || '🏋️';
         const altEquip = equipmentLabels[alt.equipment] || alt.equipment;
         const altPreviewHtml = alt.image
@@ -1760,43 +1759,16 @@ function openExerciseDetail(ex) {
         `;
       }).join('');
 
-      // Setup seamless infinite scroll and drag controller
       if (altContainer) {
         initAltCarouselDrag(altContainer, altBox);
 
-        // Enable smooth horizontal mouse wheel scrolling
+        // Smooth horizontal mouse wheel scroll
         altContainer.onwheel = (e) => {
           if (e.deltaY !== 0) {
             e.preventDefault();
             altContainer.scrollLeft += e.deltaY * 1.15;
           }
         };
-
-        setTimeout(() => {
-          const singleSetWidth = altBox.scrollWidth / 3;
-          if (singleSetWidth > 0) {
-            altContainer.scrollLeft = singleSetWidth;
-
-            let altScrollTicking = false;
-            altContainer.onscroll = () => {
-              if (!altScrollTicking) {
-                requestAnimationFrame(() => {
-                  const currentScroll = altContainer.scrollLeft;
-                  const unitWidth = altBox.scrollWidth / 3;
-                  if (unitWidth > 0) {
-                    if (currentScroll < 40) {
-                      altContainer.scrollLeft = unitWidth + currentScroll;
-                    } else if (currentScroll > unitWidth * 2 - 40) {
-                      altContainer.scrollLeft = currentScroll - unitWidth;
-                    }
-                  }
-                  altScrollTicking = false;
-                });
-                altScrollTicking = true;
-              }
-            };
-          }
-        }, 60);
       }
     } else {
       altBox.innerHTML = '<div style="color: var(--text-muted); font-size: 12px; padding: 12px;">Альтернатив не найдено.</div>';
@@ -1805,116 +1777,43 @@ function openExerciseDetail(ex) {
 
   // Reset scroll to top
   const scrollBody = document.getElementById('detail-modal-content');
-  if (scrollBody) scrollTop = 0;
+  if (scrollBody) scrollBody.scrollTop = 0;
 
   modal.classList.add('open');
 }
 
-let altSnapAnimationId = null;
-
-function smoothSnapToCenter(container, targetLeft, duration = 320) {
-  if (!container) return;
-  if (altSnapAnimationId) {
-    cancelAnimationFrame(altSnapAnimationId);
-    altSnapAnimationId = null;
-  }
-
-  const startLeft = container.scrollLeft;
-  const distance = targetLeft - startLeft;
-  if (Math.abs(distance) < 0.5) return;
-
-  const startTime = performance.now();
-
-  function easeOutCubic(t) {
-    return 1 - Math.pow(1 - t, 3);
-  }
-
-  function step(now) {
-    const elapsed = now - startTime;
-    const progress = Math.min(1, elapsed / duration);
-    const eased = easeOutCubic(progress);
-
-    container.scrollLeft = startLeft + distance * eased;
-
-    if (progress < 1) {
-      altSnapAnimationId = requestAnimationFrame(step);
-    } else {
-      container.scrollLeft = targetLeft;
-      altSnapAnimationId = null;
-    }
-  }
-
-  altSnapAnimationId = requestAnimationFrame(step);
-}
-
 function initAltCarouselDrag(container, track) {
-  if (!container || !track) return;
-
-  // On touch devices, native CSS scroll-snap handles 60/120fps centering natively
-  const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-  if (isTouchDevice) return;
+  if (!container || !track || container.dataset.dragScrollInit) return;
+  container.dataset.dragScrollInit = 'true';
 
   let isDown = false;
-  let startX = 0;
-  let scrollLeftStart = 0;
-  let hasDragged = false;
-  let lastX = 0;
-  let lastTime = 0;
-  let velocityX = 0;
+  let startX;
+  let scrollLeft;
 
-  const onPointerDown = (e) => {
-    if (altSnapAnimationId) {
-      cancelAnimationFrame(altSnapAnimationId);
-      altSnapAnimationId = null;
-    }
+  container.addEventListener('mousedown', (e) => {
     isDown = true;
-    hasDragged = false;
-    const pageX = e.pageX !== undefined ? e.pageX : (e.touches && e.touches[0] ? e.touches[0].pageX : 0);
-    startX = pageX - container.offsetLeft;
-    lastX = pageX;
-    lastTime = performance.now();
-    velocityX = 0;
-    scrollLeftStart = container.scrollLeft;
-    container.classList.add('dragging');
-  };
+    container.classList.add('is-dragging');
+    startX = e.pageX - container.offsetLeft;
+    scrollLeft = container.scrollLeft;
+  });
 
-  const onPointerMove = (e) => {
-    if (!isDown) return;
-    const pageX = e.pageX !== undefined ? e.pageX : (e.touches && e.touches[0] ? e.touches[0].pageX : 0);
-    const now = performance.now();
-    const dt = Math.max(1, now - lastTime);
-    const dx = pageX - lastX;
-    velocityX = dx / dt;
-    lastX = pageX;
-    lastTime = now;
-
-    const currentX = pageX - container.offsetLeft;
-    const walk = (currentX - startX) * 1.15;
-    if (Math.abs(walk) > 4) {
-      hasDragged = true;
-    }
-    container.scrollLeft = scrollLeftStart - walk;
-  };
-
-  const onPointerUp = () => {
-    if (!isDown) return;
+  container.addEventListener('mouseleave', () => {
     isDown = false;
-    container.classList.remove('dragging');
+    container.classList.remove('is-dragging');
+  });
 
-    const cardWidth = 192;
-    const currentScroll = container.scrollLeft;
-    const projectedScroll = currentScroll - velocityX * 180;
-    const targetIndex = Math.round(projectedScroll / cardWidth);
-    const targetLeft = Math.max(0, targetIndex * cardWidth);
+  container.addEventListener('mouseup', () => {
+    isDown = false;
+    container.classList.remove('is-dragging');
+  });
 
-    smoothSnapToCenter(container, targetLeft, 320);
-  };
-
-  container.onmousedown = onPointerDown;
-  container.onmousemove = onPointerMove;
-  container.onmouseup = onPointerUp;
-  container.onmouseleave = onPointerUp;
-  container.ondragstart = (e) => { e.preventDefault(); return false; };
+  container.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - container.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    container.scrollLeft = scrollLeft - walk;
+  });
 }
 
 function scrollAltCarousel(delta) {
