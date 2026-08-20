@@ -152,10 +152,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
                           BlocBuilder<AuthBloc, AuthState>(
                             builder: (context, state) {
-                              return GlassButton(
-                                text: 'Войти',
-                                isLoading: state is AuthLoading,
-                                onPressed: _onLogin,
+                              return Column(
+                                children: [
+                                  GlassButton(
+                                    text: 'Войти',
+                                    isLoading: state is AuthLoading,
+                                    onPressed: _onLogin,
+                                  ),
+                                  const SizedBox(height: 12),
+                                  GlassButton(
+                                    text: '⚡ Демо-режим (без сервера)',
+                                    isSecondary: true,
+                                    onPressed: () {
+                                      context.read<AuthBloc>().add(
+                                            const AuthLoginSubmitted(
+                                              username: 'demo_user',
+                                              password: 'demo_password',
+                                            ),
+                                          );
+                                    },
+                                  ),
+                                ],
                               );
                             },
                           ),
