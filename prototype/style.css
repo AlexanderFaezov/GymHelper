@@ -229,6 +229,7 @@ body {
     opacity: 0.35;
     transform: translateX(70px);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -240,6 +241,7 @@ body {
     opacity: 1;
     transform: translateX(0);
   }
+
   to {
     opacity: 0;
     transform: translateX(-70px);
@@ -277,8 +279,13 @@ body {
 }
 
 @keyframes heroInFlightSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 .flying-neon-hero-plus::after {
@@ -291,8 +298,15 @@ body {
 }
 
 @keyframes heroCometPulse {
-  0% { transform: scale(1); opacity: 0.7; }
-  100% { transform: scale(1.4); opacity: 1; }
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+
+  100% {
+    transform: scale(1.4);
+    opacity: 1;
+  }
 }
 
 /* ── Target Button Impact Shockwave ── */
@@ -303,10 +317,25 @@ body {
 }
 
 @keyframes targetImpactShock {
-  0% { transform: scale(0.96); box-shadow: 0 0 0 rgba(184, 245, 38, 0.9); }
-  35% { transform: scale(1.05); box-shadow: 0 0 36px rgba(184, 245, 38, 0.85), 0 0 0 8px rgba(184, 245, 38, 0.3); }
-  70% { transform: scale(0.99); box-shadow: 0 0 18px rgba(184, 245, 38, 0.4); }
-  100% { transform: scale(1); box-shadow: var(--shadow-card); }
+  0% {
+    transform: scale(0.96);
+    box-shadow: 0 0 0 rgba(184, 245, 38, 0.9);
+  }
+
+  35% {
+    transform: scale(1.05);
+    box-shadow: 0 0 36px rgba(184, 245, 38, 0.85), 0 0 0 8px rgba(184, 245, 38, 0.3);
+  }
+
+  70% {
+    transform: scale(0.99);
+    box-shadow: 0 0 18px rgba(184, 245, 38, 0.4);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: var(--shadow-card);
+  }
 }
 
 .btn-add-exercise-main.hero-impact-pulse .add-btn-icon-box {
@@ -314,9 +343,18 @@ body {
 }
 
 @keyframes targetIconPop {
-  0% { transform: scale(0.75); }
-  45% { transform: scale(1.4); box-shadow: 0 0 25px rgba(184, 245, 38, 1); }
-  100% { transform: scale(1); }
+  0% {
+    transform: scale(0.75);
+  }
+
+  45% {
+    transform: scale(1.4);
+    box-shadow: 0 0 25px rgba(184, 245, 38, 1);
+  }
+
+  100% {
+    transform: scale(1);
+  }
 }
 
 .scroll-body {
@@ -953,9 +991,12 @@ body {
 }
 
 @keyframes mascotHourglassFloat {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px);
   }
+
   50% {
     transform: translateY(-2px);
   }
@@ -967,6 +1008,7 @@ body {
 }
 
 @keyframes giantBtnSandWeight {
+
   /* Half 1: Sand Drains (0-30%), button sinks strictly downward by +4px under gravity */
   0% {
     transform: translateY(0px);
@@ -974,12 +1016,15 @@ body {
       0 10px 24px rgba(184, 245, 38, 0.4),
       0 4px 12px rgba(0, 0, 0, 0.6);
   }
-  28%, 36% {
+
+  28%,
+  36% {
     transform: translateY(4px);
     box-shadow:
       0 4px 12px rgba(184, 245, 38, 0.55),
       0 2px 6px rgba(0, 0, 0, 0.75);
   }
+
   /* Hourglass Flips 180° (36-48%): Weight shifts up, button lifts with buoyancy float to -2.5px */
   44% {
     transform: translateY(-2.5px);
@@ -987,9 +1032,11 @@ body {
       0 16px 32px rgba(184, 245, 38, 0.75),
       0 6px 16px rgba(0, 0, 0, 0.75);
   }
+
   48% {
     transform: translateY(0.5px);
   }
+
   50% {
     transform: translateY(0px);
     box-shadow:
@@ -998,12 +1045,14 @@ body {
   }
 
   /* Half 2: Sand Drains again (50-80%), button sinks down +4px */
-  78%, 86% {
+  78%,
+  86% {
     transform: translateY(4px);
     box-shadow:
       0 4px 12px rgba(184, 245, 38, 0.55),
       0 2px 6px rgba(0, 0, 0, 0.75);
   }
+
   /* Hourglass Flips 360° (86-98%): Buoyancy float to -2.5px, then smooth landing */
   94% {
     transform: translateY(-2.5px);
@@ -1011,9 +1060,11 @@ body {
       0 16px 32px rgba(184, 245, 38, 0.75),
       0 6px 16px rgba(0, 0, 0, 0.75);
   }
+
   98% {
     transform: translateY(0.5px);
   }
+
   100% {
     transform: translateY(0px);
     box-shadow:
@@ -1031,31 +1082,41 @@ body {
 
 /* Glass Frame Rotation: 0° -> 180° in Half 1, 180° -> 360° (0°) in Half 2 */
 @keyframes mascotHourglassTurn {
-  0%, 36% {
+
+  0%,
+  36% {
     transform: rotate(0deg);
     filter: drop-shadow(0 0 0px transparent);
   }
+
   39% {
     transform: rotate(0deg);
   }
+
   45% {
     transform: rotate(180deg);
     filter: drop-shadow(0 0 8px rgba(184, 245, 38, 0.85));
   }
+
   48% {
     transform: rotate(180deg);
   }
-  50%, 86% {
+
+  50%,
+  86% {
     transform: rotate(180deg);
     filter: drop-shadow(0 0 0px transparent);
   }
+
   89% {
     transform: rotate(180deg);
   }
+
   95% {
     transform: rotate(360deg);
     filter: drop-shadow(0 0 8px rgba(184, 245, 38, 0.85));
   }
+
   98% {
     transform: rotate(360deg);
   }
@@ -1078,6 +1139,7 @@ body {
     transform: scale(1);
     opacity: 1;
   }
+
   100% {
     transform: scale(4.2);
     opacity: 0;
@@ -1103,9 +1165,11 @@ body {
     transform: rotate(var(--angle)) translateY(0) scale(1);
     opacity: 1;
   }
+
   70% {
     opacity: 1;
   }
+
   100% {
     transform: rotate(var(--angle)) translateY(calc(-1 * var(--dist))) scale(0.2);
     opacity: 0;
@@ -1124,19 +1188,27 @@ body {
     transform: scaleY(1);
     opacity: 1;
   }
-  30%, 36% {
+
+  30%,
+  36% {
     transform: scaleY(0);
     opacity: 0;
   }
-  48%, 50% {
+
+  48%,
+  50% {
     transform: scaleY(0);
     opacity: 0;
   }
-  80%, 86% {
+
+  80%,
+  86% {
     transform: scaleY(1);
     opacity: 1;
   }
-  98%, 100% {
+
+  98%,
+  100% {
     transform: scaleY(1);
     opacity: 1;
   }
@@ -1154,19 +1226,27 @@ body {
     transform: scaleY(0);
     opacity: 0;
   }
-  30%, 36% {
+
+  30%,
+  36% {
     transform: scaleY(1);
     opacity: 1;
   }
-  48%, 50% {
+
+  48%,
+  50% {
     transform: scaleY(1);
     opacity: 1;
   }
-  80%, 86% {
+
+  80%,
+  86% {
     transform: scaleY(0);
     opacity: 0;
   }
-  98%, 100% {
+
+  98%,
+  100% {
     transform: scaleY(0);
     opacity: 0;
   }
@@ -1183,22 +1263,30 @@ body {
   0% {
     opacity: 0;
   }
+
   2% {
     opacity: 1;
   }
+
   28% {
     opacity: 1;
   }
-  32%, 50% {
+
+  32%,
+  50% {
     opacity: 0;
   }
+
   52% {
     opacity: 1;
   }
+
   78% {
     opacity: 1;
   }
-  82%, 100% {
+
+  82%,
+  100% {
     opacity: 0;
   }
 }
@@ -1209,16 +1297,24 @@ body {
 }
 
 @keyframes hourglassDropletsVisibility {
-  0%, 32% {
+
+  0%,
+  32% {
     opacity: 1;
   }
-  32.01%, 50% {
+
+  32.01%,
+  50% {
     opacity: 0;
   }
-  50.01%, 82% {
+
+  50.01%,
+  82% {
     opacity: 1;
   }
-  82.01%, 100% {
+
+  82.01%,
+  100% {
     opacity: 0;
   }
 }
@@ -1241,13 +1337,16 @@ body {
     transform: translateY(-2px);
     opacity: 0;
   }
+
   25% {
     opacity: 1;
   }
+
   75% {
     transform: translateY(3px);
     opacity: 1;
   }
+
   100% {
     transform: translateY(5px);
     opacity: 0;
@@ -1310,6 +1409,7 @@ body {
       0 0 16px rgba(184, 245, 38, 0.55),
       0 6px 14px rgba(0, 0, 0, 0.6);
   }
+
   100% {
     transform: scale(1.12);
     box-shadow:
@@ -1342,8 +1442,15 @@ body {
 }
 
 @keyframes celebrationFadeIn {
-  from { opacity: 0; transform: scale(0.95); }
-  to { opacity: 1; transform: scale(1); }
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 .celebration-confetti-canvas {
@@ -1372,8 +1479,15 @@ body {
 }
 
 @keyframes celebrationCardPop {
-  0% { transform: scale(0.7) translateY(30px); opacity: 0; }
-  100% { transform: scale(1) translateY(0); opacity: 1; }
+  0% {
+    transform: scale(0.7) translateY(30px);
+    opacity: 0;
+  }
+
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
 }
 
 .celebration-badge-trophy {
@@ -1385,8 +1499,13 @@ body {
 }
 
 @keyframes trophyBounce {
-  0% { transform: translateY(0) scale(1); }
-  100% { transform: translateY(-8px) scale(1.1); }
+  0% {
+    transform: translateY(0) scale(1);
+  }
+
+  100% {
+    transform: translateY(-8px) scale(1.1);
+  }
 }
 
 .celebration-trophy-glow {
@@ -1399,8 +1518,15 @@ body {
 }
 
 @keyframes trophyGlowPulse {
-  0% { opacity: 0.4; transform: scale(0.8); }
-  100% { opacity: 1; transform: scale(1.3); }
+  0% {
+    opacity: 0.4;
+    transform: scale(0.8);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
 }
 
 .celebration-title {
@@ -1479,64 +1605,183 @@ body {
 
 /* ── Playful Micro-Animations for Center Neon Lime (+) Button ── */
 @keyframes ballBounce {
-  0% { transform: translateY(0) scale(1, 1); }
-  14% { transform: translateY(4px) scale(1.24, 0.76); }
-  45% { transform: translateY(-24px) scale(0.84, 1.22); box-shadow: 0 24px 40px rgba(184, 245, 38, 0.75), 0 8px 18px rgba(0, 0, 0, 0.8); }
-  68% { transform: translateY(3px) scale(1.14, 0.88); }
-  82% { transform: translateY(-8px) scale(0.95, 1.06); }
-  92% { transform: translateY(0) scale(1.03, 0.98); }
-  100% { transform: translateY(0) scale(1, 1); }
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+
+  14% {
+    transform: translateY(4px) scale(1.24, 0.76);
+  }
+
+  45% {
+    transform: translateY(-24px) scale(0.84, 1.22);
+    box-shadow: 0 24px 40px rgba(184, 245, 38, 0.75), 0 8px 18px rgba(0, 0, 0, 0.8);
+  }
+
+  68% {
+    transform: translateY(3px) scale(1.14, 0.88);
+  }
+
+  82% {
+    transform: translateY(-8px) scale(0.95, 1.06);
+  }
+
+  92% {
+    transform: translateY(0) scale(1.03, 0.98);
+  }
+
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
 }
 
 @keyframes playfulWiggle {
-  0% { transform: rotate(0deg) scale(1); }
-  15% { transform: rotate(-24deg) scale(1.16) translateY(-4px); }
-  32% { transform: rotate(22deg) scale(1.16) translateY(-4px); }
-  50% { transform: rotate(-14deg) scale(1.08) translateY(-2px); }
-  68% { transform: rotate(10deg) scale(1.04) translateY(-1px); }
-  85% { transform: rotate(-4deg) scale(1.02); }
-  100% { transform: rotate(0deg) scale(1); }
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  15% {
+    transform: rotate(-24deg) scale(1.16) translateY(-4px);
+  }
+
+  32% {
+    transform: rotate(22deg) scale(1.16) translateY(-4px);
+  }
+
+  50% {
+    transform: rotate(-14deg) scale(1.08) translateY(-2px);
+  }
+
+  68% {
+    transform: rotate(10deg) scale(1.04) translateY(-1px);
+  }
+
+  85% {
+    transform: rotate(-4deg) scale(1.02);
+  }
+
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
 }
 
 @keyframes energyPop {
-  0% { transform: scale(1); box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4); }
-  30% { transform: scale(1.36); box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), 0 16px 36px rgba(0, 0, 0, 0.85); }
-  55% { transform: scale(0.88); }
-  75% { transform: scale(1.16); }
-  90% { transform: scale(0.97); }
-  100% { transform: scale(1); box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4); }
+  0% {
+    transform: scale(1);
+    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4);
+  }
+
+  30% {
+    transform: scale(1.36);
+    box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), 0 16px 36px rgba(0, 0, 0, 0.85);
+  }
+
+  55% {
+    transform: scale(0.88);
+  }
+
+  75% {
+    transform: scale(1.16);
+  }
+
+  90% {
+    transform: scale(0.97);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4);
+  }
 }
 
 /* Turbine Spin: Button floats gently up while shadow stays naturally grounded, icon spins smoothly 360 */
 @keyframes turbineFloat {
-  0% { transform: translateY(0) scale(1); box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6); }
-  45% { transform: translateY(-12px) scale(1.14); box-shadow: 0 22px 36px rgba(184, 245, 38, 0.75), 0 6px 14px rgba(0, 0, 0, 0.8); }
-  100% { transform: translateY(0) scale(1); box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6); }
+  0% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
+
+  45% {
+    transform: translateY(-12px) scale(1.14);
+    box-shadow: 0 22px 36px rgba(184, 245, 38, 0.75), 0 6px 14px rgba(0, 0, 0, 0.8);
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
 }
 
 @keyframes iconGyroSpin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes jellySquish {
-  0% { transform: scale3d(1, 1, 1); }
-  25% { transform: scale3d(1.36, 0.68, 1) translateY(4px); }
-  45% { transform: scale3d(0.72, 1.34, 1) translateY(-14px); box-shadow: 0 20px 32px rgba(184, 245, 38, 0.6); }
-  65% { transform: scale3d(1.18, 0.84, 1) translateY(2px); }
-  82% { transform: scale3d(0.94, 1.06, 1) translateY(-2px); }
-  100% { transform: scale3d(1, 1, 1); }
+  0% {
+    transform: scale3d(1, 1, 1);
+  }
+
+  25% {
+    transform: scale3d(1.36, 0.68, 1) translateY(4px);
+  }
+
+  45% {
+    transform: scale3d(0.72, 1.34, 1) translateY(-14px);
+    box-shadow: 0 20px 32px rgba(184, 245, 38, 0.6);
+  }
+
+  65% {
+    transform: scale3d(1.18, 0.84, 1) translateY(2px);
+  }
+
+  82% {
+    transform: scale3d(0.94, 1.06, 1) translateY(-2px);
+  }
+
+  100% {
+    transform: scale3d(1, 1, 1);
+  }
 }
 
 /* Double Cardio Heartbeat Pulse: lub-dub rhythmic vitality */
 @keyframes cardioHeartbeat {
-  0% { transform: scale(1); box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6); }
-  14% { transform: scale(1.22); box-shadow: 0 0 35px rgba(184, 245, 38, 0.85), 0 10px 20px rgba(0, 0, 0, 0.7); }
-  28% { transform: scale(1.02); }
-  42% { transform: scale(1.3); box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), 0 14px 28px rgba(0, 0, 0, 0.8); }
-  68% { transform: scale(0.96); }
-  85% { transform: scale(1.03); }
-  100% { transform: scale(1); box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6); }
+  0% {
+    transform: scale(1);
+    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
+
+  14% {
+    transform: scale(1.22);
+    box-shadow: 0 0 35px rgba(184, 245, 38, 0.85), 0 10px 20px rgba(0, 0, 0, 0.7);
+  }
+
+  28% {
+    transform: scale(1.02);
+  }
+
+  42% {
+    transform: scale(1.3);
+    box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), 0 14px 28px rgba(0, 0, 0, 0.8);
+  }
+
+  68% {
+    transform: scale(0.96);
+  }
+
+  85% {
+    transform: scale(1.03);
+  }
+
+  100% {
+    transform: scale(1);
+    box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
+  }
 }
 
 /* Zero-G Floating Levitation: pure continuous sinusoidal breath into air and back */
@@ -1545,10 +1790,12 @@ body {
     transform: translateY(0) scale(1);
     box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
   }
+
   50% {
     transform: translateY(-16px) scale(1.08);
     box-shadow: 0 24px 38px rgba(184, 245, 38, 0.68), 0 8px 18px rgba(0, 0, 0, 0.75);
   }
+
   100% {
     transform: translateY(0) scale(1);
     box-shadow: 0 10px 24px rgba(184, 245, 38, 0.4), 0 4px 12px rgba(0, 0, 0, 0.6);
@@ -1613,20 +1860,91 @@ body {
   color: var(--text-white);
 }
 
-.calendar-nav-arrows {
-  display: flex;
+.calendar-month-title.clickable-month-title {
+  cursor: pointer;
+  display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  padding: 6px 12px 6px 14px;
+  margin-left: -6px;
+  border-radius: 20px;
+  color: var(--text-white);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.1px;
+  background: linear-gradient(135deg, rgba(30, 35, 46, 0.9) 0%, rgba(16, 19, 26, 0.95) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(10px);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
 }
 
-.cal-arrow-btn {
-  width: 28px;
-  height: 28px;
+.calendar-month-title.clickable-month-title:hover {
+  background: linear-gradient(135deg, rgba(38, 45, 59, 0.95) 0%, rgba(20, 24, 33, 0.98) 100%);
+  border-color: rgba(184, 245, 38, 0.5);
+  color: var(--neon-lime);
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 18px rgba(184, 245, 38, 0.25);
+}
+
+.calendar-month-title.clickable-month-title:active {
+  transform: scale(0.96);
+  background: rgba(16, 19, 26, 0.95);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+
+.month-chevron-badge {
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.06);
-  border: none;
-  color: var(--text-grey);
-  font-size: 16px;
+  background: rgba(184, 245, 38, 0.12);
+  border: 1px solid rgba(184, 245, 38, 0.3);
+  color: var(--neon-lime);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.calendar-month-title.clickable-month-title:hover .month-chevron-badge {
+  background: var(--neon-lime);
+  color: #0A0C10;
+  border-color: var(--neon-lime);
+  transform: translateY(1px);
+  box-shadow: 0 0 10px rgba(184, 245, 38, 0.4);
+}
+
+/* Full Month Modal Styling */
+.full-cal-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 18px;
+  position: relative;
+  padding: 0;
+  width: 100%;
+}
+
+.full-cal-modal-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin: 0;
+  text-align: center;
+  flex: 0 0 auto;
+  min-width: 140px;
+}
+
+.full-cal-nav-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #FFFFFF;
+  font-size: 18px;
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -1635,9 +1953,133 @@ body {
   transition: all 0.2s ease;
 }
 
-.cal-arrow-btn:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #FFFFFF;
+.full-cal-nav-btn:hover {
+  background: rgba(184, 245, 38, 0.2);
+  border-color: var(--neon-lime);
+  color: var(--neon-lime);
+}
+
+.full-cal-weekdays-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  padding: 0 4px;
+}
+
+.full-cal-carousel-viewport {
+  width: 100%;
+  overflow: hidden;
+  position: relative;
+  border-radius: 14px;
+}
+
+.full-cal-slides-track {
+  display: flex;
+  width: 200%;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.full-cal-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  padding: 4px;
+  width: 50%;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.full-cal-day-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-white);
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.full-cal-day-cell.other-month {
+  opacity: 0.25;
+  background: transparent;
+  border-color: transparent;
+}
+
+.full-cal-day-cell:hover:not(.other-month) {
+  background: rgba(184, 245, 38, 0.12);
+  border-color: rgba(184, 245, 38, 0.4);
+  color: var(--neon-lime);
+  transform: translateY(-2px);
+}
+
+.full-cal-day-cell.is-today {
+  border: 1.5px solid var(--neon-lime);
+  color: var(--neon-lime);
+  box-shadow: 0 0 10px rgba(184, 245, 38, 0.25);
+}
+
+.full-cal-day-cell.is-selected {
+  background: var(--neon-lime);
+  color: #0A0C10;
+  border-color: var(--neon-lime);
+  font-weight: 900;
+  box-shadow: 0 4px 14px rgba(184, 245, 38, 0.4);
+}
+
+.full-cal-day-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--neon-lime);
+  box-shadow: 0 0 6px var(--neon-lime);
+  position: absolute;
+  bottom: 5px;
+}
+
+.full-cal-day-cell.is-selected .full-cal-day-dot {
+  background: #0A0C10;
+  box-shadow: none;
+}
+
+.btn-go-today {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  background: rgba(184, 245, 38, 0.12);
+  border: 1px solid rgba(184, 245, 38, 0.4);
+  border-radius: 20px;
+  color: var(--neon-lime);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  user-select: none;
+}
+
+.btn-go-today:hover {
+  background: var(--neon-lime);
+  color: #0A0C10;
+  box-shadow: 0 0 12px rgba(184, 245, 38, 0.4);
+  transform: translateY(-1px);
+}
+
+.btn-go-today:active {
+  transform: scale(0.95);
 }
 
 .horizontal-calendar-strip {
@@ -1648,6 +2090,14 @@ body {
   margin: -4px -4px -8px;
   scrollbar-width: none;
   scroll-behavior: smooth;
+  cursor: grab;
+  user-select: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.horizontal-calendar-strip.is-dragging {
+  cursor: grabbing !important;
+  scroll-behavior: auto !important;
 }
 
 .horizontal-calendar-strip::-webkit-scrollbar {
@@ -1662,7 +2112,7 @@ body {
   gap: 6px;
   cursor: pointer;
   padding: 2px 0;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.25s ease, filter 0.25s ease;
   user-select: none;
 }
 
@@ -1687,41 +2137,80 @@ body {
   font-size: 13px;
   font-weight: 800;
   color: var(--text-white);
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   position: relative;
   box-sizing: border-box;
 }
 
-/* Today Indicator (When not active) */
-.cal-day-item.is-today .cal-day-name {
-  color: var(--neon-lime);
-  font-weight: 800;
+/* ── PAST DAYS (BRIGHT, READABLE, SOLID HISTORICAL RECORD) ── */
+.cal-day-item.is-past:not(.active) {
+  opacity: 0.85;
+  filter: none;
 }
 
-.cal-day-item.is-today .cal-day-number-circle {
+.cal-day-item.is-past:not(.active) .cal-day-name {
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 600;
+}
+
+.cal-day-item.is-past:not(.active) .cal-day-number-circle {
+  background: rgba(255, 255, 255, 0.08);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cal-day-item.is-past:not(.active):hover {
+  opacity: 1;
+  transform: translateY(-1px);
+}
+
+/* ── FUTURE DAYS (SOFT, TRANSLUCENT, DASHED OUTLINE) ── */
+.cal-day-item.is-future:not(.active):not(.is-today) {
+  opacity: 0.38;
+  filter: grayscale(20%);
+}
+
+.cal-day-item.is-future:not(.active):not(.is-today) .cal-day-name {
+  color: rgba(255, 255, 255, 0.4);
+  font-weight: 500;
+}
+
+.cal-day-item.is-future:not(.active):not(.is-today) .cal-day-number-circle {
+  background: rgba(255, 255, 255, 0.02);
+  color: rgba(255, 255, 255, 0.5);
+  border: 1px dashed rgba(255, 255, 255, 0.14);
+}
+
+.cal-day-item.is-future:not(.active):not(.is-today):hover {
+  opacity: 0.85;
+  filter: grayscale(0%);
+  transform: translateY(-1px);
+}
+
+/* ── TODAY INDICATOR (WHEN NOT ACTIVE) ── */
+.cal-day-item.is-today:not(.active) {
+  opacity: 0.95;
+  filter: none;
+}
+
+.cal-day-item.is-today:not(.active) .cal-day-name {
+  color: var(--neon-lime);
+  font-weight: 700;
+}
+
+.cal-day-item.is-today:not(.active) .cal-day-number-circle {
   border: 1.5px solid rgba(184, 245, 38, 0.85);
   box-shadow: 0 0 10px rgba(184, 245, 38, 0.3);
+  background: rgba(184, 245, 38, 0.06);
+  color: #FFFFFF;
 }
 
-/* Future Unselected Days */
-.cal-day-item.is-future:not(.active) {
-  opacity: 0.45;
-}
-
-.cal-day-item.is-future:not(.active) .cal-day-number-circle {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px dashed rgba(255, 255, 255, 0.15);
-}
-
-.cal-day-item.is-future:hover {
-  opacity: 0.85;
-}
-
-/* ── SELECTED / ACTIVE DAY (100% OPAQUE & BRIGHT NEON HIGHLIGHT) ── */
+/* ── SELECTED / ACTIVE DAY (BRIGHT HIGH-CONTRAST FOCUS) ── */
 .cal-day-item.active {
   opacity: 1 !important;
-  transform: translateY(-2px);
+  filter: none !important;
+  transform: translateY(-2px) scale(1.05);
 }
 
 .cal-day-item.active .cal-day-name {
@@ -1734,7 +2223,7 @@ body {
   color: #0A0C10 !important;
   font-weight: 900 !important;
   border: none !important;
-  box-shadow: 0 0 16px rgba(184, 245, 38, 0.7), 0 4px 12px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: 0 0 18px rgba(184, 245, 38, 0.75), 0 4px 12px rgba(0, 0, 0, 0.5) !important;
 }
 
 /* Event indicator dot */
@@ -1865,10 +2354,10 @@ body {
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-card);
-  transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1), 
-              opacity 0.28s ease, 
-              margin-bottom 0.32s ease, 
-              transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 0.28s ease,
+    margin-bottom 0.32s ease,
+    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity, max-height;
   user-select: none;
 }
@@ -2272,7 +2761,8 @@ body {
   height: 52px;
   border-radius: var(--radius-card);
   background: var(--bg-card);
-  border: 1.5px solid rgba(239, 68, 68, 0.5);
+  border: 1.5px solid rgba(239, 68, 68, 0.7);
+  border-color: #EF4444;
   position: relative;
   overflow: hidden;
   cursor: pointer;
@@ -2281,55 +2771,77 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.35), 0 4px 20px rgba(0, 0, 0, 0.6);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   margin: 0;
 }
 
 .btn-finish-workout-hold:hover {
   border-color: #EF4444;
-  box-shadow: 0 6px 20px rgba(239, 68, 68, 0.3);
+  box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 }
 
-.btn-finish-workout-hold.plan-mode {
-  border-color: rgba(184, 245, 38, 0.5);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 14px rgba(184, 245, 38, 0.15);
+/* ── 1. Today Live Workout Finish Button (STRICTLY CORAL RED THEME) ── */
+.btn-finish-workout-hold.today-finish-mode:not(.holding),
+.btn-finish-workout-hold.today-finish-mode:not(.holding):hover {
+  border-color: #EF4444 !important;
+  box-shadow: 0 0 25px rgba(239, 68, 68, 0.45), 0 4px 20px rgba(0, 0, 0, 0.6) !important;
 }
 
-.btn-finish-workout-hold.plan-mode:hover {
-  border-color: var(--neon-lime);
-  box-shadow: 0 6px 20px rgba(184, 245, 38, 0.35);
+.btn-finish-workout-hold.today-finish-mode .btn-finish-label.base {
+  color: #F87171 !important;
 }
 
-.btn-finish-workout-hold.plan-mode .btn-finish-label.base {
-  color: var(--neon-lime, #B8F526);
+.btn-finish-workout-hold.today-finish-mode #hold-progress-fill {
+  background: #EF4444 !important;
 }
 
-.btn-finish-workout-hold.plan-saved {
-  border-color: rgba(184, 245, 38, 0.55);
-  background: rgba(184, 245, 38, 0.06);
+.btn-finish-workout-hold.today-finish-mode #hold-fill-inner-text {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
 }
 
-.btn-finish-workout-hold.plan-confirmed {
-  border-color: #22C55E !important;
-  background: rgba(34, 197, 94, 0.18) !important;
-  box-shadow: 0 0 24px rgba(34, 197, 94, 0.5) !important;
-  transform: scale(1.02);
+/* ── 2. Plan Mode Action Button (RED ONLY when NOT holding and NOT confirmed) ── */
+.btn-finish-workout-hold.plan-mode:not(.holding):not(.plan-confirm-morph-active):not(.plan-jelly-bounce):not(.plan-confirmed) {
+  border-color: rgba(239, 68, 68, 0.7) !important;
+  background: var(--bg-card) !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6), 0 0 16px rgba(239, 68, 68, 0.3) !important;
 }
 
-.btn-finish-workout-hold.plan-confirmed .btn-finish-label.base {
-  color: #4ADE80 !important;
+.btn-finish-workout-hold.plan-mode:not(.holding):not(.plan-confirm-morph-active):not(.plan-jelly-bounce):not(.plan-confirmed):hover {
+  border-color: #EF4444 !important;
+  box-shadow: 0 6px 22px rgba(239, 68, 68, 0.45) !important;
 }
 
-.btn-finish-workout-hold.holding {
-  transform: scale(0.98);
-  border-color: var(--neon-lime);
-  box-shadow: 0 0 25px rgba(184, 245, 38, 0.4);
+.btn-finish-workout-hold.plan-mode:not(.holding):not(.plan-confirm-morph-active):not(.plan-jelly-bounce):not(.plan-confirmed) .btn-finish-label.base {
+  color: #EF4444 !important;
+  font-weight: 800 !important;
 }
 
-.btn-finish-workout-hold.completed {
-  border-color: var(--neon-lime);
-  box-shadow: 0 0 35px rgba(184, 245, 38, 0.7);
+/* ── 3. Holding State: Dynamic Crescendo Shake (Builds Up progressively from 0px to 3.0px) ── */
+.btn-finish-workout-hold.holding,
+.btn-finish-workout-hold.plan-mode.holding {
+  transition: none !important;
+  transform: scale(0.975) translateX(var(--crescendo-shake, 0px)) !important;
+  box-shadow: 0 0 28px rgba(184, 245, 38, 0.75), 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+  border-color: var(--neon-lime, #B8F526) !important;
+}
+
+.btn-finish-workout-hold.today-finish-mode.holding,
+.btn-finish-workout-hold.today-finish-mode.holding:hover {
+  transition: none !important;
+  transform: scale(0.975) translateX(var(--crescendo-shake, 0px)) !important;
+  box-shadow: 0 0 28px rgba(239, 68, 68, 0.75), 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+  border-color: #EF4444 !important;
+}
+
+.btn-finish-workout-hold.plan-mode.holding #hold-progress-fill {
+  background: var(--neon-lime, #B8F526) !important;
+}
+
+.btn-finish-workout-hold.plan-mode.holding #hold-fill-inner-text {
+  color: #0A0C10 !important;
+  font-weight: 900 !important;
 }
 
 .btn-finish-label.base {
@@ -3041,8 +3553,17 @@ body {
 }
 
 @keyframes pulseGlow {
-  0%, 100% { transform: scale(1); opacity: 1; }
-  50% { transform: scale(1.3); opacity: 0.6; }
+
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  50% {
+    transform: scale(1.3);
+    opacity: 0.6;
+  }
 }
 
 .anatomy-header-title {
@@ -3212,9 +3733,17 @@ body {
   font-weight: 800;
 }
 
-.focus-tier-badge.isolation { color: #38BDF8; }
-.focus-tier-badge.base { color: var(--neon-lime, #B8F526); }
-.focus-tier-badge.complex { color: #FB923C; }
+.focus-tier-badge.isolation {
+  color: #38BDF8;
+}
+
+.focus-tier-badge.base {
+  color: var(--neon-lime, #B8F526);
+}
+
+.focus-tier-badge.complex {
+  color: #FB923C;
+}
 
 .focus-tier-type {
   font-size: 11px;
@@ -4641,10 +5170,21 @@ button:active,
 }
 
 @keyframes checkSpringBounce {
-  0% { transform: scale(1); }
-  35% { transform: scale(1.45) rotate(14deg); }
-  65% { transform: scale(0.86) rotate(-6deg); }
-  100% { transform: scale(1) rotate(0deg); }
+  0% {
+    transform: scale(1);
+  }
+
+  35% {
+    transform: scale(1.45) rotate(14deg);
+  }
+
+  65% {
+    transform: scale(0.86) rotate(-6deg);
+  }
+
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
 }
 
 .set-check-spark {
@@ -4662,9 +5202,19 @@ button:active,
 }
 
 @keyframes setSparkFly {
-  0% { transform: rotate(var(--angle)) translateY(0) scale(1); opacity: 1; }
-  70% { opacity: 1; }
-  100% { transform: rotate(var(--angle)) translateY(calc(-1 * var(--dist))) scale(0.2); opacity: 0; }
+  0% {
+    transform: rotate(var(--angle)) translateY(0) scale(1);
+    opacity: 1;
+  }
+
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    transform: rotate(var(--angle)) translateY(calc(-1 * var(--dist))) scale(0.2);
+    opacity: 0;
+  }
 }
 
 .wec-input.anim-slot-roll {
@@ -4674,28 +5224,32 @@ button:active,
 }
 
 @keyframes slotInputRoll {
-  0% { transform: translateY(-4px) scale(1.06); }
-  50% { transform: translateY(3px) scale(0.96); }
-  100% { transform: translateY(0) scale(1); }
+  0% {
+    transform: translateY(-4px) scale(1.06);
+  }
+
+  50% {
+    transform: translateY(3px) scale(0.96);
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+  }
 }
 
 /* ── 2. Refined Obsidian & Neon Glass Cards with Subtle Ambient Glow ── */
-.workout-exercise-card,
-.library-exercise-item,
 .calc-breakdown-card {
   transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.22s ease, background 0.22s ease;
   transform-style: preserve-3d;
   position: relative;
   background: var(--bg-card, #191C22) !important;
   border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  border-radius: var(--radius-card, 22px);
+  border-radius: 18px;
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
-.workout-exercise-card:hover,
-.library-exercise-item:hover,
 .calc-breakdown-card:hover {
   border-color: rgba(184, 245, 38, 0.35) !important;
   box-shadow:
@@ -4715,10 +5269,13 @@ button:active,
 }
 
 @keyframes muscleHeatmapPulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 6px rgba(184, 245, 38, 0.3);
     border-color: rgba(184, 245, 38, 0.4);
   }
+
   50% {
     box-shadow: 0 0 16px rgba(184, 245, 38, 0.85), 0 0 28px rgba(0, 240, 255, 0.45);
     border-color: var(--neon-lime);
@@ -4824,13 +5381,27 @@ button:active,
 }
 
 @keyframes softScreenFadeOut {
-  0% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(0.96); }
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
 @keyframes softScreenFadeIn {
-  0% { opacity: 0; transform: scale(1.03); }
-  100% { opacity: 1; transform: scale(1); }
+  0% {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
 /* ── 7. Target Button Micro-Shake & Neon Spark Splash ── */
@@ -4839,9 +5410,18 @@ button:active,
 }
 
 @keyframes targetBoxMicroShake {
-  0% { transform: scale(1); }
-  40% { transform: scale(1.025) translateY(-1px); box-shadow: 0 0 14px rgba(184, 245, 38, 0.45); }
-  100% { transform: scale(1) translateY(0); }
+  0% {
+    transform: scale(1);
+  }
+
+  40% {
+    transform: scale(1.025) translateY(-1px);
+    box-shadow: 0 0 14px rgba(184, 245, 38, 0.45);
+  }
+
+  100% {
+    transform: scale(1) translateY(0);
+  }
 }
 
 .hero-neon-splash-spark {
@@ -4857,8 +5437,15 @@ button:active,
 }
 
 @keyframes neonSplashFly {
-  0% { transform: translate(0, 0) scale(1); opacity: 1; }
-  100% { transform: translate(var(--tx), var(--ty)) scale(0.1); opacity: 0; }
+  0% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(var(--tx), var(--ty)) scale(0.1);
+    opacity: 0;
+  }
 }
 
 /* ── 8. Fixed Bottom Finish Workout Action Bar ── */
@@ -4874,19 +5461,12 @@ button:active,
   pointer-events: auto;
 }
 
-/* ── 9. Hold-to-Finish Button (Pure Coral Red Theme) ── */
-.btn-finish-workout-hold,
-.btn-finish-workout-hold:hover,
-.btn-finish-workout-hold:focus,
-.btn-finish-workout-hold:active,
-.btn-finish-workout-hold.holding,
-.btn-finish-workout-hold.completed {
+/* ── 9. Hold-to-Finish Base Button Structure ── */
+.btn-finish-workout-hold {
   position: relative;
   width: 100%;
   height: 52px;
-  background: var(--bg-card, #191C22) !important;
-  border: 1.5px solid #EF4444 !important;
-  border-color: #EF4444 !important;
+  background: var(--bg-card, #191C22);
   border-radius: var(--radius-pill, 9999px) !important;
   display: none;
   align-items: center;
@@ -4896,12 +5476,12 @@ button:active,
   -webkit-user-select: none;
   touch-action: none !important;
   cursor: pointer;
-  box-shadow: 0 0 20px rgba(239, 68, 68, 0.35), 0 8px 24px rgba(0, 0, 0, 0.6) !important;
-  transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.btn-finish-workout-hold:active {
-  transform: scale(0.98) !important;
+.btn-finish-workout-hold:not(.holding):active {
+  transform: scale(0.98);
 }
 
 .btn-finish-label {
@@ -4948,8 +5528,175 @@ button:active,
 }
 
 @keyframes mascotSoftBreathe {
-  0% { transform: scale(1) translateY(0); }
-  45% { transform: scale(1.12) translateY(-2px); box-shadow: 0 0 28px rgba(184, 245, 38, 0.75), 0 10px 24px rgba(0, 0, 0, 0.7); }
-  80% { transform: scale(0.97) translateY(1px); }
-  100% { transform: scale(1) translateY(0); }
+  0% {
+    transform: scale(1) translateY(0);
+  }
+
+  45% {
+    transform: scale(1.12) translateY(-2px);
+    box-shadow: 0 0 28px rgba(184, 245, 38, 0.75), 0 10px 24px rgba(0, 0, 0, 0.7);
+  }
+
+  80% {
+    transform: scale(0.97) translateY(1px);
+  }
+}
+
+/* ── 11. Apple Pay Style Liquid Neon Wave & Success Pulse ── */
+.btn-finish-workout-hold.plan-liquid-ripple {
+  animation: planLiquidRipple 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-finish-workout-hold.plan-liquid-ripple::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -150%;
+  width: 100%;
+  height: 100%;
+  z-index: 10;
+  background: linear-gradient(
+    90deg, 
+    transparent 0%, 
+    rgba(255, 255, 255, 0.4) 30%, 
+    rgba(184, 245, 38, 0.8) 50%, 
+    rgba(255, 255, 255, 0.4) 70%, 
+    transparent 100%
+  );
+  transform: skewX(-25deg);
+  animation: planShimmerSweep 0.55s ease-out forwards;
+}
+
+@keyframes planLiquidRipple {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  30% {
+    transform: scale(1.03);
+    box-shadow: 0 0 30px rgba(184, 245, 38, 0.7), inset 0 0 15px rgba(184, 245, 38, 0.4);
+    filter: brightness(1.3);
+  }
+  70% {
+    transform: scale(0.98);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    filter: brightness(1);
+  }
+}
+
+@keyframes planShimmerSweep {
+  0% {
+    left: -150%;
+  }
+  100% {
+    left: 150%;
+  }
+}
+
+/* ── 12. Playful Neon Jelly Bounce & Floating Sparkle Animation (100% GREEN BORDER) ── */
+.btn-finish-workout-hold.plan-jelly-bounce {
+  animation: jellyPopBounce 0.65s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards !important;
+  border-color: #B8F526 !important;
+  border: 2px solid #B8F526 !important;
+  outline: none !important;
+}
+
+@keyframes jellyPopBounce {
+  0% {
+    transform: scale(1);
+    border-color: #B8F526 !important;
+    background: #B8F526 !important;
+  }
+  20% {
+    transform: scale(0.9, 1.15) translateY(2px);
+    background: #B8F526 !important;
+    border-color: #B8F526 !important;
+    box-shadow: 0 0 35px rgba(184, 245, 38, 0.85);
+  }
+  45% {
+    transform: scale(1.12, 0.88) translateY(-4px);
+    background: #B8F526 !important;
+    border-color: #B8F526 !important;
+    box-shadow: 0 0 45px rgba(184, 245, 38, 0.95);
+  }
+  70% {
+    transform: scale(0.97, 1.03) translateY(1px);
+    background: #B8F526 !important;
+    border-color: #B8F526 !important;
+  }
+  85% {
+    transform: scale(1.02, 0.98);
+    background: #B8F526 !important;
+    border-color: #B8F526 !important;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    border-color: #B8F526 !important;
+  }
+}
+
+.playful-floating-sparkle {
+  position: fixed;
+  pointer-events: none;
+  z-index: 99999;
+  font-size: 18px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  color: var(--neon-lime, #B8F526) !important;
+  text-shadow: 0 0 16px rgba(184, 245, 38, 1), 0 0 6px var(--neon-lime, #B8F526) !important;
+  animation: sparkleFloatUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sparkleFloatUp {
+  0% {
+    transform: translate(0, 0) scale(0.4) rotate(0deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+    transform: translate(var(--tx), var(--ty)) scale(1.3) rotate(20deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--tx) * 1.4), calc(var(--ty) - 35px)) scale(0.2) rotate(45deg);
+  }
+}
+
+/* ── 13. Liquid Color Morph Transition for Plan Confirmation (100% GREEN, ZERO RED OUTLINE) ── */
+.btn-finish-workout-hold.plan-confirm-morph-active,
+.btn-finish-workout-hold.plan-confirmed {
+  background: #B8F526 !important;
+  border: 2px solid #B8F526 !important;
+  border-color: #B8F526 !important;
+  outline: none !important;
+  color: #0A0C10 !important;
+  box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), inset 0 0 18px #FFFFFF !important;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1) !important;
+}
+
+.btn-finish-workout-hold.plan-confirm-morph-active #hold-progress-fill,
+.btn-finish-workout-hold.plan-confirmed #hold-progress-fill {
+  opacity: 0 !important;
+  background: transparent !important;
+}
+
+.btn-finish-workout-hold.plan-confirm-morph-active #hold-btn-label,
+.btn-finish-workout-hold.plan-confirm-morph-active #hold-fill-inner-text,
+.btn-finish-workout-hold.plan-confirmed #hold-btn-label,
+.btn-finish-workout-hold.plan-confirmed #hold-fill-inner-text {
+  color: #0A0C10 !important;
+  font-weight: 900 !important;
+  letter-spacing: 0.2px;
+}
+
+.btn-finish-workout-hold.plan-morph-returning {
+  transition: background 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
+              color 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
+              transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) !important;
 }

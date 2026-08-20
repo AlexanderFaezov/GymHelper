@@ -287,16 +287,20 @@
         <!-- 1. HORIZONTAL SWIPEABLE CALENDAR STRIP & TOOLS HEADER -->
         <div class="calendar-strip-container">
           <div class="calendar-header-row">
-            <span class="calendar-month-title" id="calendar-month-display">Ноябрь 2026</span>
+            <span class="calendar-month-title clickable-month-title" id="calendar-month-display" onclick="openFullMonthCalendarModal()" title="Нажмите, чтобы открыть полный календарь месяца">
+              Август 2026
+              <svg class="month-chevron-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"/>
+              </svg>
+            </span>
             <div style="display: flex; align-items: center; gap: 8px;">
               <button class="btn-open-barbell-calc" onclick="openBarbellCalculatorModal()"
                 title="Калькулятор блинов на штангу">
-                <span>🏋️ Калькулятор</span>
+                <span>Калькулятор</span>
               </button>
-              <div class="calendar-nav-arrows">
-                <button class="cal-arrow-btn" onclick="scrollCalendar(-180)">‹</button>
-                <button class="cal-arrow-btn" onclick="scrollCalendar(180)">›</button>
-              </div>
+              <button class="btn-go-today" onclick="openTodayLiveWorkout()" title="Перейти на сегодняшний день">
+                <span>Сегодня</span>
+              </button>
             </div>
           </div>
 
@@ -430,6 +434,42 @@
         <button class="btn-submit-exercise-admin" style="margin-top: 20px;" onclick="closeWorkoutSummaryAndGoHome()">
           <span>Зафиксировать и перейти на Главную</span>
         </button>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         FULL MONTH CALENDAR MODAL
+         ========================================================================== -->
+    <div class="exercise-library-modal-overlay" id="full-month-calendar-modal">
+      <div class="library-modal-card" style="height: auto; max-height: 92%; padding: 20px 18px 24px;">
+        <div class="modal-drag-indicator"></div>
+
+        <!-- Modal Header (Centered Navigation) -->
+        <div class="full-cal-modal-header">
+          <button class="full-cal-nav-btn" onclick="navigateFullMonthModal(-1)" title="Предыдущий месяц">‹</button>
+          <h3 class="full-cal-modal-title" id="full-cal-month-title">Август 2026</h3>
+          <button class="full-cal-nav-btn" onclick="navigateFullMonthModal(1)" title="Следующий месяц">›</button>
+        </div>
+
+        <!-- Weekday Header Row (Mon..Sun) -->
+        <div class="full-cal-weekdays-grid">
+          <span>Пн</span>
+          <span>Вт</span>
+          <span>Ср</span>
+          <span>Чт</span>
+          <span>Пт</span>
+          <span>Сб</span>
+          <span>Вс</span>
+        </div>
+
+        <!-- Month Carousel Viewport & Grid -->
+      <div class="full-cal-carousel-viewport" id="full-cal-carousel-viewport">
+        <div class="full-cal-slides-track" id="full-cal-slides-track">
+          <div class="full-cal-days-grid" id="full-cal-days-grid">
+            <!-- Generated dynamically by JS -->
+          </div>
+        </div>
+      </div>
       </div>
     </div>
 
@@ -996,7 +1036,7 @@
          FIXED BOTTOM BAR: ЗАКОНЧИТЬ ТРЕНИРОВКУ (НАД МЕНЮ)
          ========================================================================== -->
     <div class="workout-fixed-bottom-bar" id="workout-fixed-bottom-bar" style="display: none;">
-      <button class="btn-finish-workout-hold" id="btn-hold-to-finish">
+      <button class="btn-finish-workout-hold today-finish-mode" id="btn-hold-to-finish">
         <span class="btn-finish-label base" id="hold-btn-label">Закончить тренировку</span>
         <div class="hold-progress-fill" id="hold-progress-fill">
           <div class="hold-fill-inner-text" id="hold-fill-inner-text">Закончить тренировку</div>
