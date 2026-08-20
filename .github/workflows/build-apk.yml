@@ -39,7 +39,7 @@ jobs:
       - name: Build Release APK
         run: |
           cd mobile
-          flutter build apk --release --no-tree-shake-icons --verbose
+          flutter build apk --release --no-tree-shake-icons
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
