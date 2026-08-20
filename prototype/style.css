@@ -838,6 +838,8 @@ body {
   position: relative;
   z-index: 125;
   overflow: visible;
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 .giant-neon-action-btn:hover {
@@ -1009,68 +1011,42 @@ body {
 }
 
 @keyframes giantBtnSandWeight {
-
-  /* Half 1: Sand Drains (0-30%), button sinks strictly downward by +4px under gravity */
   0% {
-    transform: translateY(0px);
-    box-shadow:
-      0 10px 24px rgba(184, 245, 38, 0.4),
-      0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: translate3d(0, 0px, 0);
   }
 
   28%,
   36% {
-    transform: translateY(4px);
-    box-shadow:
-      0 4px 12px rgba(184, 245, 38, 0.55),
-      0 2px 6px rgba(0, 0, 0, 0.75);
+    transform: translate3d(0, 4px, 0);
   }
 
-  /* Hourglass Flips 180° (36-48%): Weight shifts up, button lifts with buoyancy float to -2.5px */
   44% {
-    transform: translateY(-2.5px);
-    box-shadow:
-      0 16px 32px rgba(184, 245, 38, 0.75),
-      0 6px 16px rgba(0, 0, 0, 0.75);
+    transform: translate3d(0, -2.5px, 0);
   }
 
   48% {
-    transform: translateY(0.5px);
+    transform: translate3d(0, 0.5px, 0);
   }
 
   50% {
-    transform: translateY(0px);
-    box-shadow:
-      0 10px 24px rgba(184, 245, 38, 0.4),
-      0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: translate3d(0, 0px, 0);
   }
 
-  /* Half 2: Sand Drains again (50-80%), button sinks down +4px */
   78%,
   86% {
-    transform: translateY(4px);
-    box-shadow:
-      0 4px 12px rgba(184, 245, 38, 0.55),
-      0 2px 6px rgba(0, 0, 0, 0.75);
+    transform: translate3d(0, 4px, 0);
   }
 
-  /* Hourglass Flips 360° (86-98%): Buoyancy float to -2.5px, then smooth landing */
   94% {
-    transform: translateY(-2.5px);
-    box-shadow:
-      0 16px 32px rgba(184, 245, 38, 0.75),
-      0 6px 16px rgba(0, 0, 0, 0.75);
+    transform: translate3d(0, -2.5px, 0);
   }
 
   98% {
-    transform: translateY(0.5px);
+    transform: translate3d(0, 0.5px, 0);
   }
 
   100% {
-    transform: translateY(0px);
-    box-shadow:
-      0 10px 24px rgba(184, 245, 38, 0.4),
-      0 4px 12px rgba(0, 0, 0, 0.6);
+    transform: translate3d(0, 0px, 0);
   }
 }
 

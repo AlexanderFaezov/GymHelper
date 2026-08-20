@@ -33,18 +33,20 @@ class _AnimatedMeshGradientState extends State<AnimatedMeshGradient>
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, child) {
-        return CustomPaint(
-          painter: _MeshGradientPainter(
-            progress: _controller.value,
-            colors: GlassColors.meshGradientColors,
-          ),
-          child: child,
-        );
-      },
-      child: widget.child,
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return CustomPaint(
+            painter: _MeshGradientPainter(
+              progress: _controller.value,
+              colors: GlassColors.meshGradientColors,
+            ),
+            child: child,
+          );
+        },
+        child: widget.child,
+      ),
     );
   }
 }
