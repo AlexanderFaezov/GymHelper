@@ -1059,13 +1059,28 @@ function renderFullMonthGrid() {
 
   track.innerHTML = '';
   track.style.transition = 'none';
-  track.style.transform = 'translateX(0%)';
+  track.style.transform = 'translateX(-33.33333%)';
 
-  const mainGrid = document.createElement('div');
-  mainGrid.className = 'full-cal-days-grid';
-  mainGrid.id = 'full-cal-days-grid';
-  buildMonthGridDOM(mainGrid, fullCalCurrentDate);
-  track.appendChild(mainGrid);
+  // 1. Previous Month Grid
+  const prevDate = new Date(fullCalCurrentDate.getFullYear(), fullCalCurrentDate.getMonth() - 1, 1);
+  const prevGrid = document.createElement('div');
+  prevGrid.className = 'full-cal-days-grid';
+  buildMonthGridDOM(prevGrid, prevDate);
+  track.appendChild(prevGrid);
+
+  // 2. Current Month Grid
+  const currGrid = document.createElement('div');
+  currGrid.className = 'full-cal-days-grid';
+  currGrid.id = 'full-cal-days-grid-current';
+  buildMonthGridDOM(currGrid, fullCalCurrentDate);
+  track.appendChild(currGrid);
+
+  // 3. Next Month Grid
+  const nextDate = new Date(fullCalCurrentDate.getFullYear(), fullCalCurrentDate.getMonth() + 1, 1);
+  const nextGrid = document.createElement('div');
+  nextGrid.className = 'full-cal-days-grid';
+  buildMonthGridDOM(nextGrid, nextDate);
+  track.appendChild(nextGrid);
 
   initFullCalGestureSwipe();
 }
@@ -1075,115 +1090,170 @@ function navigateFullMonthModal(direction) {
   isNavigatingMonth = true;
 
   const track = document.getElementById('full-cal-slides-track');
-  const currentGrid = document.getElementById('full-cal-days-grid');
-  if (!track || !currentGrid) {
+  if (!track) {
     fullCalCurrentDate.setMonth(fullCalCurrentDate.getMonth() + direction);
     renderFullMonthGrid();
     isNavigatingMonth = false;
     return;
   }
 
-  const targetDate = new Date(fullCalCurrentDate);
-  targetDate.setMonth(targetDate.getMonth() + direction);
-
-  const incomingGrid = document.createElement('div');
-  incomingGrid.className = 'full-cal-days-grid';
-  buildMonthGridDOM(incomingGrid, targetDate);
-
-  if (direction > 0) {
-    track.innerHTML = '';
-    track.appendChild(currentGrid);
-    track.appendChild(incomingGrid);
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(0%)';
-    track.offsetWidth; // Force reflow
-    track.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
-    track.style.transform = 'translateX(-50%)';
-  } else {
-    track.innerHTML = '';
-    track.appendChild(incomingGrid);
-    track.appendChild(currentGrid);
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(-50%)';
-    track.offsetWidth; // Force reflow
-    track.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
-    track.style.transform = 'translateX(0%)';
-  }
+  const targetPercentage = direction > 0 ? -66.66666 : 0;
+  track.style.transition = 'transform 0.32s cubic-bezier(0.2, 1, 0.35, 1)';
+  track.style.transform = `translateX(${targetPercentage}%)`;
 
   setTimeout(() => {
-    fullCalCurrentDate = targetDate;
-    incomingGrid.id = 'full-cal-days-grid';
-    track.innerHTML = '';
-    track.appendChild(incomingGrid);
-    track.style.transition = 'none';
-    track.style.transform = 'translateX(0%)';
-
-    const title = document.getElementById('full-cal-month-title');
-    if (title) {
-      const _monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-      title.textContent = `${_monthsRu[fullCalCurrentDate.getMonth()]} ${fullCalCurrentDate.getFullYear()}`;
-    }
+    fullCalCurrentDate.setMonth(fullCalCurrentDate.getMonth() + direction);
+    renderFullMonthGrid();
     isNavigatingMonth = false;
-  }, 280);
+  }, 320);
 }
 
 function initFullCalGestureSwipe() {
   const viewport = document.getElementById('full-cal-carousel-viewport');
-  if (!viewport || viewport.dataset.swipeInit) return;
+  const track = document.getElementById('full-cal-slides-track');
+  if (!viewport || !track) return;
+
+  if (viewport.dataset.swipeInit === 'true') return;
   viewport.dataset.swipeInit = 'true';
 
   let startX = 0;
   let startY = 0;
-  let isMouseDown = false;
+  let currentDx = 0;
+  let startTime = 0;
+  let isDragging = false;
+  let isHorizontal = null;
 
-  function onPointerDown(e) {
-    const touch = e.touches ? e.touches[0] : e;
-    startX = touch.clientX;
-    startY = touch.clientY;
-    isMouseDown = true;
+  function onTouchStart(e) {
+    if (isNavigatingMonth) return;
+    const pointer = e.touches ? e.touches[0] : e;
+    startX = pointer.clientX;
+    startY = pointer.clientY;
+    startTime = performance.now();
+    currentDx = 0;
+    isDragging = true;
+    isHorizontal = null;
+    track.style.transition = 'none';
   }
 
-  function onPointerUp(e) {
-    if (!isMouseDown) return;
-    isMouseDown = false;
+  function updateMonthTitleForDragOffset(dx, viewportWidth) {
+    const title = document.getElementById('full-cal-month-title');
+    if (!title) return;
 
-    const touch = e.changedTouches ? e.changedTouches[0] : e;
-    const deltaX = touch.clientX - startX;
-    const deltaY = touch.clientY - startY;
+    const _monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    let previewDate = new Date(fullCalCurrentDate);
 
-    if (Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY)) {
-      if (deltaX < 0) {
-        navigateFullMonthModal(1);
-      } else {
-        navigateFullMonthModal(-1);
+    if (dx < -(viewportWidth * 0.45)) {
+      previewDate.setMonth(previewDate.getMonth() + 1);
+    } else if (dx > (viewportWidth * 0.45)) {
+      previewDate.setMonth(previewDate.getMonth() - 1);
+    }
+
+    const expectedText = `${_monthsRu[previewDate.getMonth()]} ${previewDate.getFullYear()}`;
+    if (title.textContent !== expectedText) {
+      title.textContent = expectedText;
+    }
+  }
+
+  function onTouchMove(e) {
+    if (!isDragging || isNavigatingMonth) return;
+    const pointer = e.touches ? e.touches[0] : e;
+    const dx = pointer.clientX - startX;
+    const dy = pointer.clientY - startY;
+
+    if (isHorizontal === null) {
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        isHorizontal = Math.abs(dx) > Math.abs(dy);
+      }
+    }
+
+    if (!isHorizontal) return;
+
+    if (e.cancelable && e.touches) e.preventDefault();
+
+    const viewportWidth = viewport.offsetWidth || 340;
+
+    // Clamp drag to maximum 1 month width (-viewportWidth to +viewportWidth) to prevent empty space
+    let clampedDx = dx;
+    if (clampedDx < -viewportWidth) {
+      clampedDx = -viewportWidth + (clampedDx + viewportWidth) * 0.15;
+    } else if (clampedDx > viewportWidth) {
+      clampedDx = viewportWidth + (clampedDx - viewportWidth) * 0.15;
+    }
+
+    currentDx = clampedDx;
+    // 1-to-1 continuous liquid drag relative to center (-33.33333%)
+    const offsetPercentage = (clampedDx / viewportWidth) * 33.33333;
+    const newPercentage = -33.33333 + offsetPercentage;
+    track.style.transform = `translateX(${newPercentage}%)`;
+
+    // Dynamic real-time month & year title update based on drag position
+    updateMonthTitleForDragOffset(clampedDx, viewportWidth);
+  }
+
+  function onTouchEnd(e) {
+    if (!isDragging) return;
+    isDragging = false;
+    if (isNavigatingMonth) return;
+
+    const viewportWidth = viewport.offsetWidth || 340;
+    const elapsed = performance.now() - startTime;
+    const velocity = Math.abs(currentDx) / Math.max(1, elapsed); // px/ms
+
+    // Swipe threshold: 22% of viewport width or fast flick (> 0.3 px/ms)
+    if (currentDx < -(viewportWidth * 0.22) || (currentDx < -30 && velocity > 0.3)) {
+      navigateFullMonthModal(1);
+    } else if (currentDx > (viewportWidth * 0.22) || (currentDx > 30 && velocity > 0.3)) {
+      navigateFullMonthModal(-1);
+    } else {
+      // Spring back to centered position smoothly
+      track.style.transition = 'transform 0.28s cubic-bezier(0.2, 1, 0.35, 1)';
+      track.style.transform = 'translateX(-33.33333%)';
+
+      // Reset month title back to current month
+      const title = document.getElementById('full-cal-month-title');
+      if (title) {
+        const _monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+        title.textContent = `${_monthsRu[fullCalCurrentDate.getMonth()]} ${fullCalCurrentDate.getFullYear()}`;
       }
     }
   }
 
-  // Touch Events
-  viewport.addEventListener('touchstart', onPointerDown, { passive: true });
-  viewport.addEventListener('touchend', onPointerUp, { passive: true });
+  viewport.addEventListener('touchstart', onTouchStart, { passive: true });
+  viewport.addEventListener('touchmove', onTouchMove, { passive: false });
+  viewport.addEventListener('touchend', onTouchEnd, { passive: true });
+  viewport.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
   // Mouse Drag Events
+  let isMouseDown = false;
   viewport.addEventListener('mousedown', (e) => {
-    if (e.button === 0) onPointerDown(e);
+    if (e.button !== 0) return;
+    isMouseDown = true;
+    onTouchStart(e);
   });
-  window.addEventListener('mouseup', onPointerUp);
+  window.addEventListener('mousemove', (e) => {
+    if (!isMouseDown) return;
+    onTouchMove(e);
+  });
+  window.addEventListener('mouseup', (e) => {
+    if (!isMouseDown) return;
+    isMouseDown = false;
+    onTouchEnd(e);
+  });
 
-  // Mouse Wheel / Trackpad Scroll Events
+  // Mouse Wheel / Trackpad Horizontal Gesture
   let wheelTimeout = null;
   viewport.addEventListener('wheel', (e) => {
     e.preventDefault();
-    if (wheelTimeout) return;
+    if (wheelTimeout || isNavigatingMonth) return;
 
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
     if (Math.abs(delta) > 15) {
       if (delta > 0) {
-        navigateFullMonthModal(1);  // Wheel down/right -> Next Month
+        navigateFullMonthModal(1);
       } else {
-        navigateFullMonthModal(-1); // Wheel up/left -> Prev Month
+        navigateFullMonthModal(-1);
       }
-      wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 320);
+      wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 340);
     }
   }, { passive: false });
 }
