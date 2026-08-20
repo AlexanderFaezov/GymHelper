@@ -71,7 +71,7 @@ class _WebPrototypeScreenState extends State<WebPrototypeScreen> {
       backgroundColor: const Color(0xFF0F1115),
       body: SafeArea(
         top: false,
-        bottom: false,
+        bottom: true,
         child: Stack(
           children: [
             WebViewWidget(controller: _controller),

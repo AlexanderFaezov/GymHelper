@@ -5100,13 +5100,13 @@ button:active,
     inset: 0 0 0 0 !important;
     width: 100% !important;
     height: 100% !important;
-    padding-top: max(14px, env(safe-area-inset-top, 14px)) !important;
-    padding-bottom: max(88px, calc(72px + env(safe-area-inset-bottom, 0px))) !important;
+    padding-top: max(10px, env(safe-area-inset-top, 10px)) !important;
+    padding-bottom: max(96px, calc(84px + env(safe-area-inset-bottom, 0px))) !important;
   }
 
   .scroll-body {
     padding-top: max(10px, env(safe-area-inset-top, 10px)) !important;
-    padding-bottom: max(96px, calc(80px + env(safe-area-inset-bottom, 0px))) !important;
+    padding-bottom: max(100px, calc(88px + env(safe-area-inset-bottom, 0px))) !important;
   }
 
   .pulseup-bottom-nav {
@@ -5114,20 +5114,19 @@ button:active,
     bottom: 0 !important;
     left: 0 !important;
     right: 0 !important;
-    height: max(64px, calc(56px + env(safe-area-inset-bottom, 0px))) !important;
-    padding-bottom: max(6px, env(safe-area-inset-bottom, 6px)) !important;
-    padding-left: max(12px, env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(12px, env(safe-area-inset-right, 0px)) !important;
-    padding-top: 4px !important;
-    background: rgba(17, 19, 23, 0.96) !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
+    height: max(76px, calc(72px + env(safe-area-inset-bottom, 0px))) !important;
+    padding-bottom: max(10px, env(safe-area-inset-bottom, 10px)) !important;
+    padding-left: max(32px, env(safe-area-inset-left, 32px)) !important;
+    padding-right: max(32px, env(safe-area-inset-right, 32px)) !important;
+    padding-top: 6px !important;
+    background: rgba(17, 19, 23, 0.98) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.08) !important;
     z-index: 100 !important;
   }
 
   .active-workout-floating-bar {
     position: fixed !important;
-    bottom: max(74px, calc(66px + env(safe-area-inset-bottom, 0px))) !important;
+    bottom: max(86px, calc(80px + env(safe-area-inset-bottom, 0px))) !important;
     left: max(12px, env(safe-area-inset-left, 0px)) !important;
     right: max(12px, env(safe-area-inset-right, 0px)) !important;
     z-index: 95 !important;
@@ -5135,7 +5134,7 @@ button:active,
 
   #finish-workout-container {
     position: fixed !important;
-    bottom: max(74px, calc(66px + env(safe-area-inset-bottom, 0px))) !important;
+    bottom: max(86px, calc(80px + env(safe-area-inset-bottom, 0px))) !important;
     left: max(12px, env(safe-area-inset-left, 0px)) !important;
     right: max(12px, env(safe-area-inset-right, 0px)) !important;
     z-index: 95 !important;
