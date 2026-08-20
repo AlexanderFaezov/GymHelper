@@ -28,21 +28,15 @@ jobs:
           channel: 'stable'
           cache: true
 
-      - name: Generate Android project & pub get
+      - name: Install dependencies
         run: |
           cd mobile
-          flutter create . --org com.pulseup.app --platforms android
           flutter pub get
-
-      - name: Check Dart Analysis
-        run: |
-          cd mobile
-          flutter analyze --no-fatal-infos || true
 
       - name: Build Release APK
         run: |
           cd mobile
-          flutter build apk --release --no-tree-shake-icons --verbose
+          flutter build apk --release --no-tree-shake-icons
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
