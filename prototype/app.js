@@ -610,27 +610,6 @@ function loadSavedWorkoutDaysStore() {
 }
 loadSavedWorkoutDaysStore();
 
-let toastTimeout = null;
-function showToast(message) {
-  let toast = document.getElementById('app-toast-popup');
-  if (!toast) {
-    toast = document.createElement('div');
-    toast.id = 'app-toast-popup';
-    toast.className = 'app-toast-popup';
-    const phone = document.querySelector('.phone-container');
-    if (phone) phone.appendChild(toast);
-    else document.body.appendChild(toast);
-  }
-
-  toast.innerHTML = `<span>${message}</span>`;
-  toast.classList.add('show');
-
-  if (toastTimeout) clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => {
-    toast.classList.remove('show');
-  }, 2800);
-}
-
 // ── CARDIO / RUNNING LOGIC HELPERS ──
 function checkIfCardioExercise(name, foundEx = null) {
   if (foundEx) {
@@ -1325,13 +1304,6 @@ function selectCalendarDay(item, name) {
   loadDayWorkoutState(selectedDay, selectedOffset);
 }
 
-function scrollCalendar(delta) {
-  const container = document.getElementById('calendar-days-strip');
-  if (container) {
-    container.scrollBy({ left: delta, behavior: 'smooth' });
-  }
-}
-
 // ── Exercise Metadata Dictionaries ──
 const equipmentLabels = {
   BARBELL: 'Штанга',
@@ -1949,18 +1921,6 @@ function addCurrentDetailedExerciseToWorkout() {
   addExerciseToWorkout(currentSelectedExerciseForDetail.name, meta);
   closeAllExerciseModals();
   showToastNotification(`✓ «${currentSelectedExerciseForDetail.name}» добавлено в тренировку!`);
-}
-
-function quickAddExerciseFromLibrary(name) {
-  const foundEx = window.ALL_EXERCISES ? window.ALL_EXERCISES.find(e => e.name === name) : null;
-  if (!foundEx) return;
-  const equipName = equipmentLabels[foundEx.equipment] || foundEx.equipment;
-  const primaryList = (foundEx.primary || []).map(m => muscleLabels[m] || m).join(', ');
-  const meta = `${primaryList} • ${equipName}`;
-
-  addExerciseToWorkout(foundEx.name, meta);
-  closeAllExerciseModals();
-  showToastNotification(`✓ «${foundEx.name}» добавлено в тренировку!`);
 }
 
 // ── Workout Manager & Sets Controller ──
@@ -2743,10 +2703,6 @@ function openConfirmFinishModal() {
   if (modal) {
     modal.classList.add('open');
   }
-}
-
-function finishCurrentWorkout() {
-  openConfirmFinishModal();
 }
 
 function closeConfirmFinishModal() {
@@ -3543,15 +3499,8 @@ let isMascotHolding = false;
 let isMascotScrubbing = false;
 let mascotHoldStartTimer = null;
 let mascotTouchStartX = 0;
-let mascotScrubInitialSec = 90;
 
 const CIRCUMFERENCE = 2 * Math.PI * 30; // ~188.495
-
-function formatTimeMmSs(sec) {
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
-}
 
 function updateMascotTimerRingUI(remainingFraction, displaySec) {
   const circle = document.getElementById('mascot-timer-progress-circle');
