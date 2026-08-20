@@ -108,7 +108,7 @@ function resetAllDataFull() {
     localStorage.removeItem('CUSTOM_GYM_EXERCISES');
     localStorage.removeItem('GYM_WORKOUT_STATE');
     localStorage.removeItem('GYM_WORKOUT_DAYS_STORE');
-  } catch (e) {}
+  } catch (e) { }
 
   // 4. Clear active workout card list
   const workoutList = document.getElementById('current-workout-exercises-list');
@@ -154,7 +154,7 @@ function resetDataWithDemoData() {
   // 3. Clear stored custom workout overrides
   try {
     localStorage.removeItem('GYM_WORKOUT_DAYS_STORE');
-  } catch (e) {}
+  } catch (e) { }
 
   // 4. Re-render UI & Calendar
   if (typeof renderCalendarDays === 'function') {
@@ -258,7 +258,7 @@ function switchScreen(screenId) {
   const fixedBar = document.getElementById('workout-fixed-bottom-bar');
   if (screenId === 'screen-workout') {
     renderCalendarDays();
-    startWorkoutTimer();
+    centerTodayCalendar(false);
     renderEmptyStateIfNoExercises();
     renderLibraryExercises();
   } else {
@@ -508,13 +508,16 @@ function triggerNeonSplash(targetEl) {
 }
 
 function openTodayLiveWorkout() {
-  if (selectedDay !== TODAY_DAY) {
-    saveCurrentDayWorkoutState(selectedDay);
-    selectedDay = TODAY_DAY;
-  }
+  saveCurrentDayWorkoutState(selectedDay);
+  minOffset = -30;
+  maxOffset = 30;
+  generateDaysData();
+  selectedOffset = 0;
+  selectedDay = TODAY_DAY;
+
   switchScreen('screen-workout');
-  renderCalendarDays();
-  loadDayWorkoutState(TODAY_DAY);
+  renderCalendarDays(true);
+  loadDayWorkoutState(TODAY_DAY, 0);
 }
 
 // ── Universal Unit Formatters ──
@@ -567,17 +570,28 @@ const _dayNamesRu = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 const _now = new Date();
 const TODAY_DAY = _now.getDate();
 
+let minOffset = -30;
+let maxOffset = 30;
 const daysData = [];
-for (let offset = -3; offset <= 11; offset++) {
-  const d = new Date(_now);
-  d.setDate(_now.getDate() + offset);
-  daysData.push({
-    day: d.getDate(),
-    name: _dayNamesRu[d.getDay()],
-    hasEvent: false
-  });
-}
 
+function generateDaysData() {
+  daysData.length = 0;
+  for (let offset = minOffset; offset <= maxOffset; offset++) {
+    const d = new Date(_now);
+    d.setDate(_now.getDate() + offset);
+    daysData.push({
+      day: d.getDate(),
+      name: _dayNamesRu[d.getDay()],
+      offset: offset,
+      month: d.getMonth(),
+      year: d.getFullYear(),
+      hasEvent: false
+    });
+  }
+}
+generateDaysData();
+
+let selectedOffset = 0;
 selectedDay = TODAY_DAY;
 
 let workoutDaysStore = {};
@@ -698,7 +712,16 @@ function onCardioInputChange(inputEl, changedField) {
   }
 }
 
-function saveCurrentDayWorkoutState(day) {
+function getISOKeyForOffset(offset) {
+  const d = new Date(_now);
+  d.setDate(_now.getDate() + (typeof offset === 'number' ? offset : selectedOffset));
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function saveCurrentDayWorkoutState(day, offset = selectedOffset) {
   const list = document.getElementById('current-workout-exercises-list');
   if (!list) return;
 
@@ -727,24 +750,26 @@ function saveCurrentDayWorkoutState(day) {
     exercises.push({ name, meta, sets });
   });
 
-  workoutDaysStore[day] = exercises;
+  const dateKey = getISOKeyForOffset(offset);
+  workoutDaysStore[dateKey] = exercises;
 
-  const dayObj = daysData.find(d => d.day === day);
+  const dayObj = daysData.find(d => d.offset === offset);
   if (dayObj) {
     dayObj.hasEvent = exercises.length > 0;
   }
 
   try {
     localStorage.setItem('GYM_WORKOUT_DAYS_STORE', JSON.stringify(workoutDaysStore));
-  } catch (e) {}
+  } catch (e) { }
 }
 
-function loadDayWorkoutState(day) {
+function loadDayWorkoutState(day, offset = selectedOffset) {
   const list = document.getElementById('current-workout-exercises-list');
   if (!list) return;
   list.innerHTML = '';
 
-  const exercises = workoutDaysStore[day] || [];
+  const dateKey = getISOKeyForOffset(offset);
+  const exercises = workoutDaysStore[dateKey] || [];
   if (exercises.length === 0) {
     renderEmptyStateIfNoExercises();
   } else {
@@ -754,75 +779,115 @@ function loadDayWorkoutState(day) {
   }
 
   recalculateWorkoutStats();
-  updateWorkoutModeForDay(day);
+  updateWorkoutModeForDay(day, offset);
 }
 
-function updateWorkoutModeForDay(day) {
-  const isFuture = (day > TODAY_DAY);
+function updateWorkoutModeForDay(day, offset) {
+  if (typeof offset !== 'number') {
+    offset = selectedOffset;
+  }
+  const isPast = (offset < 0);
+  const isFuture = (offset > 0);
+  const isToday = (offset === 0);
+
   const timeDisplay = document.getElementById('live-session-time');
   const holdBtn = document.getElementById('btn-hold-to-finish');
   const label = document.getElementById('hold-btn-label');
   const innerText = document.getElementById('hold-fill-inner-text');
-  const fixedBar = document.getElementById('workout-fixed-bottom-bar');
   const list = document.getElementById('current-workout-exercises-list');
   const exCount = list ? list.querySelectorAll('.workout-exercise-card').length : 0;
 
-  if (isFuture) {
+  const dateKey = getISOKeyForOffset(offset);
+  const isPlanned = workoutDaysStore[dateKey] !== undefined && workoutDaysStore[dateKey] !== null;
+
+  if (isPast) {
+    // Past day: stop live timer, display "Завершено"
+    if (workoutTimer) {
+      clearInterval(workoutTimer);
+      workoutTimer = null;
+    }
+    if (timeDisplay) timeDisplay.textContent = 'Завершено';
+
+    if (holdBtn) {
+      holdBtn.classList.add('plan-mode', 'past-mode');
+      holdBtn.classList.remove('plan-saved', 'today-finish-mode');
+      holdBtn.style.display = exCount > 0 ? 'flex' : 'none';
+    }
+    const pastText = 'Тренировка завершена';
+    if (label) label.textContent = pastText;
+    if (innerText) innerText.textContent = pastText;
+  } else if (isFuture) {
+    // Future day: stop live timer, display "План"
     if (workoutTimer) {
       clearInterval(workoutTimer);
       workoutTimer = null;
     }
     if (timeDisplay) timeDisplay.textContent = 'План';
 
-    const isPlanned = workoutDaysStore[day] && workoutDaysStore[day].length > 0;
     const planText = isPlanned ? 'Обновить план тренировки' : 'Запланировать тренировку';
 
     if (holdBtn) {
       holdBtn.classList.add('plan-mode');
+      holdBtn.classList.remove('today-finish-mode');
       if (isPlanned) holdBtn.classList.add('plan-saved');
-      else holdBtn.classList.remove('plan-saved');
+      else holdBtn.classList.remove('plan-saved', 'past-mode');
+      holdBtn.style.display = 'flex'; // ALWAYS IMMEDIATELY VISIBLE ON ALL FUTURE DATES!
     }
     if (label) label.textContent = planText;
     if (innerText) innerText.textContent = planText;
   } else {
-    if (!workoutTimer && day === TODAY_DAY) {
+    // Today: active live timer
+    if (!workoutTimer) {
       startWorkoutTimer();
     }
     if (holdBtn) {
-      holdBtn.classList.remove('plan-mode', 'plan-saved');
+      holdBtn.classList.add('today-finish-mode');
+      holdBtn.classList.remove('plan-mode', 'plan-saved', 'past-mode');
+      holdBtn.style.display = 'flex';
     }
     const finishText = 'Закончить тренировку';
     if (label) label.textContent = finishText;
     if (innerText) innerText.textContent = finishText;
   }
-
-  if (fixedBar) {
-    fixedBar.style.display = exCount > 0 ? 'flex' : 'none';
-  }
 }
 
-function renderCalendarDays() {
+function renderCalendarDays(autoCenter = false) {
   const container = document.getElementById('calendar-days-strip');
   if (!container) return;
-  container.innerHTML = '';
 
   const monthDisplay = document.getElementById('calendar-month-display');
   if (monthDisplay) {
     const _monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
-    monthDisplay.textContent = `${_monthsRu[_now.getMonth()]} ${_now.getFullYear()}`;
+    monthDisplay.innerHTML = `
+      ${_monthsRu[_now.getMonth()]} ${_now.getFullYear()}
+      <svg class="month-chevron-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    `;
   }
 
-  daysData.forEach(item => {
-    const isToday = (item.day === TODAY_DAY);
-    const isFuture = (item.day > TODAY_DAY);
-    const isSelected = (item.day === selectedDay);
+  const isInitialRender = (container.children.length === 0);
+  const savedScrollLeft = container.scrollLeft;
 
-    const hasStoredExercises = workoutDaysStore[item.day] && workoutDaysStore[item.day].length > 0;
+  container.innerHTML = '';
+
+  daysData.forEach(item => {
+    const isPast = (item.offset < 0);
+    const isToday = (item.offset === 0);
+    const isFuture = (item.offset > 0);
+    const isSelected = (item.offset === selectedOffset);
+
+    const dateKey = `${item.year}-${String(item.month + 1).padStart(2, '0')}-${String(item.day).padStart(2, '0')}`;
+    const hasStoredExercises = (workoutDaysStore[dateKey] && workoutDaysStore[dateKey].length > 0) ||
+      (item.year === _now.getFullYear() && item.month === _now.getMonth() && workoutDaysStore[item.day] && workoutDaysStore[item.day].length > 0);
     const showDot = item.hasEvent || hasStoredExercises;
 
     const el = document.createElement('div');
-    el.className = `cal-day-item ${isSelected ? 'active' : ''} ${isToday ? 'is-today' : ''} ${isFuture ? 'is-future' : ''}`;
-    el.onclick = () => selectCalendarDay(item.day, item.name);
+    el.className = `cal-day-item ${isSelected ? 'active' : ''} ${isToday ? 'is-today' : ''} ${isPast ? 'is-past' : ''} ${isFuture ? 'is-future' : ''}`;
+    el.dataset.month = item.month;
+    el.dataset.year = item.year;
+    el.dataset.offset = item.offset;
+    el.onclick = () => selectCalendarDay(item);
 
     el.innerHTML = `
       <span class="cal-day-name">${item.name}</span>
@@ -833,15 +898,420 @@ function renderCalendarDays() {
     `;
     container.appendChild(el);
   });
+
+  initCalendarDragScroll();
+  initCalendarInfiniteScroll();
+
+  if (isInitialRender || autoCenter) {
+    centerTodayCalendar();
+  } else if (savedScrollLeft) {
+    container.scrollLeft = savedScrollLeft;
+    updateVisibleMonthTitle();
+  }
 }
 
-function selectCalendarDay(day, name) {
-  // Save current active day before switching
-  saveCurrentDayWorkoutState(selectedDay);
+let isCalendarCentered = false;
 
-  selectedDay = day;
+function initCalendarInfiniteScroll() {
+  const container = document.getElementById('calendar-days-strip');
+  if (!container || container.dataset.infiniteScrollInit) return;
+  container.dataset.infiniteScrollInit = 'true';
+
+  let isExpanding = false;
+  container.addEventListener('scroll', () => {
+    updateVisibleMonthTitle();
+    if (!isCalendarCentered || isExpanding) return;
+
+    if (container.scrollLeft < 60) {
+      isExpanding = true;
+      const oldScrollWidth = container.scrollWidth;
+      const oldScrollLeft = container.scrollLeft;
+
+      minOffset -= 15;
+      generateDaysData();
+      renderCalendarDays(false);
+
+      const newScrollWidth = container.scrollWidth;
+      container.scrollLeft = oldScrollLeft + (newScrollWidth - oldScrollWidth);
+      setTimeout(() => { isExpanding = false; }, 100);
+    } else if (container.scrollWidth - container.scrollLeft - container.clientWidth < 60) {
+      isExpanding = true;
+      const oldScrollLeft = container.scrollLeft;
+
+      maxOffset += 15;
+      generateDaysData();
+      renderCalendarDays(false);
+
+      container.scrollLeft = oldScrollLeft;
+      setTimeout(() => { isExpanding = false; }, 100);
+    }
+  });
+}
+
+function updateVisibleMonthTitle() {
+  const container = document.getElementById('calendar-days-strip');
+  const monthDisplay = document.getElementById('calendar-month-display');
+  if (!container || !monthDisplay) return;
+
+  const containerRect = container.getBoundingClientRect();
+  const containerCenter = containerRect.left + containerRect.width / 2;
+  const items = container.querySelectorAll('.cal-day-item');
+  let closestItem = null;
+  let minDistance = Infinity;
+
+  items.forEach(el => {
+    const rect = el.getBoundingClientRect();
+    const itemCenter = rect.left + rect.width / 2;
+    const distance = Math.abs(itemCenter - containerCenter);
+    if (distance < minDistance) {
+      minDistance = distance;
+      closestItem = el;
+    }
+  });
+
+  if (closestItem && closestItem.dataset.month !== undefined) {
+    const m = parseInt(closestItem.dataset.month, 10);
+    const y = parseInt(closestItem.dataset.year, 10);
+    const _monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+    monthDisplay.innerHTML = `
+      ${_monthsRu[m]} ${y}
+      <svg class="month-chevron-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="6 9 12 15 18 9"/>
+      </svg>
+    `;
+  }
+}
+
+// ── Full Month Calendar Modal Logic ──
+let fullCalCurrentDate = new Date();
+let isNavigatingMonth = false;
+
+function openFullMonthCalendarModal() {
+  const activeDate = new Date(_now);
+  if (typeof selectedOffset === 'number') {
+    activeDate.setDate(_now.getDate() + selectedOffset);
+  }
+  fullCalCurrentDate = new Date(activeDate.getFullYear(), activeDate.getMonth(), 1);
+  renderFullMonthGrid();
+  const modal = document.getElementById('full-month-calendar-modal');
+  if (modal) modal.classList.add('open');
+}
+
+function closeFullMonthCalendarModal() {
+  const modal = document.getElementById('full-month-calendar-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function buildMonthGridDOM(gridEl, dateObj) {
+  gridEl.innerHTML = '';
+  const year = dateObj.getFullYear();
+  const month = dateObj.getMonth();
+
+  const firstDayObj = new Date(year, month, 1);
+  let startDayOfWeek = firstDayObj.getDay() - 1;
+  if (startDayOfWeek < 0) startDayOfWeek = 6;
+
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const daysInPrevMonth = new Date(year, month, 0).getDate();
+
+  // 1. Trailing days
+  for (let i = startDayOfWeek - 1; i >= 0; i--) {
+    const prevDayNum = daysInPrevMonth - i;
+    const cell = document.createElement('div');
+    cell.className = 'full-cal-day-cell other-month';
+    cell.textContent = prevDayNum;
+    gridEl.appendChild(cell);
+  }
+
+  // 2. Current month days
+  const todayDateObj = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate());
+  for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+    const targetDate = new Date(year, month, dayNum);
+    const diffTime = targetDate.getTime() - todayDateObj.getTime();
+    const offset = Math.round(diffTime / (1000 * 3600 * 24));
+
+    const isToday = (offset === 0);
+    const isSelected = (offset === selectedOffset);
+
+    const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+    const hasWorkout = (workoutDaysStore[dateKey] && workoutDaysStore[dateKey].length > 0) ||
+      (year === _now.getFullYear() && month === _now.getMonth() && workoutDaysStore[dayNum] && workoutDaysStore[dayNum].length > 0);
+
+    const cell = document.createElement('div');
+    cell.className = `full-cal-day-cell ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}`;
+    cell.innerHTML = `
+      <span>${dayNum}</span>
+      ${hasWorkout ? '<div class="full-cal-day-dot"></div>' : ''}
+    `;
+
+    cell.onclick = () => selectDayFromFullMonthModal(targetDate, dayNum, offset);
+    gridEl.appendChild(cell);
+  }
+
+  // 3. Next month leading days (always 42 cells total)
+  const totalRendered = startDayOfWeek + daysInMonth;
+  const remainingCells = 42 - totalRendered;
+  for (let i = 1; i <= remainingCells; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'full-cal-day-cell other-month';
+    cell.textContent = i;
+    gridEl.appendChild(cell);
+  }
+}
+
+function renderFullMonthGrid() {
+  const track = document.getElementById('full-cal-slides-track');
+  const title = document.getElementById('full-cal-month-title');
+  if (!track || !title) return;
+
+  const _monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+  title.textContent = `${_monthsRu[fullCalCurrentDate.getMonth()]} ${fullCalCurrentDate.getFullYear()}`;
+
+  track.innerHTML = '';
+  track.style.transition = 'none';
+  track.style.transform = 'translateX(0%)';
+
+  const mainGrid = document.createElement('div');
+  mainGrid.className = 'full-cal-days-grid';
+  mainGrid.id = 'full-cal-days-grid';
+  buildMonthGridDOM(mainGrid, fullCalCurrentDate);
+  track.appendChild(mainGrid);
+
+  initFullCalGestureSwipe();
+}
+
+function navigateFullMonthModal(direction) {
+  if (isNavigatingMonth) return;
+  isNavigatingMonth = true;
+
+  const track = document.getElementById('full-cal-slides-track');
+  const currentGrid = document.getElementById('full-cal-days-grid');
+  if (!track || !currentGrid) {
+    fullCalCurrentDate.setMonth(fullCalCurrentDate.getMonth() + direction);
+    renderFullMonthGrid();
+    isNavigatingMonth = false;
+    return;
+  }
+
+  const targetDate = new Date(fullCalCurrentDate);
+  targetDate.setMonth(targetDate.getMonth() + direction);
+
+  const incomingGrid = document.createElement('div');
+  incomingGrid.className = 'full-cal-days-grid';
+  buildMonthGridDOM(incomingGrid, targetDate);
+
+  if (direction > 0) {
+    track.innerHTML = '';
+    track.appendChild(currentGrid);
+    track.appendChild(incomingGrid);
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0%)';
+    track.offsetWidth; // Force reflow
+    track.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
+    track.style.transform = 'translateX(-50%)';
+  } else {
+    track.innerHTML = '';
+    track.appendChild(incomingGrid);
+    track.appendChild(currentGrid);
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(-50%)';
+    track.offsetWidth; // Force reflow
+    track.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
+    track.style.transform = 'translateX(0%)';
+  }
+
+  setTimeout(() => {
+    fullCalCurrentDate = targetDate;
+    incomingGrid.id = 'full-cal-days-grid';
+    track.innerHTML = '';
+    track.appendChild(incomingGrid);
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0%)';
+
+    const title = document.getElementById('full-cal-month-title');
+    if (title) {
+      const _monthsRu = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь'];
+      title.textContent = `${_monthsRu[fullCalCurrentDate.getMonth()]} ${fullCalCurrentDate.getFullYear()}`;
+    }
+    isNavigatingMonth = false;
+  }, 280);
+}
+
+function initFullCalGestureSwipe() {
+  const viewport = document.getElementById('full-cal-carousel-viewport');
+  if (!viewport || viewport.dataset.swipeInit) return;
+  viewport.dataset.swipeInit = 'true';
+
+  let startX = 0;
+  let startY = 0;
+  let isMouseDown = false;
+
+  function onPointerDown(e) {
+    const touch = e.touches ? e.touches[0] : e;
+    startX = touch.clientX;
+    startY = touch.clientY;
+    isMouseDown = true;
+  }
+
+  function onPointerUp(e) {
+    if (!isMouseDown) return;
+    isMouseDown = false;
+
+    const touch = e.changedTouches ? e.changedTouches[0] : e;
+    const deltaX = touch.clientX - startX;
+    const deltaY = touch.clientY - startY;
+
+    if (Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      if (deltaX < 0) {
+        navigateFullMonthModal(1);
+      } else {
+        navigateFullMonthModal(-1);
+      }
+    }
+  }
+
+  // Touch Events
+  viewport.addEventListener('touchstart', onPointerDown, { passive: true });
+  viewport.addEventListener('touchend', onPointerUp, { passive: true });
+
+  // Mouse Drag Events
+  viewport.addEventListener('mousedown', (e) => {
+    if (e.button === 0) onPointerDown(e);
+  });
+  window.addEventListener('mouseup', onPointerUp);
+
+  // Mouse Wheel / Trackpad Scroll Events
+  let wheelTimeout = null;
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (wheelTimeout) return;
+
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    if (Math.abs(delta) > 15) {
+      if (delta > 0) {
+        navigateFullMonthModal(1);  // Wheel down/right -> Next Month
+      } else {
+        navigateFullMonthModal(-1); // Wheel up/left -> Prev Month
+      }
+      wheelTimeout = setTimeout(() => { wheelTimeout = null; }, 320);
+    }
+  }, { passive: false });
+}
+
+function selectDayFromFullMonthModal(targetDate, dayNum, offset) {
+  closeFullMonthCalendarModal();
+
+  const prevOffset = selectedOffset;
+
+  if (offset < minOffset) minOffset = offset - 10;
+  if (offset > maxOffset) maxOffset = offset + 10;
+  generateDaysData();
+
+  selectedOffset = offset;
+  selectedDay = dayNum;
+
+  switchScreen('screen-workout');
+
+  // Smart centering animation speed:
+  // If distance > 5 days -> instant jump (smooth = false)
+  // If distance <= 5 days -> smooth scroll (smooth = true)
+  const isFar = Math.abs(offset - prevOffset) > 5;
+  renderCalendarDays(!isFar);
+  loadDayWorkoutState(dayNum, offset);
+}
+
+function initCalendarDragScroll() {
+  const container = document.getElementById('calendar-days-strip');
+  if (!container || container.dataset.dragScrollInit) return;
+  container.dataset.dragScrollInit = 'true';
+
+  let isDown = false;
+  let startX;
+  let scrollLeft;
+
+  container.addEventListener('mousedown', (e) => {
+    isDown = true;
+    container.classList.add('is-dragging');
+    startX = e.pageX - container.offsetLeft;
+    scrollLeft = container.scrollLeft;
+  });
+
+  container.addEventListener('mouseleave', () => {
+    isDown = false;
+    container.classList.remove('is-dragging');
+  });
+
+  container.addEventListener('mouseup', () => {
+    isDown = false;
+    container.classList.remove('is-dragging');
+  });
+
+  container.addEventListener('mousemove', (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - container.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    container.scrollLeft = scrollLeft - walk;
+  });
+}
+
+function centerTodayCalendar(smooth = true) {
+  isCalendarCentered = false;
+  let attempts = 0;
+  const doCenter = () => {
+    const container = document.getElementById('calendar-days-strip');
+    if (!container) return;
+
+    // If container is hidden (clientWidth === 0), retry when layout is visible
+    if (container.clientWidth === 0 && attempts < 10) {
+      attempts++;
+      setTimeout(doCenter, 20);
+      return;
+    }
+
+    const targetEl = container.querySelector('.cal-day-item.active') || container.querySelector('.cal-day-item.is-today');
+    if (targetEl) {
+      const containerWidth = container.clientWidth;
+      const elLeft = targetEl.offsetLeft;
+      const elWidth = targetEl.offsetWidth;
+      const targetScroll = elLeft - (containerWidth / 2) + (elWidth / 2);
+
+      const distance = Math.abs(container.scrollLeft - targetScroll);
+      // Use smooth scroll only if distance < 500px (~6 days). If further, jump instantly to avoid long animation!
+      const useSmooth = smooth && (distance < 500);
+
+      container.scrollTo({
+        left: Math.max(0, targetScroll),
+        behavior: useSmooth ? 'smooth' : 'auto'
+      });
+      updateVisibleMonthTitle();
+      setTimeout(() => {
+        isCalendarCentered = true;
+        updateVisibleMonthTitle();
+      }, 150);
+    }
+  };
+
+  requestAnimationFrame(doCenter);
+  setTimeout(doCenter, 40);
+}
+
+function selectCalendarDay(item, name) {
+  let targetItem = item;
+  if (typeof item === 'number') {
+    targetItem = daysData.find(d => d.day === item && Math.abs(d.offset - selectedOffset) < 15) ||
+                 daysData.find(d => d.day === item && d.offset >= 0) ||
+                 daysData.find(d => d.day === item) ||
+                 { day: item, offset: item - TODAY_DAY, name: name || '' };
+  }
+
+  saveCurrentDayWorkoutState(selectedDay, selectedOffset);
+
+  selectedOffset = targetItem.offset;
+  selectedDay = targetItem.day;
+
   renderCalendarDays();
-  loadDayWorkoutState(selectedDay);
+  loadDayWorkoutState(selectedDay, selectedOffset);
 }
 
 function scrollCalendar(delta) {
@@ -1560,10 +2030,10 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
     isCardio
       ? [{ isCardio: true, distance: '3.0', minutes: '15', pace: '5:00', isDone: false }]
       : [
-          { weight: '60', reps: '10', isDone: false },
-          { weight: '60', reps: '10', isDone: false },
-          { weight: '60', reps: '10', isDone: false }
-        ]
+        { weight: '60', reps: '10', isDone: false },
+        { weight: '60', reps: '10', isDone: false },
+        { weight: '60', reps: '10', isDone: false }
+      ]
   );
 
   let setsRowsHtml = defaultSets.map((s, idx) => {
@@ -1832,7 +2302,7 @@ function toggleSetDone(btn) {
 
 function removeExerciseFromWorkout(id) {
   const wrapper = document.querySelector(`.workout-exercise-card-wrapper[data-id="${id}"]`) ||
-                  document.querySelector(`.workout-exercise-card[data-id="${id}"]`);
+    document.querySelector(`.workout-exercise-card[data-id="${id}"]`);
   if (wrapper) {
     wrapper.remove();
     saveCurrentDayWorkoutState(selectedDay);
@@ -1863,17 +2333,18 @@ function renderEmptyStateIfNoExercises() {
         </div>
       `;
     }
-    if (fixedBar) fixedBar.style.display = 'none';
   } else {
     if (emptyStateEl) {
       emptyStateEl.remove();
     }
-    if (fixedBar) {
-      fixedBar.style.display = isWorkoutActive ? 'flex' : 'none';
-      if (holdBtn) holdBtn.style.display = 'flex';
-      if (innerText && holdBtn && holdBtn.offsetWidth > 0) {
-        innerText.style.width = `${holdBtn.offsetWidth}px`;
-      }
+  }
+
+  if (fixedBar) {
+    const shouldShowBar = isWorkoutActive && (selectedOffset >= 0 || cards.length > 0);
+    fixedBar.style.display = shouldShowBar ? 'flex' : 'none';
+    if (holdBtn) holdBtn.style.display = 'flex';
+    if (innerText && holdBtn && holdBtn.offsetWidth > 0) {
+      innerText.style.width = `${holdBtn.offsetWidth}px`;
     }
   }
 }
@@ -1980,6 +2451,54 @@ function recalculateWorkoutStats() {
   if (volumeDisplay) volumeDisplay.innerHTML = formatWorkoutVolume(totalVolumeKg);
   if (calsDisplay) calsDisplay.innerHTML = formatWorkoutCalories(estimatedCals);
 }
+// ── PLAYFUL NEON JELLY BOUNCE & FLOATING SPARKLES ANIMATION ──
+function triggerPlanConfirmationAnim(btn) {
+  if (!btn) return;
+  const fill = document.getElementById('hold-progress-fill');
+  if (fill) {
+    fill.style.transition = 'none';
+    fill.style.width = '0%';
+  }
+  btn.classList.remove('plan-jelly-bounce', 'plan-liquid-ripple', 'holding', 'completed');
+  void btn.offsetWidth; // Force reflow
+  btn.classList.add('plan-jelly-bounce');
+
+  // Spawn 14 signature Neon Lime vector sparkles all around the button!
+  const rect = btn.getBoundingClientRect();
+  const sparkles = ['✦', '★', '✸', '❇', '✦', '★', '✹', '◆', '✦', '★', '✸', '❇', '✦', '★'];
+  for (let i = 0; i < 14; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'playful-floating-sparkle';
+    sp.textContent = sparkles[i % sparkles.length];
+
+    const padding = 15;
+    const posX = rect.left - padding + Math.random() * (rect.width + padding * 2);
+    const posY = rect.top - padding + Math.random() * (rect.height + padding * 2);
+    const angle = Math.random() * Math.PI * 2;
+    const distance = Math.floor(Math.random() * 65) + 30;
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance - 20;
+    const fontSize = Math.floor(Math.random() * 10) + 14;
+
+    sp.style.color = '#B8F526';
+    sp.style.left = `${posX}px`;
+    sp.style.top = `${posY}px`;
+    sp.style.fontSize = `${fontSize}px`;
+    sp.style.setProperty('--tx', `${tx}px`);
+    sp.style.setProperty('--ty', `${ty}px`);
+
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 850);
+  }
+
+  if (navigator.vibrate) {
+    try { navigator.vibrate([40, 60, 40]); } catch (_) { }
+  }
+
+  setTimeout(() => {
+    btn.classList.remove('plan-jelly-bounce');
+  }, 660);
+}
 
 // ── HOLD-TO-FINISH / HOLD-TO-PLAN WORKOUT CONTROLLER ──
 function initHoldToFinishButton() {
@@ -1998,7 +2517,7 @@ function initHoldToFinishButton() {
   syncInnerTextWidth();
   window.addEventListener('resize', syncInnerTextWidth);
 
-  const HOLD_DURATION_MS = 1400; // 1.4 seconds of continuous hold
+  const HOLD_DURATION_MS = 500; // 0.5 seconds fast continuous hold
   let holdStartTime = 0;
   let holdAnimationId = null;
   let isHolding = false;
@@ -2014,11 +2533,14 @@ function initHoldToFinishButton() {
       fill.style.transition = 'width 0.22s cubic-bezier(0.16, 1, 0.3, 1)';
       fill.style.width = '0%';
       btn.classList.remove('holding', 'completed');
-      
+
       let defaultText = 'Закончить тренировку';
-      if (selectedDay > TODAY_DAY) {
-        const isPlanned = workoutDaysStore[selectedDay] && workoutDaysStore[selectedDay].length > 0;
+      if (selectedOffset > 0) {
+        const dateKey = getISOKeyForOffset(selectedOffset);
+        const isPlanned = workoutDaysStore[dateKey] !== undefined && workoutDaysStore[dateKey] !== null;
         defaultText = isPlanned ? 'Обновить план тренировки' : 'Запланировать тренировку';
+      } else if (selectedOffset < 0) {
+        defaultText = 'Тренировка завершена';
       }
       label.textContent = defaultText;
       if (innerText) innerText.textContent = defaultText;
@@ -2027,52 +2549,95 @@ function initHoldToFinishButton() {
 
   function startHold(e) {
     if (isCompleted) return;
+    if (selectedOffset < 0) return; // Past day: no hold needed
+
+    const holdDuration = (selectedOffset > 0) ? 500 : 1400; // 0.5s for planning future, 1.4s for finishing live workout today
+
     syncInnerTextWidth();
     isHolding = true;
     holdStartTime = performance.now();
     btn.classList.add('holding');
-    fill.style.transition = 'none';
+    let lastHapticStep = -1;
 
     function tick(now) {
       if (!isHolding) return;
       const elapsed = now - holdStartTime;
-      const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
+      const progress = Math.min(1, elapsed / holdDuration);
 
       fill.style.width = `${progress * 100}%`;
+
+      // Real-time crescendo visual vibration amplitude (builds up smoothly from 0px to 1.8px)
+      const shakeAmp = progress * 1.8;
+      const direction = (Math.floor(elapsed / 45) % 2 === 0) ? 1 : -1;
+      const currentShake = (direction * shakeAmp).toFixed(2);
+      btn.style.setProperty('--crescendo-shake', `${currentShake}px`);
+
+      // Soft pleasant haptic micro-ticks while holding
+      const currentHapticStep = Math.floor(progress * 10);
+      if (currentHapticStep > lastHapticStep) {
+        lastHapticStep = currentHapticStep;
+        if (navigator.vibrate) {
+          try { navigator.vibrate(12); } catch (_) {}
+        }
+      }
 
       if (progress < 1) {
         holdAnimationId = requestAnimationFrame(tick);
       } else {
-        // 100% Reached!
+        // 100% Reached! Auto-release holding state immediately!
+        isHolding = false;
         isCompleted = true;
-        btn.classList.add('completed');
-
-        if (navigator.vibrate) {
-          try { navigator.vibrate([40, 60, 40]); } catch (_) {}
+        btn.classList.remove('holding');
+        if (btn.blur) btn.blur();
+        if (document.activeElement && document.activeElement.blur) {
+          try { document.activeElement.blur(); } catch (_) {}
+        }
+        if (fill) {
+          fill.style.transition = 'none';
+          fill.style.width = '0%';
         }
 
-        if (selectedDay > TODAY_DAY) {
-          // ── Save Planned Workout with direct in-button feedback ──
-          const isUpdate = workoutDaysStore[selectedDay] && workoutDaysStore[selectedDay].length > 0;
+        if (selectedOffset > 0) {
+          // ── Save Planned Workout with Liquid Color Morph ──
+          const dateKey = getISOKeyForOffset(selectedOffset);
+          const isUpdate = workoutDaysStore[dateKey] !== undefined && workoutDaysStore[dateKey] !== null;
           const confirmText = isUpdate ? '✓ План обновлён!' : '✓ План сохранён!';
 
-          label.textContent = confirmText;
-          if (innerText) innerText.textContent = confirmText;
-          btn.classList.add('plan-confirmed');
-
-          saveCurrentDayWorkoutState(selectedDay);
+          // 1. Save state
+          saveCurrentDayWorkoutState(selectedDay, selectedOffset);
           renderCalendarDays();
 
+          // 2. Turn button solid neon lime & update text
+          btn.classList.add('plan-confirm-morph-active');
+          label.textContent = confirmText;
+          if (innerText) innerText.textContent = confirmText;
+
+          // 3. Trigger Jelly Bounce & Floating Sparkles
+          triggerPlanConfirmationAnim(btn);
+
+          // 4. After 950ms, morph smoothly back into normal plan mode
           setTimeout(() => {
-            btn.classList.remove('plan-confirmed');
-            isCompleted = false;
-            resetHoldState();
-            updateWorkoutModeForDay(selectedDay);
-          }, 1300);
+            btn.classList.add('plan-morph-returning');
+            btn.classList.remove('plan-confirm-morph-active');
+
+            setTimeout(() => {
+              isCompleted = false;
+              resetHoldState();
+              updateWorkoutModeForDay(selectedDay, selectedOffset);
+              setTimeout(() => {
+                btn.classList.remove('plan-morph-returning');
+              }, 500);
+            }, 50);
+          }, 950);
         } else {
-          // ── Finish Live Workout ──
+          // ── Finish Live Workout (Today) ──
           label.textContent = 'Завершено!';
           if (innerText) innerText.textContent = 'Завершено!';
+
+          // Trigger powerful completion vibration haptic pattern [50ms pulse, 70ms pause, 100ms finish pulse]
+          if (navigator.vibrate) {
+            try { navigator.vibrate([50, 70, 100]); } catch (_) { }
+          }
 
           setTimeout(() => {
             executeFinishWorkout();
@@ -2091,9 +2656,7 @@ function initHoldToFinishButton() {
   // Pointer & Touch events
   btn.addEventListener('click', (e) => {
     if (!isHolding && !isCompleted) {
-      if (selectedDay > TODAY_DAY) {
-        // Plan workout
-      } else {
+      if (selectedOffset === 0) {
         openConfirmFinishModal();
       }
     }
@@ -2818,7 +3381,7 @@ function initBottomSheetSwipeDown(modalId, closeFn) {
       card.style.transform = 'translateY(105%)';
 
       if (navigator.vibrate) {
-        try { navigator.vibrate(12); } catch (_) {}
+        try { navigator.vibrate(12); } catch (_) { }
       }
 
       setTimeout(() => {
@@ -3024,7 +3587,7 @@ function finishMascotRestTimer() {
   }
 
   if (navigator.vibrate) {
-    try { navigator.vibrate([80, 100, 80, 100]); } catch (_) {}
+    try { navigator.vibrate([80, 100, 80, 100]); } catch (_) { }
   }
 }
 
@@ -3101,7 +3664,7 @@ function initMascotTimerGesture() {
         updateMascotTimerRingUI(1, mascotRestTimerTotalSec);
 
         if (navigator.vibrate) {
-          try { navigator.vibrate(30); } catch (_) {}
+          try { navigator.vibrate(30); } catch (_) { }
         }
       }
     }, 180);
@@ -3135,7 +3698,7 @@ function initMascotTimerGesture() {
       if (selectedSec !== mascotRestTimerTotalSec) {
         selectTimerPreset(selectedSec);
         if (navigator.vibrate) {
-          try { navigator.vibrate(15); } catch (_) {}
+          try { navigator.vibrate(15); } catch (_) { }
         }
       }
 
@@ -3213,6 +3776,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initBottomSheetSwipeDown('exercise-library-modal', closeExerciseLibraryModal);
   initBottomSheetSwipeDown('exercise-detail-modal', closeExerciseDetailModal);
   initBottomSheetSwipeDown('create-exercise-modal', closeCreateExerciseModal);
+  initBottomSheetSwipeDown('full-month-calendar-modal', closeFullMonthCalendarModal);
 
   // Initialize Hold to Finish Workout button
   initHoldToFinishButton();
