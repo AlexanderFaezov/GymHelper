@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#0F1115">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PulseUp">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>PulseUp Fitness</title>
+  <link rel="stylesheet" href="style.css?v=20260819_auto">
+</head>
+
+<body>
+  <div id="app">
+
+    <!-- iPhone Top Status Bar with Apple Dynamic Island Notch -->
+    <div class="phone-status-bar">
+      <span class="status-time">9:41</span>
+
+      <!-- Apple Dynamic Island Notch -->
+      <div class="dynamic-island-notch" title="Dynamic Island">
+        <div class="notch-sensor"></div>
+        <div class="notch-camera"></div>
+      </div>
+
+      <div class="status-bar-icons">
+        <!-- Signal -->
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 3c-4.97 0-9 4.03-9 9 0 2.12.74 4.07 1.97 5.61L4.35 19.4c-.39.39-.39 1.02 0 1.41.39.39 1.02.39 1.41 0l1.9-1.9C9.27 19.64 10.58 20 12 20c4.97 0 9-4.03 9-9s-4.03-9-9-9z"
+            opacity="0.3" />
+          <path
+            d="M12 6c-3.31 0-6 2.69-6 6 0 1.35.45 2.6 1.21 3.6l1.45-1.45C8.24 13.54 8 12.8 8 12c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .8-.24 1.54-.66 2.15l1.45 1.45c.76-1 1.21-2.25 1.21-3.6 0-3.31-2.69-6-6-6z" />
+        </svg>
+        <!-- Wifi -->
+        <svg viewBox="0 0 24 24">
+          <path d="M12 4C7.31 4 3.07 5.9 0 8.98L12 21 24 8.98C20.93 5.9 16.69 4 12 4z" />
+        </svg>
+        <!-- Battery -->
+        <svg viewBox="0 0 24 24">
+          <rect x="2" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2" />
+          <rect x="4" y="9" width="13" height="6" rx="1" fill="currentColor" />
+          <path d="M22 11v2" stroke="currentColor" stroke-width="2" />
+        </svg>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         SCREEN 1: MAIN HOME DASHBOARD
+         ========================================================================== -->
+    <main class="screen active" id="screen-home">
+      <div class="scroll-body">
+
+        <!-- Top Header: Athlete Greeting & Top Right Profile Button -->
+        <div class="home-screen-header">
+          <div class="home-header-titles">
+            <span class="home-greeting-sub">С возвращением 👋</span>
+            <h1 class="home-greeting-title">PulseUp Athlete</h1>
+          </div>
+          <button class="header-profile-btn" onclick="switchScreen('screen-profile')" title="Профиль">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+              <circle cx="12" cy="7" r="4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Section: Ваш недельный обзор -->
+        <div>
+          <h2 class="page-date-title" style="margin-bottom: 12px; margin-top: 4px;">Ваш недельный обзор</h2>
+          <div class="weekly-overview-grid">
+            <!-- 1. Тренировки -->
+            <div class="overview-metric-card">
+              <div class="metric-icon-badge purple">🏋️</div>
+              <span class="metric-label">Тренировки</span>
+              <span class="metric-value" id="home-weekly-workouts">4</span>
+            </div>
+
+            <!-- 2. Время -->
+            <div class="overview-metric-card">
+              <div class="metric-icon-badge lime">⏱️</div>
+              <span class="metric-label">Время</span>
+              <span class="metric-value" id="home-weekly-time">3ч 45м</span>
+            </div>
+
+            <!-- 3. Объём -->
+            <div class="overview-metric-card">
+              <div class="metric-icon-badge cyan">⚡</div>
+              <span class="metric-label">Объём</span>
+              <span class="metric-value" id="home-weekly-volume">24.9 <span class="metric-unit">т</span></span>
+            </div>
+
+            <!-- 4. Калории -->
+            <div class="overview-metric-card">
+              <div class="metric-icon-badge orange">🔥</div>
+              <span class="metric-label">Калории</span>
+              <span class="metric-value" id="home-weekly-cals">2 450 <span class="metric-unit">ккал</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2-Column Streak & Action Cards (Exact replication from Reference) -->
+        <div class="streak-cards-grid">
+
+          <!-- Left Card: Training Streak -->
+          <div class="streak-card-wrapper">
+            <div class="streak-header">
+              <span class="streak-label">Training Streak</span>
+              <div class="streak-count-row">
+                <span class="streak-count-text">12 days</span>
+                <div class="streak-check-circle purple">✓</div>
+              </div>
+            </div>
+            <!-- Sub-Card: Today's Training (Violet/Magenta) -->
+            <div class="action-subcard purple-theme" onclick="switchScreen('screen-workout')">
+              <div class="subcard-top">
+                <span class="subcard-title">Today's Training</span>
+                <span class="subcard-icon">🏋️</span>
+              </div>
+              <button class="subcard-pill-btn">
+                <span>Daily Plan</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M7 17l10-10M17 17V7H7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right Card: Nutrition Streak -->
+          <div class="streak-card-wrapper">
+            <div class="streak-header">
+              <span class="streak-label">Nutrition Streak</span>
+              <div class="streak-count-row">
+                <span class="streak-count-text">12 days</span>
+                <div class="streak-check-circle green">✓</div>
+              </div>
+            </div>
+            <!-- Sub-Card: Today's Nutrition (Neon Green/Lime) -->
+            <div class="action-subcard green-theme" onclick="switchScreen('screen-nutrition')">
+              <div class="subcard-top">
+                <span class="subcard-title">Today's Nutrition</span>
+                <span class="subcard-icon">🥗</span>
+              </div>
+              <button class="subcard-pill-btn">
+                <span>Daily Plan</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M7 17l10-10M17 17V7H7" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Personal Training Banner Card -->
+        <div class="feature-training-card">
+          <div class="feature-image-container">
+            <span class="feature-badge-pill">Personal Training</span>
+          </div>
+          <div class="feature-content-footer">
+            <span class="feature-subtext">Individual program</span>
+            <span class="feature-main-text">Book a personal trainer at ironpeak Fitness</span>
+          </div>
+        </div>
+
+        <!-- Community Section -->
+        <div>
+          <h3 class="community-section-title">Community</h3>
+          <div class="community-preview-card" style="margin-top: 10px;">
+            <div class="community-avatar"></div>
+            <div class="community-info">
+              <span class="community-name">Emma Thomas</span>
+              <span class="community-sub">12k Followers</span>
+            </div>
+            <button class="community-follow-btn">Follow</button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ==========================================================================
+         SCREEN 2: NUTRITION DASHBOARD (SCREEN 2 & 1 FROM REFERENCE)
+         ========================================================================== -->
+    <main class="screen" id="screen-nutrition">
+      <div class="scroll-body">
+
+        <header class="pulseup-header">
+          <div>
+            <h1 class="pulseup-title">Nutrition</h1>
+            <span class="pulseup-subtitle">Your Daily Nutrition</span>
+          </div>
+        </header>
+
+        <!-- 3 Nutrition Macro Cards Row (From Screen 1 in reference) -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+          <!-- Calories -->
+          <div class="streak-card-wrapper" style="padding: 12px 10px;">
+            <div
+              style="width: 26px; height: 26px; border-radius: 50%; background: rgba(251,146,60,0.2); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+              🔥</div>
+            <span style="font-size: 10px; color: var(--text-grey); font-weight: 600; margin-top: 4px;">Calories</span>
+            <span style="font-size: 14px; font-weight: 800; color: #fff;">1260 <span
+                style="font-size: 9px; font-weight: 500;">Kcal</span></span>
+            <span style="font-size: 9px; color: var(--text-muted);">/ 220 burned</span>
+          </div>
+
+          <!-- Proteins -->
+          <div class="streak-card-wrapper" style="padding: 12px 10px;">
+            <div
+              style="width: 26px; height: 26px; border-radius: 50%; background: rgba(192,132,252,0.2); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+              🧬</div>
+            <span style="font-size: 10px; color: var(--text-grey); font-weight: 600; margin-top: 4px;">Proteins</span>
+            <span style="font-size: 14px; font-weight: 800; color: #fff;">85 <span
+                style="font-size: 9px; font-weight: 500;">gm</span></span>
+            <span style="font-size: 9px; color: var(--text-muted);">/ 481 Kcal</span>
+          </div>
+
+          <!-- Carbs -->
+          <div class="streak-card-wrapper" style="padding: 12px 10px;">
+            <div
+              style="width: 26px; height: 26px; border-radius: 50%; background: rgba(34,197,94,0.2); display: flex; align-items: center; justify-content: center; font-size: 14px;">
+              🍌</div>
+            <span style="font-size: 10px; color: var(--text-grey); font-weight: 600; margin-top: 4px;">Carbs</span>
+            <span style="font-size: 14px; font-weight: 800; color: #fff;">120 <span
+                style="font-size: 9px; font-weight: 500;">gm</span></span>
+            <span style="font-size: 9px; color: var(--text-muted);">/ 498 Kcal</span>
+          </div>
+        </div>
+
+        <!-- Circular Calorie Progress Card (From Screen 2 in reference) -->
+        <div class="streak-card-wrapper"
+          style="padding: 18px; display: flex; flex-direction: row; align-items: center; justify-content: space-between;">
+          <div
+            style="position: relative; width: 120px; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; border: 6px solid #B8F526; box-shadow: 0 0 20px rgba(184,245,38,0.3);">
+            <span style="font-size: 10px; color: var(--text-grey);">Day 12</span>
+            <span style="font-size: 20px; font-weight: 900; color: #fff;">🍏 764</span>
+            <span style="font-size: 10px; color: var(--text-muted);">1500 Kcal</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px; flex: 1; margin-left: 20px;">
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700;">
+                <span style="color: #4ADE80;">Carbs</span>
+                <span>80/174g</span>
+              </div>
+              <div style="height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 4px;">
+                <div style="width: 46%; height: 100%; background: #4ADE80; border-radius: 2px;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700;">
+                <span style="color: #FDE047;">Proteins</span>
+                <span>68/158g</span>
+              </div>
+              <div style="height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 4px;">
+                <div style="width: 43%; height: 100%; background: #FDE047; border-radius: 2px;"></div>
+              </div>
+            </div>
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700;">
+                <span style="color: #E879F9;">Fats</span>
+                <span>10/83g</span>
+              </div>
+              <div style="height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; margin-top: 4px;">
+                <div style="width: 12%; height: 100%; background: #E879F9; border-radius: 2px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ==========================================================================
+         SCREEN 2 (CENTRAL): WORKOUT & CALENDAR TRACKER
+         ========================================================================== -->
+    <main class="screen" id="screen-workout">
+      <div class="scroll-body">
+
+        <!-- 1. HORIZONTAL SWIPEABLE CALENDAR STRIP & TOOLS HEADER -->
+        <div class="calendar-strip-container">
+          <div class="calendar-header-row">
+            <span class="calendar-month-title" id="calendar-month-display">Ноябрь 2026</span>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button class="btn-open-barbell-calc" onclick="openBarbellCalculatorModal()"
+                title="Калькулятор блинов на штангу">
+                <span>🏋️ Калькулятор</span>
+              </button>
+              <div class="calendar-nav-arrows">
+                <button class="cal-arrow-btn" onclick="scrollCalendar(-180)">‹</button>
+                <button class="cal-arrow-btn" onclick="scrollCalendar(180)">›</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Horizontal scroll days strip -->
+          <div class="horizontal-calendar-strip" id="calendar-days-strip">
+            <!-- Days rendered dynamically by JS -->
+          </div>
+        </div>
+
+        <!-- 2. METRICS ROW: ВРЕМЯ, ОБЪЕМ, ПОДХОДЫ, КАЛОРИИ -->
+        <div class="weekly-overview-grid">
+          <!-- 1. Время -->
+          <div class="overview-metric-card">
+            <div class="metric-icon-badge lime">⏱️</div>
+            <span class="metric-label">Время</span>
+            <span class="metric-value" id="live-session-time">00:00</span>
+          </div>
+
+          <!-- 2. Объём -->
+          <div class="overview-metric-card">
+            <div class="metric-icon-badge cyan">⚡</div>
+            <span class="metric-label">Объём</span>
+            <span class="metric-value" id="live-session-volume">0 <span class="metric-unit">кг</span></span>
+          </div>
+
+          <!-- 3. Подходы -->
+          <div class="overview-metric-card">
+            <div class="metric-icon-badge purple">📊</div>
+            <span class="metric-label">Подходы</span>
+            <span class="metric-value" id="live-session-sets">0</span>
+          </div>
+
+          <!-- 4. Калории -->
+          <div class="overview-metric-card">
+            <div class="metric-icon-badge orange">🔥</div>
+            <span class="metric-label">Калории</span>
+            <span class="metric-value" id="live-session-cals">0 <span class="metric-unit">ккал</span></span>
+          </div>
+        </div>
+
+        <!-- 3. ADD EXERCISE BUTTON -->
+        <button class="btn-add-exercise-main" onclick="openExerciseLibraryModal()">
+          <div class="add-btn-icon-box">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#0F1115" stroke-width="3.5"
+              stroke-linecap="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+          </div>
+          <span>Добавить упражнение</span>
+        </button>
+
+        <!-- 4. WORKOUT EXERCISES LIST (EMPTY UNTIL USER ADDS) -->
+        <div class="exercise-cards-stack" id="current-workout-exercises-list">
+          <!-- Populated only when user adds exercises -->
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ==========================================================================
+         CONFIRMATION MODAL: ЗАВЕРШИТЬ ТРЕНИРОВКУ?
+         ========================================================================== -->
+    <div class="exercise-library-modal-overlay" id="workout-confirm-finish-modal">
+      <div class="library-modal-card" style="height: auto; max-height: 85%; padding: 24px 20px;">
+        <div class="modal-drag-indicator"></div>
+
+        <div style="text-align: center; margin-top: 6px;">
+          <div
+            style="width: 54px; height: 54px; border-radius: 50%; background: rgba(184,245,38,0.15); border: 1.5px solid var(--neon-lime); display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 12px; box-shadow: 0 0 20px rgba(184,245,38,0.3);">
+            🏁
+          </div>
+          <h2 style="font-size: 19px; font-weight: 800; color: #FFFFFF;">Действительно завершить тренировку?</h2>
+          <span style="font-size: 12px; color: var(--text-grey); display: block; margin-top: 4px;">
+            Все выполненные подходы и поднятый объём будут сохранены в ваш недельный обзор.
+          </span>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 22px;">
+          <button class="btn-submit-exercise-admin" onclick="executeFinishWorkout()">
+            <span>Да, завершить</span>
+          </button>
+          <button class="btn-cancel-action" onclick="closeConfirmFinishModal()">
+            <span>Продолжить тренировку</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         WORKOUT FINISHED CELEBRATION MODAL (ИТОГИ ТРЕНИРОВКИ)
+         ========================================================================== -->
+    <div class="exercise-library-modal-overlay" id="workout-summary-modal">
+      <div class="library-modal-card" style="height: auto; max-height: 85%; padding: 24px 20px;">
+        <div class="modal-drag-indicator"></div>
+
+        <div style="text-align: center; margin-top: 6px;">
+          <div
+            style="width: 60px; height: 60px; border-radius: 50%; background: rgba(184,245,38,0.18); border: 2px solid var(--neon-lime); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 12px; box-shadow: 0 0 25px rgba(184,245,38,0.4);">
+            🏆
+          </div>
+          <h2 style="font-size: 20px; font-weight: 800; color: #FFFFFF;">Тренировка завершена!</h2>
+          <span style="font-size: 12px; color: var(--text-grey);">Отличная работа, прогресс сохранён в обзор</span>
+        </div>
+
+        <!-- Summary 4-Grid -->
+        <div class="weekly-overview-grid" style="margin-top: 18px;">
+          <div class="overview-metric-card" style="align-items: center; text-align: center;">
+            <div class="metric-icon-badge lime">⏱️</div>
+            <span class="metric-label">Время</span>
+            <span class="metric-value" id="summary-workout-time">00:00</span>
+          </div>
+          <div class="overview-metric-card" style="align-items: center; text-align: center;">
+            <div class="metric-icon-badge cyan">⚡</div>
+            <span class="metric-label">Объём</span>
+            <span class="metric-value" id="summary-workout-volume">0 <span class="metric-unit">кг</span></span>
+          </div>
+          <div class="overview-metric-card" style="align-items: center; text-align: center;">
+            <div class="metric-icon-badge purple">📊</div>
+            <span class="metric-label">Подходы</span>
+            <span class="metric-value" id="summary-workout-sets">0</span>
+          </div>
+          <div class="overview-metric-card" style="align-items: center; text-align: center;">
+            <div class="metric-icon-badge orange">🔥</div>
+            <span class="metric-label">Калории</span>
+            <span class="metric-value" id="summary-workout-cals">0 <span class="metric-unit">ккал</span></span>
+          </div>
+        </div>
+
+        <!-- Done Button -->
+        <button class="btn-submit-exercise-admin" style="margin-top: 20px;" onclick="closeWorkoutSummaryAndGoHome()">
+          <span>Зафиксировать и перейти на Главную</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         BARBELL PLATE CALCULATOR MODAL (КАЛЬКУЛЯТОР ШТАНГИ И БЛИНОВ)
+         ========================================================================== -->
+    <div class="exercise-library-modal-overlay" id="barbell-calculator-modal">
+      <div class="library-modal-card" style="height: auto; max-height: 92%; padding: 18px 16px 24px;">
+        <div class="modal-drag-indicator"></div>
+        <div class="modal-top-bar">
+          <div>
+            <h2 class="modal-title">Калькулятор штанги</h2>
+            <span style="font-size: 11px; color: var(--text-grey);">Раскладка блинов на гриф</span>
+          </div>
+          <button class="modal-close-btn" onclick="closeBarbellCalculatorModal()">✕</button>
+        </div>
+
+        <!-- 1. Visual Barbell Representation (Standard & EZ-Curl) -->
+        <div class="barbell-visual-box" id="barbell-visual-container">
+          <div class="barbell-shaft standard" id="barbell-shaft-standard"></div>
+
+          <!-- Authentic EZ-Curl Zigzag Barbell Shaft -->
+          <svg class="barbell-shaft-ez" id="barbell-shaft-ez" viewBox="0 0 340 32" fill="none"
+            preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="ezChromeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FFFFFF" />
+                <stop offset="30%" stop-color="#E2E8F0" />
+                <stop offset="65%" stop-color="#64748B" />
+                <stop offset="100%" stop-color="#1E293B" />
+              </linearGradient>
+              <filter id="ezShadow" x="-10%" y="-10%" width="120%" height="120%">
+                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.7" />
+              </filter>
+            </defs>
+            <!-- EZ Iconic Zigzag Curve -->
+            <path d="M 20 16 L 80 16 L 110 8 L 140 24 L 170 8 L 200 24 L 230 8 L 260 16 L 320 16"
+              stroke="url(#ezChromeGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
+              filter="url(#ezShadow)" />
+            <!-- Knurled Grip Ridges -->
+            <path d="M 105 10 L 135 22 M 205 22 L 235 10" stroke="rgba(0,0,0,0.3)" stroke-width="2"
+              stroke-dasharray="3 2" />
+          </svg>
+
+          <div class="barbell-collar left"></div>
+          <div class="barbell-sleeve left" id="visual-plates-left">
+            <!-- Left Plates Rendered by JS -->
+          </div>
+          <div class="barbell-center-mark">
+            <span id="visual-total-badge">100 кг</span>
+          </div>
+          <div class="barbell-collar right"></div>
+          <div class="barbell-sleeve right" id="visual-plates-right">
+            <!-- Right Plates Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 2. Target Weight Input & Step Buttons (2.5, 5, 10) -->
+        <div class="calc-weight-control-card">
+          <span class="calc-section-label">Целевой общий вес штанги</span>
+
+          <!-- Full-width Weight Input Display on Top -->
+          <div class="calc-main-input-wrap-full">
+            <input type="number" id="calc-target-weight-input" value="100" min="10" max="1000" step="2.5"
+              oninput="onTargetWeightInput()">
+            <span class="calc-unit-label">кг</span>
+          </div>
+
+          <!-- All Step Buttons in Dedicated Row Below -->
+          <div class="calc-quick-steps-row">
+            <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-10)">-10</button>
+            <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-5)">-5</button>
+            <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-2.5)">-2.5</button>
+            <button class="calc-chip-step plus" onclick="adjustBarbellWeight(2.5)">+2.5</button>
+            <button class="calc-chip-step plus" onclick="adjustBarbellWeight(5)">+5</button>
+            <button class="calc-chip-step plus" onclick="adjustBarbellWeight(10)">+10</button>
+          </div>
+        </div>
+
+        <!-- 3. Barbell Type / Weight Selector -->
+        <div class="calc-control-group">
+          <span class="calc-section-label">Вес грифа</span>
+          <div class="calc-bar-selector-row">
+            <button class="calc-bar-btn active" data-bar="20" onclick="selectBarWeight(20, this)">20 кг
+              (Мужской)</button>
+            <button class="calc-bar-btn" data-bar="15" onclick="selectBarWeight(15, this)">15 кг (Женский)</button>
+            <button class="calc-bar-btn" data-bar="10" onclick="selectBarWeight(10, this)">10 кг (EZ-гриф)</button>
+          </div>
+        </div>
+
+        <!-- 4. Calculated Breakdown Summary (Общий вес и раскладка) -->
+        <div class="calc-breakdown-card">
+          <div class="calc-breakdown-header">
+            <span>Вес блинов:</span>
+            <span class="calc-per-side-value" id="calc-total-plates-weight">80 кг</span>
+          </div>
+          <div class="calc-plates-chips-list" id="calc-plates-list">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- 5. Close / Apply Button -->
+        <button class="btn-submit-exercise-admin" style="margin-top: 14px;" onclick="closeBarbellCalculatorModal()">
+          <span>Закрыть калькулятор</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         EXERCISE LIBRARY MODAL (БИБЛИОТЕКА ИЗ 185 УПРАЖНЕНИЙ)
+         ========================================================================== -->
+    <div class="exercise-library-modal-overlay" id="exercise-library-modal">
+      <div class="library-modal-card">
+        <div class="modal-drag-indicator"></div>
+        <div class="modal-top-bar">
+          <div>
+            <h2 class="modal-title">Библиотека упражнений</h2>
+            <span style="font-size: 11px; color: var(--text-grey);" id="lib-count-label">185 упражнений</span>
+          </div>
+          <button class="modal-close-btn" onclick="closeExerciseLibraryModal()">✕</button>
+        </div>
+
+        <!-- Search input -->
+        <div class="modal-search-box">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+            style="color: var(--text-grey);">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input type="text" id="library-search-input" placeholder="Поиск упражнения или мышцы...">
+        </div>
+
+        <!-- Muscle Category Filters (Compact 2-Row 4x2 Grid) -->
+        <div class="modal-filter-chips-row">
+          <button class="lib-chip active" onclick="filterLibraryByCategory('all', this)">Все</button>
+          <button class="lib-chip" onclick="filterLibraryByCategory('chest', this)">Грудь</button>
+          <button class="lib-chip" onclick="filterLibraryByCategory('lats', this)">Спина</button>
+          <button class="lib-chip" onclick="filterLibraryByCategory('quads', this)">Ноги</button>
+          <button class="lib-chip" onclick="filterLibraryByCategory('front-delts', this)">Плечи</button>
+          <button class="lib-chip" onclick="filterLibraryByCategory('biceps', this)">Бицепс</button>
+          <button class="lib-chip" onclick="filterLibraryByCategory('triceps', this)">Трицепс</button>
+          <button class="lib-chip" onclick="filterLibraryByCategory('abs', this)">Пресс</button>
+        </div>
+
+        <!-- Exercises List in Modal (Populated with 185 exercises by JS) -->
+        <div class="library-items-scroll-list" id="library-exercises-list">
+          <!-- Loaded dynamically from exercises_data.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         EXERCISE DETAIL MODAL (ДЕТАЛЬНАЯ СТРАНИЦА УПРАЖНЕНИЯ)
+         ========================================================================== -->
+    <div class="exercise-detail-modal-overlay" id="exercise-detail-modal">
+      <div class="detail-modal-card">
+        <div class="modal-drag-indicator"></div>
+        <div class="modal-top-bar">
+          <button class="modal-back-btn" onclick="closeExerciseDetailModal()">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+            <span>Библиотека</span>
+          </button>
+          <button class="modal-close-btn" onclick="closeAllExerciseModals()">✕</button>
+        </div>
+
+        <div class="detail-modal-scroll-body" id="detail-modal-content">
+
+          <!-- 1. СВЕРХУ: ВИДЕО ТЕХНИКИ ВЫПОЛНЕНИЯ (ПЛЕЕР 16:9) -->
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between;">
+              <span
+                style="font-size: 13px; font-weight: 800; color: var(--text-white); display: flex; align-items: center; gap: 6px;">
+                🎬 Видео техники выполнения
+              </span>
+              <span
+                style="font-size: 11px; font-weight: 800; color: var(--neon-lime); background: rgba(184,245,38,0.15); padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(184,245,38,0.3);">
+                HD 60 FPS
+              </span>
+            </div>
+
+            <div class="detail-video-container">
+              <!-- Video / Canvas Poster Background -->
+              <div class="video-canvas-poster">
+                <div class="video-athlete-silhouette">🏋️‍♂️</div>
+                <div class="video-grid-pattern"></div>
+              </div>
+              <div class="video-overlay-gradient"></div>
+
+              <div class="video-badge-top">
+                <span class="live-red-dot"></span>
+                <span>3D Видеодемонстрация</span>
+              </div>
+
+              <div class="video-quality-badge">4K ULTRA HD</div>
+
+              <div class="video-play-center-btn" title="Воспроизвести видео">
+                <svg viewBox="0 0 24 24">
+                  <polygon points="6 4 20 12 6 20 6 4" />
+                </svg>
+              </div>
+
+              <div class="video-bottom-controls">
+                <div class="video-progress-track">
+                  <div class="video-progress-fill"></div>
+                </div>
+                <div class="video-time-row">
+                  <span>▶ Демонстрация траектории</span>
+                  <span>00:15 / 00:45 • Зациклено 🔁</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Заголовок упражнения -->
+          <div style="margin-top: 4px;">
+            <h1 class="detail-exercise-title" id="detail-title-text">Жим штанги лёжа на скамье</h1>
+            <span style="font-size: 12px; color: var(--text-grey);" id="detail-meta-text">Штанга • Базовый
+              уровень</span>
+          </div>
+
+          <!-- 2. ЦЕЛЕВАЯ МЫШЦА С РИСУНКОМ -->
+          <div class="detail-anatomy-card">
+            <div class="anatomy-header">
+              <div class="anatomy-header-left">
+                <span class="anatomy-dot-pulse"></span>
+                <span class="anatomy-header-title">Работающие мышцы</span>
+              </div>
+              <button class="anatomy-focus-badge" id="detail-focus-badge" onclick="openFocusTooltipModal()"
+                title="Что такое фокус нагрузки?">
+                <span id="detail-focus-text">Базовый фокус • 65%</span>
+                <span class="focus-info-dot">ⓘ</span>
+              </button>
+            </div>
+
+            <!-- 3D Illustration Showcase Container -->
+            <div class="anatomy-illustration-showcase" id="detail-anatomy-image-wrap" style="display: none;">
+              <img id="detail-anatomy-custom-img" class="anatomy-3d-custom-img" src="" alt="3D Anatomy">
+            </div>
+
+            <div class="anatomy-canvas-container" id="detail-anatomy-fallback-wrap">
+              <div class="anatomy-figure" id="detail-anatomy-svg-box">
+                <!-- SVG injected by JS -->
+              </div>
+              <div class="anatomy-target-meta">
+                <span class="anatomy-target-name" id="detail-anatomy-name">Грудные мышцы</span>
+                <span class="anatomy-target-desc" id="detail-anatomy-desc">Максимальное механическое напряжение и
+                  растяжение целевых волокон.</span>
+              </div>
+            </div>
+
+            <!-- Always-visible 3-Tier Muscle Heatmap Legend -->
+            <div class="anatomy-heat-legend" id="detail-anatomy-legend" style="margin-top: 12px;">
+              <span class="heat-pill"><span class="heat-dot red"></span> <b id="legend-primary-text">Грудные (Основная)</b></span>
+              <span class="heat-pill"><span class="heat-dot amber"></span> <span id="legend-secondary-text">Передняя дельта, Трицепс (Синергисты)</span></span>
+              <span class="heat-pill" id="legend-tertiary-wrap" style="display: none;"><span class="heat-dot cyan"></span> <span id="legend-tertiary-text">Зубчатая (Стабилизаторы)</span></span>
+            </div>
+          </div>
+
+          <!-- 3. АЛЬТЕРНАТИВНЫЕ УПРАЖНЕНИЯ (БЕСКОНЕЧНАЯ КАРУСЕЛЬ) -->
+          <div class="alt-exercises-section">
+            <div class="alt-section-header">
+              <span class="alt-section-title">🔄 Альтернативные упражнения</span>
+              <div class="alt-carousel-nav">
+                <button class="cal-arrow-btn" onclick="scrollAltCarousel(-200)" title="Предыдущее">‹</button>
+                <button class="cal-arrow-btn" onclick="scrollAltCarousel(200)" title="Следующее">›</button>
+              </div>
+            </div>
+            <div class="alt-carousel-container" id="alt-carousel-container">
+              <div class="alt-carousel-track" id="detail-alternatives-list">
+                <!-- Cards injected dynamically by JS -->
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="detail-modal-footer">
+          <button class="btn-add-from-detail" id="btn-add-from-detail" onclick="addCurrentDetailedExerciseToWorkout()">
+            <span>+ Добавить в тренировку</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         FOCUS INFO / TOOLTIP MODAL (ПОДСКАЗКА: ЧТО ТАКОЕ ФОКУС НАГРУЗКИ)
+         ========================================================================== -->
+    <div class="focus-tooltip-modal-overlay" id="focus-info-modal" onclick="closeFocusTooltipModal(event)">
+      <div class="focus-tooltip-card" onclick="event.stopPropagation()">
+        <div class="modal-drag-indicator"></div>
+        <div class="focus-tooltip-header">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="focus-icon-circle">🎯</div>
+            <div>
+              <h3 class="focus-tooltip-title">Фокус нагрузки</h3>
+              <span style="font-size: 11px; color: var(--text-grey);">Биомеханика распределения усилий</span>
+            </div>
+          </div>
+          <button class="modal-close-btn" onclick="closeFocusTooltipModal()">✕</button>
+        </div>
+
+        <p class="focus-tooltip-intro">
+          Показатель отражает процент распределения механического напряжения между основной целевой группой (🔴
+          <b>Красный</b>) и мышцами-ассистентами (🟠 <b>Оранжевый</b>):
+        </p>
+
+        <div class="focus-cards-list">
+          <div class="focus-tier-card isolation">
+            <div class="focus-tier-top">
+              <span class="focus-tier-badge isolation">Изоляция • 100%</span>
+              <span class="focus-tier-type">1 целевая мышца</span>
+            </div>
+            <p class="focus-tier-text">Нагрузка направлена строго в одну мышцу без участия вторичных групп. Максимальный
+              точечный пампинг (напр. <i>«Бабочка» Pec-Deck, подъем на бицепс</i>).</p>
+          </div>
+
+          <div class="focus-tier-card base">
+            <div class="focus-tier-top">
+              <span class="focus-tier-badge base">Базовый фокус • 65–75%</span>
+              <span class="focus-tier-type">Многосуставное</span>
+            </div>
+            <p class="focus-tier-text">Большую часть работы выполняет целевая группа, а движение стабилизируют 1–2
+              синергиста (напр. <i>жим лёжа, подтягивания</i>).</p>
+          </div>
+
+          <div class="focus-tier-card complex">
+            <div class="focus-tier-top">
+              <span class="focus-tier-badge complex">Комплексный • 50%</span>
+              <span class="focus-tier-type">Все тело</span>
+            </div>
+            <p class="focus-tier-text">Тяжелое фундаментальное движение, задействующее сразу 3+ крупных мышечных массива
+              одновременно (напр. <i>становая тяга, приседания</i>).</p>
+          </div>
+        </div>
+
+        <button class="btn-submit-exercise-admin" style="margin-top: 16px;" onclick="closeFocusTooltipModal()">
+          <span>✓ Понятно</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         SCREEN 4: PROFILE & ADMIN DASHBOARD
+         ========================================================================== -->
+    <main class="screen" id="screen-profile">
+      <div class="scroll-body">
+
+        <!-- Header -->
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-top: 4px;">
+          <h1 class="page-date-title" style="font-size: 22px;">Профиль & База</h1>
+          <button class="admin-toggle-badge" onclick="switchScreen('screen-admin')">
+            <span>⚙️ Админ-панель</span>
+          </button>
+        </div>
+
+        <!-- User profile card -->
+        <div class="streak-card-wrapper" style="text-align: center; padding: 20px 16px;">
+          <div class="community-avatar" style="width: 64px; height: 64px; margin: 0 auto 10px;"></div>
+          <h2 style="font-size: 17px; font-weight: 800; color: #fff;">Администратор</h2>
+          <span style="font-size: 12px; color: var(--neon-lime); font-weight: 700;">GymHelper Master Admin</span>
+        </div>
+
+        <!-- Quick Admin Navigation Card -->
+        <div class="streak-card-wrapper" style="cursor: pointer;" onclick="switchScreen('screen-admin')">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div
+                style="width: 42px; height: 42px; border-radius: 12px; background: rgba(184,245,38,0.15); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                ⚙️
+              </div>
+              <div>
+                <div style="font-size: 15px; font-weight: 800; color: #fff;">Управление базой упражнений</div>
+                <div style="font-size: 11px; color: var(--text-grey);" id="admin-summary-count">185 упражнений в базе
+                </div>
+              </div>
+            </div>
+            <span style="font-size: 18px; color: var(--neon-lime);">›</span>
+          </div>
+        </div>
+
+        <!-- DATA MANAGEMENT & RESET SECTION -->
+        <div class="streak-card-wrapper" style="padding: 16px;">
+          <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 12px;">
+            <div
+              style="width: 36px; height: 36px; border-radius: 10px; background: rgba(239, 68, 68, 0.15); display: flex; align-items: center; justify-content: center; font-size: 18px;">
+              🧹
+            </div>
+            <div>
+              <div style="font-size: 15px; font-weight: 800; color: #fff;">Сброс данных и тоннажа</div>
+              <div style="font-size: 11px; color: var(--text-grey);">Управление статистикой приложения</div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Reset Option 1: Demo / Test Data -->
+            <button class="btn-profile-reset demo" onclick="resetDataWithDemoData()">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 16px;">⚡</span>
+                <div style="text-align: left;">
+                  <div style="font-weight: 800; font-size: 13px; color: var(--neon-lime);">Восстановить демонстрационные данные</div>
+                  <div style="font-size: 11px; color: var(--text-grey);">4 тренировки • 24 850 кг (реалистичный тоннаж)</div>
+                </div>
+              </div>
+              <span style="font-size: 14px; color: var(--neon-lime);">↺</span>
+            </button>
+
+            <!-- Reset Option 2: Full Complete Reset -->
+            <button class="btn-profile-reset full" onclick="resetAllDataFull()">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 16px;">🗑️</span>
+                <div style="text-align: left;">
+                  <div style="font-weight: 800; font-size: 13px; color: #EF4444;">Полный сброс всех данных (0 кг)</div>
+                  <div style="font-size: 11px; color: var(--text-grey);">Полное обнуление статистики и истории</div>
+                </div>
+              </div>
+              <span style="font-size: 14px; color: #EF4444;">✕</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ==========================================================================
+         SCREEN 5: ADMIN MANAGEMENT SCREEN (УПРАВЛЕНИЕ БАЗОЙ УПРАЖНЕНИЙ)
+         ========================================================================== -->
+    <main class="screen" id="screen-admin">
+      <div class="scroll-body">
+
+        <!-- Admin Top Header -->
+        <div class="admin-header-row">
+          <div>
+            <h1 class="admin-main-title">База упражнений</h1>
+            <span class="admin-sub-count" id="admin-db-total-count">Всего: 185 упражнений</span>
+          </div>
+          <button class="btn-create-exercise-admin" onclick="openCreateExerciseModal()">
+            <span>+ Добавить</span>
+          </button>
+        </div>
+
+        <!-- Search in Admin -->
+        <div class="modal-search-box" style="margin-top: 2px;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
+            style="color: var(--text-grey);">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input type="text" id="admin-search-input" placeholder="Поиск для редактирования / удаления...">
+        </div>
+
+        <!-- Admin Category Filter Chips -->
+        <div class="modal-filter-chips-row">
+          <button class="lib-chip active" onclick="filterAdminCategory('all')">Все</button>
+          <button class="lib-chip" onclick="filterAdminCategory('chest')">Грудь</button>
+          <button class="lib-chip" onclick="filterAdminCategory('lats')">Спина</button>
+          <button class="lib-chip" onclick="filterAdminCategory('quads')">Ноги</button>
+          <button class="lib-chip" onclick="filterAdminCategory('front-delts')">Плечи</button>
+          <button class="lib-chip" onclick="filterAdminCategory('biceps')">Бицепс</button>
+          <button class="lib-chip" onclick="filterAdminCategory('triceps')">Трицепс</button>
+          <button class="lib-chip" onclick="filterAdminCategory('abs')">Пресс</button>
+        </div>
+
+        <!-- Admin Exercises Table List -->
+        <div class="admin-exercises-list" id="admin-exercises-list">
+          <!-- Rendered dynamically by JS -->
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ==========================================================================
+         CREATE EXERCISE MODAL (ФОРМА ДОБАВЛЕНИЯ В БАЗУ)
+         ========================================================================== -->
+    <div class="exercise-library-modal-overlay" id="create-exercise-modal">
+      <div class="library-modal-card" style="height: 94%;">
+        <div class="modal-drag-indicator"></div>
+        <div class="modal-top-bar">
+          <div>
+            <h2 class="modal-title">Новое упражнение</h2>
+            <span style="font-size: 11px; color: var(--text-grey);">Добавление в общую базу данных</span>
+          </div>
+          <button class="modal-close-btn" onclick="closeCreateExerciseModal()">✕</button>
+        </div>
+
+        <form class="create-exercise-form-scroll" id="create-exercise-form"
+          onsubmit="handleCreateExerciseSubmit(event)">
+
+          <!-- 1. Название -->
+          <div class="form-field-group">
+            <label class="form-label">Название упражнения *</label>
+            <input type="text" class="form-text-input" id="new-ex-name" required
+              placeholder="Например: Жим гантелей на наклонной 45°">
+          </div>
+
+          <!-- 2. Картинка / Видео превью -->
+          <div class="form-field-group">
+            <label class="form-label">Ссылка на картинку / Видео превью</label>
+            <input type="url" class="form-text-input" id="new-ex-image" placeholder="https://images.unsplash.com/..."
+              value="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800&auto=format&fit=crop&q=80">
+          </div>
+
+          <!-- 3. Части тела (Body Region) -->
+          <div class="form-field-group">
+            <label class="form-label">Часть тела (Регион) *</label>
+            <select class="form-select-input" id="new-ex-region" required>
+              <option value="chest">Грудь</option>
+              <option value="lats">Спина</option>
+              <option value="quads">Ноги</option>
+              <option value="front-delts">Плечи</option>
+              <option value="arms">Руки</option>
+              <option value="abs">Пресс / Кор</option>
+            </select>
+          </div>
+
+          <!-- 4. Оборудование (Equipment) -->
+          <div class="form-field-group">
+            <label class="form-label">Оборудование (Инвентарь) *</label>
+            <select class="form-select-input" id="new-ex-equipment" required>
+              <option value="BARBELL">Штанга (BARBELL)</option>
+              <option value="DUMBBELL">Гантели (DUMBBELL)</option>
+              <option value="CABLE">Блочный тренажёр / Кроссовер (CABLE)</option>
+              <option value="BODYWEIGHT">Свой вес (BODYWEIGHT)</option>
+              <option value="SMITH_MACHINE">Тренажёр Смита (SMITH_MACHINE)</option>
+              <option value="MACHINE">Тренажёр / Рычажный станок (MACHINE)</option>
+              <option value="KETTLEBELL">Гиря (KETTLEBELL)</option>
+              <option value="BANDS">Эспандер / Резина (BANDS)</option>
+              <option value="PLATE">Диск / Блин (PLATE)</option>
+            </select>
+          </div>
+
+          <!-- 5. Основные мышцы (Primary) -->
+          <div class="form-field-group">
+            <label class="form-label">Основные группы мышц (Target Focus) *</label>
+            <input type="text" class="form-text-input" id="new-ex-primary-text" required
+              placeholder="Например: Грудные мышцы, Верх груди">
+          </div>
+
+          <!-- 6. Вторичные мышцы (Secondary) -->
+          <div class="form-field-group">
+            <label class="form-label">Вторичные мышцы (Синергисты / Стабилизаторы)</label>
+            <input type="text" class="form-text-input" id="new-ex-secondary-text"
+              placeholder="Например: Передняя дельта, Трицепс">
+          </div>
+
+          <!-- 7. Инструкция / Техника -->
+          <div class="form-field-group">
+            <label class="form-label">Пошаговая инструкция и техника *</label>
+            <textarea class="form-textarea-input" id="new-ex-technique" rows="4" required
+              placeholder="1. Примите исходное положение...&#10;2. На вдохе плавно опустите снаряд...&#10;3. На выдохе мощно выжмите вверх..."></textarea>
+          </div>
+
+          <!-- Кнопка сохранения -->
+          <button type="submit" class="btn-submit-exercise-admin">
+            <span>💾 Сохранить в общую базу данных</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         FIXED BOTTOM BAR: ЗАКОНЧИТЬ ТРЕНИРОВКУ (НАД МЕНЮ)
+         ========================================================================== -->
+    <div class="workout-fixed-bottom-bar" id="workout-fixed-bottom-bar" style="display: none;">
+      <button class="btn-finish-workout-hold" id="btn-hold-to-finish">
+        <span class="btn-finish-label base" id="hold-btn-label">Закончить тренировку</span>
+        <div class="hold-progress-fill" id="hold-progress-fill">
+          <div class="hold-fill-inner-text" id="hold-fill-inner-text">Закончить тренировку</div>
+        </div>
+      </button>
+    </div>
+
+    <!-- ==========================================================================
+         FLOATING ACTIVE WORKOUT MINI BAR (ПЕРЕХОДИТ ПО ВСЕМ ЭКРАНАМ)
+         ========================================================================== -->
+    <div class="active-workout-floating-bar" id="active-workout-mini-bar" onclick="openTodayLiveWorkout()">
+      <div class="aw-bar-left">
+        <div class="aw-live-pulse-dot"></div>
+        <div class="aw-bar-info">
+          <div class="aw-bar-title-row">
+            <span class="aw-bar-title">Идёт тренировка</span>
+            <span class="aw-bar-time" id="mini-bar-timer">00:00</span>
+          </div>
+          <span class="aw-bar-sub" id="mini-bar-sub">Нажмите для возврата</span>
+        </div>
+      </div>
+      <button class="aw-bar-resume-btn" onclick="event.stopPropagation(); openTodayLiveWorkout()">
+        <span>Продолжить</span>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </button>
+    </div>
+
+
+    <!-- ==========================================================================
+         BOTTOM NAVIGATION BAR (PERFECT SYMMETRY: HOME | MASCOT | NUTRITION)
+         ========================================================================== -->
+    <nav class="pulseup-bottom-nav">
+      <!-- 1. Home (Active) -->
+      <button class="nav-tab-btn active" onclick="switchScreen('screen-home')" data-tab="screen-home">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        <span>Home</span>
+      </button>
+
+      <!-- 2. Giant Center Floating Neon Lime Action Button (Contextual Mascot with Gesture Rest Timer) -->
+      <div class="giant-neon-action-btn" id="mascot-giant-btn" onclick="onGiantNeonActionClick()"
+        title="Mascot / Hold to set rest timer">
+        <!-- Circular Rest Timer Ring (Surrounds the Mascot) -->
+        <svg class="mascot-timer-ring-svg" id="mascot-timer-ring-svg" viewBox="0 0 68 68">
+          <circle class="mascot-timer-track" cx="34" cy="34" r="30" />
+          <circle class="mascot-timer-progress" id="mascot-timer-progress-circle" cx="34" cy="34" r="30" />
+        </svg>
+
+        <!-- Ultra-Sleek Floating Timer Setting HUD with 3 Popular Presets (30s / 60s / 120s) -->
+        <div class="mascot-timer-hud" id="mascot-timer-hud">
+          <div class="timer-preset-chip" id="preset-chip-30" data-sec="30">30с</div>
+          <div class="timer-preset-chip active" id="preset-chip-60" data-sec="60">60с</div>
+          <div class="timer-preset-chip" id="preset-chip-120" data-sec="120">120с</div>
+        </div>
+
+        <div class="mascot-icon-wrapper" id="mascot-icon-wrapper">
+          <!-- Home: Pure Plus (+) Icon (Default on Home) -->
+          <svg class="mascot-icon active" id="mascot-icon-home" viewBox="0 0 24 24" fill="none" stroke="#0E1107"
+            stroke-width="3.2" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <!-- Workout: Exact Dumbbell Icon as Workout Tab -->
+          <svg class="mascot-icon" id="mascot-icon-workout" viewBox="0 0 24 24" fill="none" stroke="#0E1107"
+            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 5v14M18 5v14M3 9v6M21 9v6M6 12h12" />
+          </svg>
+          <!-- Nutrition: Apple / Leaf Icon -->
+          <svg class="mascot-icon" id="mascot-icon-nutrition" viewBox="0 0 24 24" fill="none" stroke="#0E1107"
+            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a4 4 0 0 0-4 4c0 6 4 10 4 10s4-4 4-10a4 4 0 0 0-4-4z" />
+            <path d="M12 2v3" />
+          </svg>
+          <!-- Profile: Crown / User Profile Icon -->
+          <svg class="mascot-icon" id="mascot-icon-profile" viewBox="0 0 24 24" fill="none" stroke="#0E1107"
+            stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <!-- Hourglass: Continuous 360° Cycle (Symmetrical Geometry & Fluid Sand Stream) -->
+          <svg class="mascot-icon" id="mascot-icon-hourglass" viewBox="0 0 24 24" fill="none" stroke="#0E1107"
+            stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path
+              d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" />
+            <!-- 1. Top Sand Reservoir -->
+            <path class="hourglass-sand-top" d="M7 4.5h10l-2.5 5h-5z" fill="#0E1107" stroke="none" />
+            <!-- 2. Central Continuous Sand Stream Line -->
+            <line class="hourglass-sand-stream" x1="12" y1="9.5" x2="12" y2="14.5" stroke="#0E1107" stroke-width="1.5" stroke-linecap="round" />
+            <!-- 3. Falling Sand Stream Droplets -->
+            <g class="hourglass-sand-droplets">
+              <circle class="hourglass-sand-p1" cx="12" cy="10.5" r="1.0" fill="#0E1107" stroke="none" />
+              <circle class="hourglass-sand-p2" cx="12" cy="12.0" r="0.9" fill="#0E1107" stroke="none" />
+              <circle class="hourglass-sand-p3" cx="12" cy="13.5" r="1.0" fill="#0E1107" stroke="none" />
+            </g>
+            <!-- 4. Bottom Sand Accumulation Mound -->
+            <path class="hourglass-sand-bottom" d="M7 19.5h10l-2.5 -5h-5z" fill="#0E1107" stroke="none" />
+          </svg>
+          <!-- Nutrition: Crisp Apple with Leaf & Stem -->
+          <svg class="mascot-icon" id="mascot-icon-nutrition" viewBox="0 0 24 24" fill="none" stroke="#0E1107"
+            stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 7.5V4" />
+            <path d="M12 4C14.5 4 16 2.5 16 2.5C16 2.5 16 4.5 14 5.5" />
+            <path
+              d="M12 7.5C10 6 6 6.5 4.5 10.5C3 14.5 4.5 19 8 20.5C10 21.5 11 21 12 21C13 21 14 21.5 16 20.5C19.5 19 21 14.5 19.5 10.5C18 6.5 14 6 12 7.5Z" />
+          </svg>
+          <!-- Profile: Victory Trophy Icon -->
+          <svg class="mascot-icon" id="mascot-icon-profile" viewBox="0 0 24 24" fill="none" stroke="#0E1107"
+            stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h2" />
+            <path d="M18 9h2a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2h-2" />
+            <path d="M6 3h12v7a6 6 0 0 1-12 0V3z" />
+            <path d="M12 16v4M8 20h8" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- 3. Nutrition -->
+      <button class="nav-tab-btn" onclick="switchScreen('screen-nutrition')" data-tab="screen-nutrition">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2">
+          <path
+            d="M12 2a5 5 0 0 1 5 5c0 2-1 3.5-2.5 4.5V20a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-8.5C8 10.5 7 9 7 7a5 5 0 0 1 5-5z" />
+        </svg>
+        <span>Nutrition</span>
+      </button>
+    </nav>
+
+    <!-- ==========================================================================
+         WORKOUT FINISH CELEBRATION MODAL (FESTIVE CONFETTI & SUMMARY)
+         ========================================================================== -->
+    <div class="workout-celebration-overlay" id="workout-celebration-overlay">
+      <canvas class="celebration-confetti-canvas" id="celebration-confetti-canvas"></canvas>
+      <div class="celebration-content-card" id="celebration-content-card">
+        <div class="celebration-badge-trophy">
+          <div class="celebration-trophy-glow"></div>
+          🏆
+        </div>
+        <h2 class="celebration-title">Тренировка завершена!</h2>
+        <p class="celebration-subtitle">Отличная работа! Ты стал сильнее, чем вчера.</p>
+
+        <div class="celebration-stats-grid">
+          <div class="c-stat-box">
+            <span class="c-stat-label">Время</span>
+            <span class="c-stat-val" id="c-stat-time">00:00</span>
+          </div>
+          <div class="c-stat-box">
+            <span class="c-stat-label">Объём</span>
+            <span class="c-stat-val" id="c-stat-volume">0 кг</span>
+          </div>
+          <div class="c-stat-box">
+            <span class="c-stat-label">Подходов</span>
+            <span class="c-stat-val" id="c-stat-sets">0</span>
+          </div>
+          <div class="c-stat-box">
+            <span class="c-stat-label">Калории</span>
+            <span class="c-stat-val" id="c-stat-cals">0 ккал</span>
+          </div>
+        </div>
+
+        <button class="celebration-close-btn" onclick="closeWorkoutCelebration()">
+          <span>Сохранить в историю</span>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="exercises_data.js?v=20260819_auto"></script>
+  <script src="app.js?v=20260819_auto"></script>
+</body>
+
+</html>

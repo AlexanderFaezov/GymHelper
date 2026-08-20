@@ -1,0 +1,472 @@
+// FitPulse — Prisma Schema
+// Полная схема базы данных фитнес-приложения
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ==================== ENUMS ====================
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum FitnessLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum FitnessGoal {
+  MUSCLE_GAIN
+  WEIGHT_LOSS
+  STRENGTH
+  ENDURANCE
+  GENERAL_FITNESS
+  FLEXIBILITY
+}
+
+enum ExerciseDifficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum ExerciseType {
+  STRENGTH
+  CARDIO
+  STRETCHING
+  COMPOUND
+}
+
+enum Equipment {
+  BARBELL
+  DUMBBELL
+  MACHINE
+  CABLE
+  BODYWEIGHT
+  KETTLEBELL
+  RESISTANCE_BAND
+  OTHER
+}
+
+enum MuscleRole {
+  PRIMARY
+  SECONDARY
+}
+
+enum WorkoutStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum SetType {
+  WORKING
+  WARMUP
+  FAILURE
+  DROP
+}
+
+enum GroupType {
+  NORMAL
+  SUPERSET
+  DROPSET
+  CIRCUIT
+}
+
+enum ProgramType {
+  SPLIT
+  FULL_BODY
+  PPL
+  UPPER_LOWER
+  FIVE_BY_FIVE
+  CUSTOM
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum ChallengeType {
+  VOLUME
+  FREQUENCY
+  STREAK
+  CUSTOM
+}
+
+enum NotificationType {
+  WORKOUT_REMINDER
+  ACHIEVEMENT
+  PERSONAL_RECORD
+  CHALLENGE
+  FRIEND_REQUEST
+  AI_RECOMMENDATION
+  SYSTEM
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+// ==================== MODELS ====================
+
+model User {
+  id            String       @id @default(uuid())
+  username      String       @unique
+  passwordHash  String
+  displayName   String
+  avatarUrl     String?
+  role          UserRole     @default(USER)
+  gender        Gender?
+  birthDate     DateTime?
+  fitnessLevel  FitnessLevel @default(BEGINNER)
+  fitnessGoal   FitnessGoal  @default(GENERAL_FITNESS)
+  trainingLocation String?
+  currentWeight Float?
+  height        Float?
+  inviteCode    String?      @unique
+  invitedBy     String?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  // Relations
+  workouts              Workout[]
+  userPrograms          UserProgram[]
+  bodyMetrics           BodyMetric[]
+  progressPhotos        ProgressPhoto[]
+  personalRecords       PersonalRecord[]
+  customExercises       Exercise[]         @relation("CreatedExercises")
+  createdPrograms       Program[]          @relation("CreatedPrograms")
+  aiChatMessages        AiChatMessage[]
+  notifications         Notification[]
+  sentFriendRequests    Friendship[]       @relation("FriendRequester")
+  receivedFriendRequests Friendship[]      @relation("FriendAddressee")
+  createdChallenges     Challenge[]        @relation("ChallengeCreator")
+  challengeParticipations ChallengeParticipant[]
+
+  @@map("users")
+}
+
+model Exercise {
+  id            String              @id @default(uuid())
+  name          String
+  description   String?
+  technique     String?
+  videoUrl      String?
+  imageUrl      String?
+  difficulty    ExerciseDifficulty  @default(MEDIUM)
+  exerciseType  ExerciseType        @default(STRENGTH)
+  equipment     Equipment           @default(BODYWEIGHT)
+  isSystem      Boolean             @default(false)
+  createdByUser User?               @relation("CreatedExercises", fields: [createdByUserId], references: [id])
+  createdByUserId String?
+  createdAt     DateTime            @default(now())
+
+  // Relations
+  muscles           ExerciseMuscle[]
+  workoutExercises  WorkoutExercise[]
+  programExercises  ProgramExercise[]
+  personalRecords   PersonalRecord[]
+
+  @@map("exercises")
+}
+
+model MuscleGroup {
+  id       String @id @default(uuid())
+  name     String @unique
+  slug     String @unique
+  svgPath  String?
+
+  // Relations
+  exercises ExerciseMuscle[]
+
+  @@map("muscle_groups")
+}
+
+model ExerciseMuscle {
+  id            String      @id @default(uuid())
+  exercise      Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  exerciseId    String
+  muscleGroup   MuscleGroup @relation(fields: [muscleGroupId], references: [id])
+  muscleGroupId String
+  role          MuscleRole  @default(PRIMARY)
+
+  @@unique([exerciseId, muscleGroupId])
+  @@map("exercise_muscles")
+}
+
+model Workout {
+  id              String        @id @default(uuid())
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String
+  programDay      ProgramDay?   @relation(fields: [programDayId], references: [id])
+  programDayId    String?
+  name            String?
+  startedAt       DateTime      @default(now())
+  finishedAt      DateTime?
+  durationSeconds Int?
+  notes           String?
+  totalVolume     Float?
+  status          WorkoutStatus @default(ACTIVE)
+  createdAt       DateTime      @default(now())
+
+  // Relations
+  exercises       WorkoutExercise[]
+  personalRecords PersonalRecord[]
+
+  @@map("workouts")
+}
+
+model WorkoutExercise {
+  id          String    @id @default(uuid())
+  workout     Workout   @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  workoutId   String
+  exercise    Exercise  @relation(fields: [exerciseId], references: [id])
+  exerciseId  String
+  orderIndex  Int       @default(0)
+  notes       String?
+  groupType   GroupType @default(NORMAL)
+  groupId     String?
+  createdAt   DateTime  @default(now())
+
+  // Relations
+  sets WorkoutSet[]
+
+  @@map("workout_exercises")
+}
+
+model WorkoutSet {
+  id                  String          @id @default(uuid())
+  workoutExercise     WorkoutExercise @relation(fields: [workoutExerciseId], references: [id], onDelete: Cascade)
+  workoutExerciseId   String
+  setNumber           Int
+  weight              Float?
+  reps                Int?
+  durationSeconds     Int?
+  distance            Float?
+  isCompleted         Boolean         @default(false)
+  setType             SetType         @default(WORKING)
+  rpe                 Float?
+  notes               String?
+  completedAt         DateTime?
+
+  @@map("workout_sets")
+}
+
+model Program {
+  id              String      @id @default(uuid())
+  name            String
+  description     String?
+  programType     ProgramType @default(CUSTOM)
+  difficulty      ExerciseDifficulty @default(MEDIUM)
+  goal            FitnessGoal @default(GENERAL_FITNESS)
+  daysPerWeek     Int         @default(3)
+  durationWeeks   Int?
+  isSystem        Boolean     @default(false)
+  createdByUser   User?       @relation("CreatedPrograms", fields: [createdByUserId], references: [id])
+  createdByUserId String?
+  createdAt       DateTime    @default(now())
+
+  // Relations
+  days         ProgramDay[]
+  userPrograms UserProgram[]
+
+  @@map("programs")
+}
+
+model ProgramDay {
+  id          String     @id @default(uuid())
+  program     Program    @relation(fields: [programId], references: [id], onDelete: Cascade)
+  programId   String
+  name        String
+  dayNumber   Int
+  dayOfWeek   DayOfWeek?
+
+  // Relations
+  exercises ProgramExercise[]
+  workouts  Workout[]
+
+  @@map("program_days")
+}
+
+model ProgramExercise {
+  id            String    @id @default(uuid())
+  programDay    ProgramDay @relation(fields: [programDayId], references: [id], onDelete: Cascade)
+  programDayId  String
+  exercise      Exercise  @relation(fields: [exerciseId], references: [id])
+  exerciseId    String
+  orderIndex    Int       @default(0)
+  targetSets    Int       @default(3)
+  targetReps    String    @default("8-12")
+  targetWeight  Float?
+  restSeconds   Int       @default(90)
+  groupType     GroupType @default(NORMAL)
+  groupId       String?
+
+  @@map("program_exercises")
+}
+
+model UserProgram {
+  id          String    @id @default(uuid())
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String
+  program     Program   @relation(fields: [programId], references: [id])
+  programId   String
+  startedAt   DateTime  @default(now())
+  finishedAt  DateTime?
+  isActive    Boolean   @default(true)
+  currentWeek Int       @default(1)
+
+  @@map("user_programs")
+}
+
+model BodyMetric {
+  id              String   @id @default(uuid())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId          String
+  date            DateTime @default(now())
+  weight          Float?
+  bodyFatPercent  Float?
+  chest           Float?
+  waist           Float?
+  hips            Float?
+  bicepsLeft      Float?
+  bicepsRight     Float?
+  thighLeft       Float?
+  thighRight      Float?
+  notes           String?
+
+  @@map("body_metrics")
+}
+
+model ProgressPhoto {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  date      DateTime @default(now())
+  photoUrl  String
+  pose      String?
+  notes     String?
+
+  @@map("progress_photos")
+}
+
+model PersonalRecord {
+  id           String   @id @default(uuid())
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  exercise     Exercise @relation(fields: [exerciseId], references: [id])
+  exerciseId   String
+  maxWeight    Float?
+  maxReps      Int?
+  estimated1RM Float?
+  achievedAt   DateTime @default(now())
+  workout      Workout? @relation(fields: [workoutId], references: [id])
+  workoutId    String?
+
+  @@map("personal_records")
+}
+
+model Friendship {
+  id           String           @id @default(uuid())
+  requester    User             @relation("FriendRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  requesterId  String
+  addressee    User             @relation("FriendAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  addresseeId  String
+  status       FriendshipStatus @default(PENDING)
+  createdAt    DateTime         @default(now())
+
+  @@unique([requesterId, addresseeId])
+  @@map("friendships")
+}
+
+model Challenge {
+  id              String        @id @default(uuid())
+  name            String
+  description     String?
+  challengeType   ChallengeType @default(VOLUME)
+  createdByUser   User          @relation("ChallengeCreator", fields: [createdByUserId], references: [id])
+  createdByUserId String
+  startDate       DateTime
+  endDate         DateTime
+  targetMetric    String?
+  targetValue     Float?
+  isActive        Boolean       @default(true)
+  createdAt       DateTime      @default(now())
+
+  // Relations
+  participants ChallengeParticipant[]
+
+  @@map("challenges")
+}
+
+model ChallengeParticipant {
+  id            String    @id @default(uuid())
+  challenge     Challenge @relation(fields: [challengeId], references: [id], onDelete: Cascade)
+  challengeId   String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String
+  currentValue  Float     @default(0)
+  rank          Int?
+  joinedAt      DateTime  @default(now())
+
+  @@unique([challengeId, userId])
+  @@map("challenge_participants")
+}
+
+model AiChatMessage {
+  id        String   @id @default(uuid())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  role      String   // "user" | "assistant"
+  content   String
+  createdAt DateTime @default(now())
+
+  @@map("ai_chat_messages")
+}
+
+model Notification {
+  id               String           @id @default(uuid())
+  user             User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId           String
+  title            String
+  body             String
+  notificationType NotificationType @default(SYSTEM)
+  payload          String?
+  isRead           Boolean          @default(false)
+  createdAt        DateTime         @default(now())
+
+  @@map("notifications")
+}
+
+model InviteCode {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  usedBy    String?
+  usedAt    DateTime?
+  createdBy String
+  expiresAt DateTime?
+  createdAt DateTime @default(now())
+
+  @@map("invite_codes")
+}
