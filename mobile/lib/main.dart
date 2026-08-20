@@ -53,7 +53,22 @@ class _WebPrototypeScreenState extends State<WebPrototypeScreen> {
       ..setBackgroundColor(const Color(0xFF0F1115))
       ..setNavigationDelegate(
         NavigationDelegate(
+          onPageStarted: (String url) {
+            // Dismiss spinner after 800ms
+            Future.delayed(const Duration(milliseconds: 800), () {
+              if (mounted && _isLoading) {
+                setState(() => _isLoading = false);
+              }
+            });
+          },
           onPageFinished: (String url) {
+            if (mounted) {
+              setState(() {
+                _isLoading = false;
+              });
+            }
+          },
+          onWebResourceError: (WebResourceError error) {
             if (mounted) {
               setState(() {
                 _isLoading = false;
@@ -63,6 +78,13 @@ class _WebPrototypeScreenState extends State<WebPrototypeScreen> {
         ),
       )
       ..loadFlutterAsset('assets/prototype/index.html');
+
+    // Backup safety timeout to guarantee spinner disappears within 1.5s
+    Future.delayed(const Duration(milliseconds: 1500), () {
+      if (mounted && _isLoading) {
+        setState(() => _isLoading = false);
+      }
+    });
   }
 
   @override
@@ -75,10 +97,19 @@ class _WebPrototypeScreenState extends State<WebPrototypeScreen> {
         child: Stack(
           children: [
             WebViewWidget(controller: _controller),
-            if (_isLoading)
-              const Center(
-                child: CircularProgressIndicator(color: Color(0xFF22E57C)),
-              ),
+            AnimatedOpacity(
+              opacity: _isLoading ? 1.0 : 0.0,
+              duration: const Duration(milliseconds: 300),
+              onEnd: () {},
+              child: _isLoading
+                  ? Container(
+                      color: const Color(0xFF0F1115),
+                      child: const Center(
+                        child: CircularProgressIndicator(color: Color(0xFFB8F526)),
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ],
         ),
       ),
