@@ -1733,10 +1733,11 @@ function openExerciseDetail(ex) {
     }
 
     if (alternatives.length > 0) {
-      // Clean single list of alternatives (up to 10 max) matching calendar strip behavior
-      const listToRender = alternatives.slice(0, 10);
+      // 1. Take top 6 alternatives and repeat 3 times for a seamless pseudo-infinite loop
+      const baseAlts = alternatives.slice(0, 6);
+      const loopList = [...baseAlts, ...baseAlts, ...baseAlts];
 
-      altBox.innerHTML = listToRender.map(alt => {
+      altBox.innerHTML = loopList.map(alt => {
         const altIcon = equipmentIcons[alt.equipment] || '🏋️';
         const altEquip = equipmentLabels[alt.equipment] || alt.equipment;
         const altPreviewHtml = alt.image
@@ -1769,6 +1770,30 @@ function openExerciseDetail(ex) {
             altContainer.scrollLeft += e.deltaY * 1.15;
           }
         };
+
+        // Seamless boundary reset for pseudo-infinite loop
+        setTimeout(() => {
+          const unitWidth = altBox.scrollWidth / 3;
+          if (unitWidth > 0) {
+            altContainer.scrollLeft = unitWidth;
+
+            let ticking = false;
+            altContainer.onscroll = () => {
+              if (!ticking) {
+                requestAnimationFrame(() => {
+                  const currentScroll = altContainer.scrollLeft;
+                  if (currentScroll < 20) {
+                    altContainer.scrollLeft = unitWidth + currentScroll;
+                  } else if (currentScroll > unitWidth * 2 - 20) {
+                    altContainer.scrollLeft = currentScroll - unitWidth;
+                  }
+                  ticking = false;
+                });
+                ticking = true;
+              }
+            };
+          }
+        }, 50);
       }
     } else {
       altBox.innerHTML = '<div style="color: var(--text-muted); font-size: 12px; padding: 12px;">Альтернатив не найдено.</div>';
