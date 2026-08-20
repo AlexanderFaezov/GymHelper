@@ -1746,11 +1746,10 @@ function openExerciseDetail(ex) {
     }
 
     if (alternatives.length > 0) {
-      // Clean list of unique alternative exercises (up to 15 max) repeated 3 times
+      // Option 2: Truly seamless infinite carousel via Dynamic DOM Node Relocation
       const baseAlts = alternatives.slice(0, 15);
-      const loopList = [...baseAlts, ...baseAlts, ...baseAlts];
 
-      altBox.innerHTML = loopList.map(alt => {
+      altBox.innerHTML = baseAlts.map(alt => {
         const altIcon = equipmentIcons[alt.equipment] || '🏋️';
         const altEquip = equipmentLabels[alt.equipment] || alt.equipment;
         const altPreviewHtml = alt.image
@@ -1799,34 +1798,41 @@ function openExerciseDetail(ex) {
           }
         };
 
-        // Seamless boundary reset for pseudo-infinite loop
-        setTimeout(() => {
-          const unitWidth = altBox.scrollWidth / 3;
-          if (unitWidth > 0) {
-            altContainer.style.scrollBehavior = 'auto';
-            altContainer.scrollLeft = unitWidth;
+        // 100% Seam-Free Dynamic DOM Relocation on scroll
+        const cardStep = 274; // 260px card + 14px gap
+        let ticking = false;
 
-            let ticking = false;
-            altContainer.onscroll = () => {
-              if (!ticking) {
-                requestAnimationFrame(() => {
-                  const currentScroll = altContainer.scrollLeft;
-                  if (currentScroll < 40) {
-                    altContainer.style.scrollBehavior = 'auto';
-                    altContainer.scrollLeft = unitWidth + currentScroll;
-                    requestAnimationFrame(() => { altContainer.style.scrollBehavior = 'smooth'; });
-                  } else if (currentScroll >= unitWidth * 2 - 60) {
-                    altContainer.style.scrollBehavior = 'auto';
-                    altContainer.scrollLeft = currentScroll - unitWidth;
-                    requestAnimationFrame(() => { altContainer.style.scrollBehavior = 'smooth'; });
-                  }
-                  ticking = false;
-                });
-                ticking = true;
+        altContainer.onscroll = () => {
+          if (!ticking) {
+            requestAnimationFrame(() => {
+              const currentScroll = altContainer.scrollLeft;
+
+              // When first card moves out of view to the left, move it to the end cleanly
+              if (currentScroll >= cardStep * 1.8 && altBox.children.length > 2) {
+                const firstCard = altBox.firstElementChild;
+                if (firstCard) {
+                  altContainer.style.scrollBehavior = 'auto';
+                  altBox.appendChild(firstCard);
+                  altContainer.scrollLeft -= cardStep;
+                  requestAnimationFrame(() => { altContainer.style.scrollBehavior = 'smooth'; });
+                }
               }
-            };
+              // When scrolling back left near start, prepend last card to front cleanly
+              else if (currentScroll <= 30 && altBox.children.length > 2) {
+                const lastCard = altBox.lastElementChild;
+                if (lastCard) {
+                  altContainer.style.scrollBehavior = 'auto';
+                  altBox.insertBefore(lastCard, altBox.firstElementChild);
+                  altContainer.scrollLeft += cardStep;
+                  requestAnimationFrame(() => { altContainer.style.scrollBehavior = 'smooth'; });
+                }
+              }
+
+              ticking = false;
+            });
+            ticking = true;
           }
-        }, 50);
+        };
       }
     } else {
       altBox.innerHTML = '<div style="color: var(--text-muted); font-size: 12px; padding: 12px;">Альтернатив не найдено.</div>';
