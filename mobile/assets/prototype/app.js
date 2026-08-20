@@ -238,6 +238,7 @@ function updateFloatingWorkoutBar(currentScreenId) {
 }
 
 function switchScreen(screenId) {
+  // 1. Instant 60fps UI screen activation
   document.querySelectorAll('.screen').forEach(screen => {
     screen.classList.remove('active');
   });
@@ -255,23 +256,25 @@ function switchScreen(screenId) {
     }
   });
 
-  const fixedBar = document.getElementById('workout-fixed-bottom-bar');
-  if (screenId === 'screen-workout') {
-    renderCalendarDays();
-    centerTodayCalendar(false);
-    renderEmptyStateIfNoExercises();
-    renderLibraryExercises();
-  } else {
-    if (fixedBar) fixedBar.style.display = 'none';
-    if (screenId === 'screen-admin') {
-      renderAdminExercisesList();
-    } else if (screenId === 'screen-profile') {
-      updateAdminSummaryStats();
-    }
-  }
-
   updateFloatingWorkoutBar(screenId);
   updateMascotIconForScreen(screenId);
+
+  // 2. Async deferred data rendering so screen transition starts instantly without jank
+  requestAnimationFrame(() => {
+    const fixedBar = document.getElementById('workout-fixed-bottom-bar');
+    if (screenId === 'screen-workout') {
+      renderCalendarDays();
+      centerTodayCalendar(false);
+      renderEmptyStateIfNoExercises();
+    } else {
+      if (fixedBar) fixedBar.style.display = 'none';
+      if (screenId === 'screen-admin') {
+        renderAdminExercisesList();
+      } else if (screenId === 'screen-profile') {
+        updateAdminSummaryStats();
+      }
+    }
+  });
 }
 
 function updateFloatingWorkoutBar(screenId) {
