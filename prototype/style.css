@@ -3983,11 +3983,11 @@ body {
 
 .alt-card-thumb-wrap {
   width: 100%;
-  height: 135px;
-  border-radius: 16px;
+  height: 155px;
+  border-radius: 18px;
   overflow: hidden;
-  background: #000000;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3999,7 +3999,7 @@ body {
 .alt-card-thumb-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   display: block;
   pointer-events: none;
   user-select: none;

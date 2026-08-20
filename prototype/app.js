@@ -1771,7 +1771,6 @@ function openExerciseDetail(ex) {
               <div class="alt-card-title" title="${alt.name}">${alt.name}</div>
               <div class="alt-card-meta-row">
                 <span class="alt-card-equip">${altEquip}</span>
-                <span class="alt-card-action-chip">↗</span>
               </div>
             </div>
           </div>
