@@ -1763,11 +1763,26 @@ function openExerciseDetail(ex) {
       if (altContainer) {
         initAltCarouselDrag(altContainer, altBox);
 
-        // Smooth horizontal mouse wheel scroll
+        // Responsive 1-card step per mouse wheel tick
+        let wheelThrottle = false;
         altContainer.onwheel = (e) => {
-          if (e.deltaY !== 0) {
+          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+          if (Math.abs(delta) > 3) {
             e.preventDefault();
-            altContainer.scrollLeft += e.deltaY * 1.15;
+            if (wheelThrottle) return;
+            wheelThrottle = true;
+            setTimeout(() => { wheelThrottle = false; }, 140);
+
+            const cardWidth = 274; // 260px card + 14px gap
+            const direction = delta > 0 ? 1 : -1;
+            const currentScroll = altContainer.scrollLeft;
+            const currentIndex = Math.round(currentScroll / cardWidth);
+            const targetIndex = currentIndex + direction;
+
+            altContainer.scrollTo({
+              left: Math.max(0, targetIndex * cardWidth),
+              behavior: 'smooth'
+            });
           }
         };
 
