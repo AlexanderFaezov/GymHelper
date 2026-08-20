@@ -1,4 +1,8 @@
-window.ALL_EXERCISES = [
+(function() {
+  let _cachedExercises = null;
+  function _loadDatabase() {
+    if (!_cachedExercises) {
+      _cachedExercises = [
   {
     "name": "Жим штанги лёжа на горизонтальной скамье",
     "equipment": "BARBELL",
@@ -164,7 +168,7 @@ window.ALL_EXERCISES = [
       "front-delts",
       "triceps"
     ],
-    "image": "assets/smith_flat_bench_press.jpg",
+    "image": "assets/bench_press_lyfta.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -185,7 +189,7 @@ window.ALL_EXERCISES = [
       "front-delts",
       "triceps"
     ],
-    "image": "assets/smith_incline_bench_press.jpg",
+    "image": "assets/incline_barbell_bench_press.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -226,7 +230,7 @@ window.ALL_EXERCISES = [
       "front-delts",
       "pectoralis-minor"
     ],
-    "image": "assets/incline_dumbbell_flyes.jpg",
+    "image": "assets/flat_dumbbell_flyes.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus"
@@ -267,7 +271,7 @@ window.ALL_EXERCISES = [
       "pectoralis-minor",
       "triceps"
     ],
-    "image": "assets/cable_crossover_high.jpg",
+    "image": "assets/cable_crossover.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -289,7 +293,7 @@ window.ALL_EXERCISES = [
       "pectoralis-minor",
       "triceps"
     ],
-    "image": "assets/cable_crossover_low.jpg",
+    "image": "assets/cable_crossover.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -310,7 +314,7 @@ window.ALL_EXERCISES = [
       "front-delts",
       "pectoralis-minor"
     ],
-    "image": "assets/cable_crossover_mid.jpg",
+    "image": "assets/cable_crossover.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus"
@@ -400,7 +404,7 @@ window.ALL_EXERCISES = [
       "triceps",
       "front-delts"
     ],
-    "image": "assets/wide_pushups.jpg",
+    "image": "assets/classic_pushups.jpg",
     "tertiary": [
       "serratus",
       "pectoralis-minor",
@@ -451,8 +455,7 @@ window.ALL_EXERCISES = [
       "triceps",
       "serratus",
       "trapezius-upper"
-    ],
-    "image": "assets/svend_press.jpg",
+    ],
     "tertiary": [
       "chest-upper",
       "infraspinatus",
@@ -475,7 +478,7 @@ window.ALL_EXERCISES = [
       "front-delts",
       "triceps"
     ],
-    "image": "assets/neutral_dumbbell_press.jpg",
+    "image": "assets/flat_dumbbell_bench_press.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -496,7 +499,7 @@ window.ALL_EXERCISES = [
       "front-delts",
       "chest-lower"
     ],
-    "image": "assets/close_grip_bench_press.jpg",
+    "image": "assets/bench_press_lyfta.jpg",
     "tertiary": [
       "chest-upper",
       "serratus",
@@ -520,7 +523,7 @@ window.ALL_EXERCISES = [
       "triceps",
       "front-delts"
     ],
-    "image": "assets/weighted_chest_dips.jpg",
+    "image": "assets/chest_dips.jpg",
     "tertiary": [
       "serratus",
       "pectoralis-minor",
@@ -544,7 +547,7 @@ window.ALL_EXERCISES = [
       "pectoralis-minor",
       "triceps"
     ],
-    "image": "assets/lying_cable_flyes.jpg",
+    "image": "assets/cable_crossover.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -652,7 +655,7 @@ window.ALL_EXERCISES = [
       "biceps",
       "brachialis"
     ],
-    "image": "assets/neutral_pullups.jpg",
+    "image": "assets/wide_pullups.jpg",
     "tertiary": [
       "brachioradialis",
       "forearms",
@@ -704,7 +707,7 @@ window.ALL_EXERCISES = [
       "rhomboids",
       "trapezius-middle"
     ],
-    "image": "assets/yates_barbell_row.jpg",
+    "image": "assets/barbell_bent_row.jpg",
     "tertiary": [
       "rear-delts",
       "teres-major",
@@ -1521,7 +1524,7 @@ window.ALL_EXERCISES = [
       "lower-back",
       "adductor-magnus"
     ],
-    "image": "assets/romanian_deadlift.jpg",
+    "image": "assets/deadlift_barbell.jpg",
     "tertiary": [
       "forearms",
       "trapezius-middle",
@@ -2179,7 +2182,7 @@ window.ALL_EXERCISES = [
       "supraspinatus",
       "trapezius-upper"
     ],
-    "image": "assets/dumbbell_lateral_raise.jpg",
+    "image": "assets/military_press.jpg",
     "tertiary": [
       "front-delts",
       "forearms",
@@ -2660,7 +2663,7 @@ window.ALL_EXERCISES = [
       "brachialis",
       "brachioradialis"
     ],
-    "image": "assets/ez_bar_bicep_curl.jpg",
+    "image": "assets/barbell_bicep_curl.jpg",
     "tertiary": [
       "front-delts",
       "forearms",
@@ -2681,7 +2684,7 @@ window.ALL_EXERCISES = [
       "brachialis",
       "brachioradialis"
     ],
-    "image": "assets/ez_bar_bicep_curl.jpg",
+    "image": "assets/barbell_bicep_curl.jpg",
     "tertiary": [
       "front-delts",
       "forearms",
@@ -3034,7 +3037,7 @@ window.ALL_EXERCISES = [
     "secondary": [
       "triceps-long"
     ],
-    "image": "assets/close_grip_triceps_press.jpg",
+    "image": "assets/chest_dips.jpg",
     "tertiary": [
       "forearms",
       "infraspinatus",
@@ -3241,8 +3244,7 @@ window.ALL_EXERCISES = [
     ],
     "secondary": [
       "obliques"
-    ],
-    "image": "assets/ab_crunches.jpg",
+    ],
     "tertiary": [
       "rectus-femoris",
       "transverse-abdominis",
@@ -4106,3 +4108,18 @@ window.ALL_EXERCISES = [
     ]
   }
 ];
+    }
+    return _cachedExercises;
+  }
+  Object.defineProperty(window, 'ALL_EXERCISES', {
+    get: function() {
+      return _loadDatabase();
+    },
+    set: function(val) {
+      _cachedExercises = val;
+    },
+    configurable: true,
+    enumerable: true
+  });
+  window.getExercisesDatabase = _loadDatabase;
+})();
