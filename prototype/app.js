@@ -3571,9 +3571,10 @@ function updateMascotTimerRingUI(remainingFraction, displaySec) {
 
   // 15 seconds warning pulse (Pulses 15s before countdown finishes)
   if (btn) {
-    if (displaySec > 0 && displaySec <= 15) {
+    const isWarning = displaySec > 0 && displaySec <= 15;
+    if (isWarning && !btn.classList.contains('timer-warning')) {
       btn.classList.add('timer-warning');
-    } else {
+    } else if (!isWarning && btn.classList.contains('timer-warning')) {
       btn.classList.remove('timer-warning');
     }
   }
