@@ -1761,6 +1761,7 @@ function openExerciseDetail(ex) {
       }).join('');
 
       // Setup seamless infinite scroll and drag controller
+      // Setup seamless infinite scroll and drag controller
       if (altContainer) {
         initAltCarouselDrag(altContainer, altBox);
 
@@ -1797,7 +1798,7 @@ function openExerciseDetail(ex) {
 
   // Reset scroll to top
   const scrollBody = document.getElementById('detail-modal-content');
-  if (scrollBody) scrollBody.scrollTop = 0;
+  if (scrollBody) scrollTop = 0;
 
   modal.classList.add('open');
 }
@@ -1817,7 +1818,6 @@ function smoothSnapToCenter(container, targetLeft, duration = 320) {
 
   const startTime = performance.now();
 
-  // Custom buttery smooth cubic ease-out curve
   function easeOutCubic(t) {
     return 1 - Math.pow(1 - t, 3);
   }
@@ -1842,6 +1842,10 @@ function smoothSnapToCenter(container, targetLeft, duration = 320) {
 
 function initAltCarouselDrag(container, track) {
   if (!container || !track) return;
+
+  // On touch devices, native CSS scroll-snap handles 60/120fps centering natively
+  const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  if (isTouchDevice) return;
 
   let isDown = false;
   let startX = 0;
@@ -1873,7 +1877,7 @@ function initAltCarouselDrag(container, track) {
     const now = performance.now();
     const dt = Math.max(1, now - lastTime);
     const dx = pageX - lastX;
-    velocityX = dx / dt; // pixels per ms
+    velocityX = dx / dt;
     lastX = pageX;
     lastTime = now;
 
@@ -1890,15 +1894,12 @@ function initAltCarouselDrag(container, track) {
     isDown = false;
     container.classList.remove('dragging');
 
-    const cardWidth = 192; // 180px + 12px gap
+    const cardWidth = 192;
     const currentScroll = container.scrollLeft;
-
-    // Projected landing with velocity flick inertia
     const projectedScroll = currentScroll - velocityX * 180;
     const targetIndex = Math.round(projectedScroll / cardWidth);
     const targetLeft = Math.max(0, targetIndex * cardWidth);
 
-    // Smooth soft-landing deceleration glide into center (320ms)
     smoothSnapToCenter(container, targetLeft, 320);
   };
 
@@ -1907,21 +1908,6 @@ function initAltCarouselDrag(container, track) {
   container.onmouseup = onPointerUp;
   container.onmouseleave = onPointerUp;
   container.ondragstart = (e) => { e.preventDefault(); return false; };
-
-  container.ontouchstart = onPointerDown;
-  container.ontouchmove = onPointerMove;
-  container.ontouchend = onPointerUp;
-  container.ontouchcancel = onPointerUp;
-
-  // Suppress accidental click if user was dragging
-  track.querySelectorAll('.alt-carousel-card').forEach(card => {
-    card.addEventListener('click', (e) => {
-      if (hasDragged) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-    }, true);
-  });
 }
 
 function scrollAltCarousel(delta) {

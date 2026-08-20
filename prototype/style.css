@@ -3925,6 +3925,8 @@ body {
   overflow-y: hidden;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
   border-radius: 20px;
   padding: 8px 0 12px;
   cursor: grab;
@@ -3951,6 +3953,7 @@ body {
 .alt-carousel-card {
   width: 180px;
   scroll-snap-align: center;
+  scroll-snap-stop: always;
   background: var(--bg-card);
   border: 1.5px solid rgba(255, 255, 255, 0.07);
   border-radius: 20px;
