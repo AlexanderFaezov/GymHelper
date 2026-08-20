@@ -1473,6 +1473,8 @@ function renderLibraryExercises() {
   // Sort: Primary targeted exercises ALWAYS come first!
   matchedList.sort((a, b) => b.score - a.score);
 
+  const fragment = document.createDocumentFragment();
+
   matchedList.forEach(({ ex, isPrimary }) => {
     const icon = equipmentIcons[ex.equipment] || '🏋️';
     const equipName = equipmentLabels[ex.equipment] || ex.equipment;
@@ -1480,7 +1482,7 @@ function renderLibraryExercises() {
     const primaryNames = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : 'Все тело';
 
     const thumbHtml = ex.image
-      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img">`
+      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img" loading="lazy" decoding="async">`
       : `<span class="lib-item-fallback-icon">${icon}</span>`;
 
     const itemEl = document.createElement('div');
@@ -1502,8 +1504,10 @@ function renderLibraryExercises() {
       <div class="lib-item-chevron">›</div>
     `;
 
-    container.appendChild(itemEl);
+    fragment.appendChild(itemEl);
   });
+
+  container.appendChild(fragment);
 
   const countLabel = document.getElementById('lib-count-label');
   if (countLabel) {
@@ -2960,6 +2964,8 @@ function renderAdminExercisesList() {
 
   let matchedCount = 0;
 
+  const fragment = document.createDocumentFragment();
+
   window.ALL_EXERCISES.forEach((ex, index) => {
     const primaryList = ex.primary || [];
     const secondaryList = ex.secondary || [];
@@ -2983,7 +2989,7 @@ function renderAdminExercisesList() {
       card.className = 'admin-ex-card';
 
       const adminPreviewHtml = ex.image
-        ? `<img src="${ex.image}" alt="${ex.name}" class="admin-preview-img">`
+        ? `<img src="${ex.image}" alt="${ex.name}" class="admin-preview-img" loading="lazy" decoding="async">`
         : `<div class="admin-card-icon">${icon}</div>`;
 
       card.innerHTML = `
@@ -3000,9 +3006,11 @@ function renderAdminExercisesList() {
         </div>
       `;
 
-      container.appendChild(card);
+      fragment.appendChild(card);
     }
   });
+
+  container.appendChild(fragment);
 
   updateAdminSummaryStats();
 }

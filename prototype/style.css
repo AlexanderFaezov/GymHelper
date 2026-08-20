@@ -3076,6 +3076,9 @@ body {
   transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
   position: relative;
   user-select: none;
+  content-visibility: auto;
+  contain-intrinsic-size: 84px;
+  transform: translateZ(0);
 }
 
 .lib-exercise-item:hover {
