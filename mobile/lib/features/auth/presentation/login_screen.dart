@@ -82,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     const Center(
                       child: Text(
-                        'FITPULSE',
+                        'PULSEUP',
                         style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,

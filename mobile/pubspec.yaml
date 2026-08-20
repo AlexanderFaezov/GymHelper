@@ -1,5 +1,5 @@
-name: fitpulse
-description: "FitPulse — Ваш персональный AI-тренер и трекер тренировок"
+name: pulseup
+description: "PulseUp — Ваш персональный AI-тренер и трекер тренировок"
 publish_to: 'none'
 version: 1.0.0+1
 

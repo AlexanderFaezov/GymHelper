@@ -23,11 +23,11 @@ void main() async {
     systemNavigationBarIconBrightness: Brightness.light,
   ));
 
-  runApp(const FitPulseApp());
+  runApp(const PulseUpApp());
 }
 
-class FitPulseApp extends StatelessWidget {
-  const FitPulseApp({super.key});
+class PulseUpApp extends StatelessWidget {
+  const PulseUpApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +44,7 @@ class FitPulseApp extends StatelessWidget {
           ),
         ],
         child: MaterialApp(
-          title: 'FitPulse',
+          title: 'PulseUp',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.darkLiquidGlassTheme,
           home: const RootScreen(),

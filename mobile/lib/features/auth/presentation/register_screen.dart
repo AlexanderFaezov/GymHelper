@@ -99,7 +99,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         GlassTextField(
                           controller: _inviteCodeController,
                           label: 'Инвайт-код',
-                          hint: 'Например: FITPULSE-2026',
+                          hint: 'Например: PULSEUP-2026',
                           prefixIcon: Icons.vpn_key_outlined,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
