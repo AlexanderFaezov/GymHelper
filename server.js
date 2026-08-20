@@ -52,5 +52,5 @@ const server = http.createServer((req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`🌐 PulseUp Main Web Application (v0.1.3) is live at http://localhost:${PORT}`);
+  console.log(`🌐 FitPulse Interactive Prototype is live at http://localhost:${PORT}`);
 });

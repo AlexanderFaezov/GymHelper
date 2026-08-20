@@ -1458,11 +1458,8 @@ function getCategoryMatchScore(ex, categoryFilter) {
 let currentVirtualMatchedList = [];
 const VIRTUAL_ITEM_HEIGHT = 92; // 82px item + 10px gap
 let isVirtualScrollAttached = false;
-let lastRenderedStartIndex = -1;
-let lastRenderedEndIndex = -1;
-let lastRenderedMatchedList = null;
 
-function updateVirtualLibraryScroll(forceRebuild = false) {
+function updateVirtualLibraryScroll() {
   const container = document.getElementById('library-exercises-list');
   if (!container || !currentVirtualMatchedList) return;
 
@@ -1479,18 +1476,6 @@ function updateVirtualLibraryScroll(forceRebuild = false) {
   const startIndex = Math.max(0, Math.floor(scrollTop / VIRTUAL_ITEM_HEIGHT) - 2);
   const endIndex = Math.min(totalItems, Math.ceil((scrollTop + containerHeight) / VIRTUAL_ITEM_HEIGHT) + 2);
 
-  // Skip expensive DOM re-creation if visible row range has not changed
-  if (!forceRebuild &&
-      startIndex === lastRenderedStartIndex &&
-      endIndex === lastRenderedEndIndex &&
-      currentVirtualMatchedList === lastRenderedMatchedList) {
-    return;
-  }
-
-  lastRenderedStartIndex = startIndex;
-  lastRenderedEndIndex = endIndex;
-  lastRenderedMatchedList = currentVirtualMatchedList;
-
   viewport.style.transform = `translateY(${startIndex * VIRTUAL_ITEM_HEIGHT}px)`;
 
   const fragment = document.createDocumentFragment();
@@ -1502,7 +1487,7 @@ function updateVirtualLibraryScroll(forceRebuild = false) {
     const primaryNames = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : 'Все тело';
 
     const thumbHtml = ex.image
-      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\\'lib-item-fallback-icon\\'>${icon}</span>';">`
+      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img" loading="lazy" decoding="async">`
       : `<span class="lib-item-fallback-icon">${icon}</span>`;
 
     const itemEl = document.createElement('div');
@@ -1585,11 +1570,7 @@ function renderLibraryExercises() {
   }
 
   container.scrollTop = 0;
-  // Reset cache on new search/filter render
-  lastRenderedStartIndex = -1;
-  lastRenderedEndIndex = -1;
-  lastRenderedMatchedList = null;
-  updateVirtualLibraryScroll(true);
+  updateVirtualLibraryScroll();
 
   const countLabel = document.getElementById('lib-count-label');
   if (countLabel) {
@@ -1728,38 +1709,19 @@ function openExerciseDetail(ex) {
       item.name !== ex.name && item.primary && item.primary.some(p => exPrimaryList.includes(p))
     );
 
-    if (alternatives.length < 12) {
-      const regionMatches = window.ALL_EXERCISES.filter(item =>
-        item.name !== ex.name &&
-        item.bodyRegion === ex.bodyRegion &&
-        !alternatives.some(a => a.name === item.name)
-      );
-      alternatives = [...alternatives, ...regionMatches];
-    }
-
-    if (alternatives.length < 12) {
-      const extraMatches = window.ALL_EXERCISES.filter(item =>
-        item.name !== ex.name &&
-        !alternatives.some(a => a.name === item.name)
-      );
-      alternatives = [...alternatives, ...extraMatches];
+    if (alternatives.length === 0) {
+      alternatives = window.ALL_EXERCISES.filter(item => item.name !== ex.name).slice(0, 10);
     }
 
     if (alternatives.length > 0) {
-      // Option 2: Truly seamless infinite carousel via Dynamic DOM Node Relocation
-      const baseAlts = alternatives.slice(0, 15);
+      // Repeat 3 times to produce an infinite circular scroll
+      const loopList = [...alternatives, ...alternatives, ...alternatives];
 
-      // Pre-rotate so the last item is placed before the first item in the DOM
-      // This allows immediate left scrolling from moment 1!
-      const rotatedList = baseAlts.length > 1
-        ? [baseAlts[baseAlts.length - 1], ...baseAlts.slice(0, baseAlts.length - 1)]
-        : baseAlts;
-
-      altBox.innerHTML = rotatedList.map(alt => {
+      altBox.innerHTML = loopList.map(alt => {
         const altIcon = equipmentIcons[alt.equipment] || '🏋️';
         const altEquip = equipmentLabels[alt.equipment] || alt.equipment;
         const altPreviewHtml = alt.image
-          ? `<img src="${alt.image}" alt="${alt.name}" class="alt-card-thumb-img" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display='none'">`
+          ? `<img src="${alt.image}" alt="${alt.name}" class="alt-card-thumb-img" draggable="false" loading="lazy">`
           : `<span class="alt-card-fallback-icon">${altIcon}</span>`;
 
         return `
@@ -1771,80 +1733,35 @@ function openExerciseDetail(ex) {
               <div class="alt-card-title" title="${alt.name}">${alt.name}</div>
               <div class="alt-card-meta-row">
                 <span class="alt-card-equip">${altEquip}</span>
+                <span class="alt-card-action-chip">↗</span>
               </div>
             </div>
           </div>
         `;
       }).join('');
 
+      // Setup seamless infinite scroll and drag controller
       if (altContainer) {
         initAltCarouselDrag(altContainer, altBox);
 
-        const cardStep = 274; // 260px card + 14px gap
-
-        // Start at index 1 so exercise #1 is centered, but left scrolling is instantly active!
         setTimeout(() => {
-          altContainer.style.scrollBehavior = 'auto';
-          altContainer.scrollLeft = cardStep;
-          setTimeout(() => { altContainer.style.scrollBehavior = 'smooth'; }, 50);
-        }, 20);
+          const singleSetWidth = altBox.scrollWidth / 3;
+          if (singleSetWidth > 0) {
+            altContainer.scrollLeft = singleSetWidth;
 
-        // Responsive 1-card step per mouse wheel tick
-        let wheelThrottle = false;
-        altContainer.onwheel = (e) => {
-          const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-          if (Math.abs(delta) > 3) {
-            e.preventDefault();
-            if (wheelThrottle) return;
-            wheelThrottle = true;
-            setTimeout(() => { wheelThrottle = false; }, 140);
-
-            const direction = delta > 0 ? 1 : -1;
-            const currentScroll = altContainer.scrollLeft;
-            const currentIndex = Math.round(currentScroll / cardStep);
-            const targetIndex = currentIndex + direction;
-
-            altContainer.scrollTo({
-              left: Math.max(0, targetIndex * cardStep),
-              behavior: 'smooth'
-            });
-          }
-        };
-
-        // 100% Seam-Free Dynamic DOM Relocation on scroll
-        let ticking = false;
-
-        altContainer.onscroll = () => {
-          if (!ticking) {
-            requestAnimationFrame(() => {
+            altContainer.onscroll = () => {
               const currentScroll = altContainer.scrollLeft;
-
-              // When first card moves out of view to the left, move it to the end cleanly
-              if (currentScroll >= cardStep * 1.8 && altBox.children.length > 2) {
-                const firstCard = altBox.firstElementChild;
-                if (firstCard) {
-                  altContainer.style.scrollBehavior = 'auto';
-                  altBox.appendChild(firstCard);
-                  altContainer.scrollLeft -= cardStep;
-                  requestAnimationFrame(() => { altContainer.style.scrollBehavior = 'smooth'; });
+              const unitWidth = altBox.scrollWidth / 3;
+              if (unitWidth > 0) {
+                if (currentScroll < 40) {
+                  altContainer.scrollLeft = unitWidth + currentScroll;
+                } else if (currentScroll > unitWidth * 2 - 40) {
+                  altContainer.scrollLeft = currentScroll - unitWidth;
                 }
               }
-              // When scrolling back left near start, prepend last card to front cleanly
-              else if (currentScroll <= 30 && altBox.children.length > 2) {
-                const lastCard = altBox.lastElementChild;
-                if (lastCard) {
-                  altContainer.style.scrollBehavior = 'auto';
-                  altBox.insertBefore(lastCard, altBox.firstElementChild);
-                  altContainer.scrollLeft += cardStep;
-                  requestAnimationFrame(() => { altContainer.style.scrollBehavior = 'smooth'; });
-                }
-              }
-
-              ticking = false;
-            });
-            ticking = true;
+            };
           }
-        };
+        }, 60);
       }
     } else {
       altBox.innerHTML = '<div style="color: var(--text-muted); font-size: 12px; padding: 12px;">Альтернатив не найдено.</div>';
@@ -1858,37 +1775,125 @@ function openExerciseDetail(ex) {
   modal.classList.add('open');
 }
 
+let altSnapAnimationId = null;
+
+function smoothSnapToCenter(container, targetLeft, duration = 320) {
+  if (!container) return;
+  if (altSnapAnimationId) {
+    cancelAnimationFrame(altSnapAnimationId);
+    altSnapAnimationId = null;
+  }
+
+  const startLeft = container.scrollLeft;
+  const distance = targetLeft - startLeft;
+  if (Math.abs(distance) < 0.5) return;
+
+  const startTime = performance.now();
+
+  // Custom buttery smooth cubic ease-out curve
+  function easeOutCubic(t) {
+    return 1 - Math.pow(1 - t, 3);
+  }
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / duration);
+    const eased = easeOutCubic(progress);
+
+    container.scrollLeft = startLeft + distance * eased;
+
+    if (progress < 1) {
+      altSnapAnimationId = requestAnimationFrame(step);
+    } else {
+      container.scrollLeft = targetLeft;
+      altSnapAnimationId = null;
+    }
+  }
+
+  altSnapAnimationId = requestAnimationFrame(step);
+}
+
 function initAltCarouselDrag(container, track) {
-  if (!container || !track || container.dataset.dragScrollInit) return;
-  container.dataset.dragScrollInit = 'true';
+  if (!container || !track) return;
 
   let isDown = false;
-  let startX;
-  let scrollLeft;
+  let startX = 0;
+  let scrollLeftStart = 0;
+  let hasDragged = false;
+  let lastX = 0;
+  let lastTime = 0;
+  let velocityX = 0;
 
-  container.addEventListener('mousedown', (e) => {
+  const onPointerDown = (e) => {
+    if (altSnapAnimationId) {
+      cancelAnimationFrame(altSnapAnimationId);
+      altSnapAnimationId = null;
+    }
     isDown = true;
-    container.classList.add('is-dragging');
-    startX = e.pageX - container.offsetLeft;
-    scrollLeft = container.scrollLeft;
-  });
+    hasDragged = false;
+    const pageX = e.pageX !== undefined ? e.pageX : (e.touches && e.touches[0] ? e.touches[0].pageX : 0);
+    startX = pageX - container.offsetLeft;
+    lastX = pageX;
+    lastTime = performance.now();
+    velocityX = 0;
+    scrollLeftStart = container.scrollLeft;
+    container.classList.add('dragging');
+  };
 
-  container.addEventListener('mouseleave', () => {
-    isDown = false;
-    container.classList.remove('is-dragging');
-  });
-
-  container.addEventListener('mouseup', () => {
-    isDown = false;
-    container.classList.remove('is-dragging');
-  });
-
-  container.addEventListener('mousemove', (e) => {
+  const onPointerMove = (e) => {
     if (!isDown) return;
-    e.preventDefault();
-    const x = e.pageX - container.offsetLeft;
-    const walk = (x - startX) * 1.5;
-    container.scrollLeft = scrollLeft - walk;
+    const pageX = e.pageX !== undefined ? e.pageX : (e.touches && e.touches[0] ? e.touches[0].pageX : 0);
+    const now = performance.now();
+    const dt = Math.max(1, now - lastTime);
+    const dx = pageX - lastX;
+    velocityX = dx / dt; // pixels per ms
+    lastX = pageX;
+    lastTime = now;
+
+    const currentX = pageX - container.offsetLeft;
+    const walk = (currentX - startX) * 1.15;
+    if (Math.abs(walk) > 4) {
+      hasDragged = true;
+    }
+    container.scrollLeft = scrollLeftStart - walk;
+  };
+
+  const onPointerUp = () => {
+    if (!isDown) return;
+    isDown = false;
+    container.classList.remove('dragging');
+
+    const cardWidth = 192; // 180px + 12px gap
+    const currentScroll = container.scrollLeft;
+
+    // Projected landing with velocity flick inertia
+    const projectedScroll = currentScroll - velocityX * 180;
+    const targetIndex = Math.round(projectedScroll / cardWidth);
+    const targetLeft = Math.max(0, targetIndex * cardWidth);
+
+    // Smooth soft-landing deceleration glide into center (320ms)
+    smoothSnapToCenter(container, targetLeft, 320);
+  };
+
+  container.onmousedown = onPointerDown;
+  container.onmousemove = onPointerMove;
+  container.onmouseup = onPointerUp;
+  container.onmouseleave = onPointerUp;
+  container.ondragstart = (e) => { e.preventDefault(); return false; };
+
+  container.ontouchstart = onPointerDown;
+  container.ontouchmove = onPointerMove;
+  container.ontouchend = onPointerUp;
+  container.ontouchcancel = onPointerUp;
+
+  // Suppress accidental click if user was dragging
+  track.querySelectorAll('.alt-carousel-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+      if (hasDragged) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    }, true);
   });
 }
 
@@ -3566,10 +3571,9 @@ function updateMascotTimerRingUI(remainingFraction, displaySec) {
 
   // 15 seconds warning pulse (Pulses 15s before countdown finishes)
   if (btn) {
-    const isWarning = displaySec > 0 && displaySec <= 15;
-    if (isWarning && !btn.classList.contains('timer-warning')) {
+    if (displaySec > 0 && displaySec <= 15) {
       btn.classList.add('timer-warning');
-    } else if (!isWarning && btn.classList.contains('timer-warning')) {
+    } else {
       btn.classList.remove('timer-warning');
     }
   }
@@ -3810,39 +3814,29 @@ function initMascotTimerGesture() {
 }
 
 function init3DParallaxCards() {
-  let ticking = false;
   document.addEventListener('mousemove', (e) => {
-    if (!ticking) {
-      const target = e.target;
-      const clientX = e.clientX;
-      const clientY = e.clientY;
-      window.requestAnimationFrame(() => {
-        ticking = false;
-        const card = target && target.closest ? target.closest('.workout-exercise-card, .library-exercise-item, .calc-breakdown-card') : null;
-        if (!card) return;
+    const card = e.target.closest('.workout-exercise-card, .library-exercise-item, .calc-breakdown-card');
+    if (!card) return;
 
-        const rect = card.getBoundingClientRect();
-        const x = clientX - rect.left;
-        const y = clientY - rect.top;
+    const rect = card.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
 
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
+    const centerX = rect.width / 2;
+    const centerY = rect.height / 2;
 
-        const rotateX = ((y - centerY) / centerY) * -3.5; // Subtle, elegant 3.5deg tilt
-        const rotateY = ((x - centerX) / centerX) * 3.5;  // Subtle, elegant 3.5deg tilt
+    const rotateX = ((y - centerY) / centerY) * -3.5; // Subtle, elegant 3.5deg tilt
+    const rotateY = ((x - centerX) / centerX) * 3.5;  // Subtle, elegant 3.5deg tilt
 
-        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(3px)`;
-      });
-      ticking = true;
-    }
-  }, { passive: true });
+    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(3px)`;
+  });
 
   document.addEventListener('mouseout', (e) => {
-    const card = e.target && e.target.closest ? e.target.closest('.workout-exercise-card, .library-exercise-item, .calc-breakdown-card') : null;
+    const card = e.target.closest('.workout-exercise-card, .library-exercise-item, .calc-breakdown-card');
     if (card) {
       card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0)';
     }
-  }, { passive: true });
+  });
 }
 
 // ── Search & Filter Listeners ──
@@ -3850,31 +3844,27 @@ document.addEventListener('DOMContentLoaded', () => {
   initDatabase();
   renderCalendarDays();
   renderEmptyStateIfNoExercises();
+  updateAdminSummaryStats();
   updateMascotIconForScreen('screen-home');
 
-  const runIdleTasks = window.requestIdleCallback || function(cb) { setTimeout(cb, 50); };
-  runIdleTasks(() => {
-    updateAdminSummaryStats();
+  // Initialize swipe down to dismiss for modals (only for top handles)
+  initBottomSheetSwipeDown('barbell-calculator-modal', closeBarbellCalculatorModal);
+  initBottomSheetSwipeDown('exercise-library-modal', closeExerciseLibraryModal);
+  initBottomSheetSwipeDown('exercise-detail-modal', closeExerciseDetailModal);
+  initBottomSheetSwipeDown('create-exercise-modal', closeCreateExerciseModal);
+  initBottomSheetSwipeDown('full-month-calendar-modal', closeFullMonthCalendarModal);
 
-    // Initialize swipe down to dismiss for modals (only for top handles)
-    initBottomSheetSwipeDown('barbell-calculator-modal', closeBarbellCalculatorModal);
-    initBottomSheetSwipeDown('exercise-library-modal', closeExerciseLibraryModal);
-    initBottomSheetSwipeDown('exercise-detail-modal', closeExerciseDetailModal);
-    initBottomSheetSwipeDown('create-exercise-modal', closeCreateExerciseModal);
-    initBottomSheetSwipeDown('full-month-calendar-modal', closeFullMonthCalendarModal);
+  // Initialize Hold to Finish Workout button
+  initHoldToFinishButton();
 
-    // Initialize Hold to Finish Workout button
-    initHoldToFinishButton();
+  // Initialize Playful Bouncy Button Micro-Animation
+  initRandomGiantBtnAnimation();
 
-    // Initialize Playful Bouncy Button Micro-Animation
-    initRandomGiantBtnAnimation();
+  // Initialize Mascot Hold & Drag Rest Timer Gesture
+  initMascotTimerGesture();
 
-    // Initialize Mascot Hold & Drag Rest Timer Gesture
-    initMascotTimerGesture();
-
-    // Initialize 3D Parallax Tilt Cards
-    init3DParallaxCards();
-  });
+  // Initialize 3D Parallax Tilt Cards
+  init3DParallaxCards();
 
   const searchLib = document.getElementById('library-search-input');
   if (searchLib) {

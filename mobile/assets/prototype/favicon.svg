@@ -1,50 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
   <defs>
-    <radialGradient id="bgGlow" cx="50%" cy="50%" r="60%">
-      <stop offset="0%" stop-color="#1A2E05" stop-opacity="0.8"/>
-      <stop offset="60%" stop-color="#0A0C10" stop-opacity="1"/>
-      <stop offset="100%" stop-color="#060709" stop-opacity="1"/>
-    </radialGradient>
-    <linearGradient id="limeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#D4FF54"/>
-      <stop offset="50%" stop-color="#B8F526"/>
-      <stop offset="100%" stop-color="#8ACE00"/>
+    <linearGradient id="bg32" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2C1434"/>
+      <stop offset="100%" stop-color="#0F1115"/>
     </linearGradient>
-    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="12" result="blur1"/>
-      <feGaussianBlur stdDeviation="24" result="blur2"/>
-      <feMerge>
-        <feMergeNode in="blur2"/>
-        <feMergeNode in="blur1"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
+    <linearGradient id="limeGrad32" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CCFF00"/>
+      <stop offset="100%" stop-color="#B8F526"/>
+    </linearGradient>
+    <linearGradient id="violetGrad32" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F0ABFC"/>
+      <stop offset="100%" stop-color="#D946EF"/>
+    </linearGradient>
+    <filter id="glow32" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
     </filter>
   </defs>
-  
-  <!-- Rounded App Icon Background -->
-  <rect width="512" height="512" rx="112" fill="url(#bgGlow)"/>
-  <rect width="504" height="504" x="4" y="4" rx="108" fill="none" stroke="#B8F526" stroke-opacity="0.15" stroke-width="2"/>
-  
-  <!-- Center Icon: Pulse Heartbeat + Dumbbell Hybrid -->
-  <g filter="url(#neonGlow)" transform="translate(0, 10)">
-    <!-- Dumbbell Left Weight -->
-    <rect x="110" y="216" width="28" height="80" rx="10" fill="url(#limeGrad)"/>
-    <rect x="142" y="232" width="16" height="48" rx="6" fill="url(#limeGrad)"/>
-    
-    <!-- Dumbbell Right Weight -->
-    <rect x="374" y="216" width="28" height="80" rx="10" fill="url(#limeGrad)"/>
-    <rect x="354" y="232" width="16" height="48" rx="6" fill="url(#limeGrad)"/>
-    
-    <!-- Center Pulse Line Bar -->
-    <path d="M 158 256 L 210 256 L 232 170 L 262 342 L 290 220 L 308 270 L 322 256 L 354 256" 
-          fill="none" 
-          stroke="url(#limeGrad)" 
-          stroke-width="20" 
-          stroke-linecap="round" 
-          stroke-linejoin="round"/>
-          
-    <!-- Glowing Pulse Dots -->
-    <circle cx="232" cy="170" r="8" fill="#FFFFFF"/>
-    <circle cx="262" cy="342" r="8" fill="#FFFFFF"/>
+
+  <!-- Dark Violet Frame -->
+  <rect x="16" y="16" width="480" height="480" rx="110" fill="url(#bg32)" stroke="url(#violetGrad32)" stroke-width="6"/>
+
+  <g filter="url(#glow32)">
+    <!-- Timer Ticks Outer Circle -->
+    <circle cx="256" cy="256" r="170" fill="none" stroke="url(#violetGrad32)" stroke-width="14" stroke-dasharray="30 15"/>
+
+    <!-- Lightning Crown Peak -->
+    <path d="M256 80 L290 145 H265 L280 180 L230 145 H250 Z" fill="url(#limeGrad32)"/>
+
+    <!-- Mascot Face Circle -->
+    <circle cx="256" cy="265" r="115" fill="url(#limeGrad32)"/>
+
+    <!-- Sweatband -->
+    <path d="M142 225 Q256 205 370 225 L366 250 Q256 230 146 250 Z" fill="url(#violetGrad32)"/>
+
+    <!-- Eyes -->
+    <circle cx="205" cy="275" r="14" fill="#0F1115"/>
+    <circle cx="307" cy="275" r="14" fill="#0F1115"/>
+
+    <!-- Athletic Smile -->
+    <path d="M210 305 Q256 345 302 305" fill="none" stroke="#0F1115" stroke-width="10" stroke-linecap="round"/>
   </g>
 </svg>
