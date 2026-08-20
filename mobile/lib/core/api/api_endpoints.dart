@@ -1,6 +1,6 @@
 class ApiEndpoints {
-  // Для Android эмулятора используется 10.0.2.2, для iOS - localhost, для реального устройства - IP VPS
-  static const String baseUrl = 'http://10.0.2.2:3000';
+  // Для Android эмулятора используется 10.0.2.2, для iOS - localhost, для физического устройства - IP ПК в Wi-Fi сети (192.168.0.103)
+  static const String baseUrl = 'http://192.168.0.103:3000';
   
   // Auth
   static const String login = '/api/auth/login';
