@@ -1447,38 +1447,32 @@ function getCategoryMatchScore(ex, categoryFilter) {
 }
 
 // ── Exercise Library Renderer ──
-function renderLibraryExercises() {
+let currentVirtualMatchedList = [];
+const VIRTUAL_ITEM_HEIGHT = 92; // 82px item + 10px gap
+let isVirtualScrollAttached = false;
+
+function updateVirtualLibraryScroll() {
   const container = document.getElementById('library-exercises-list');
-  if (!container || !window.ALL_EXERCISES) return;
+  if (!container || !currentVirtualMatchedList) return;
 
-  const searchQuery = document.getElementById('library-search-input')?.value.toLowerCase().trim() || '';
-  container.innerHTML = '';
+  const phantom = container.querySelector('.virtual-scroll-phantom');
+  const viewport = container.querySelector('.virtual-scroll-viewport');
+  if (!phantom || !viewport) return;
 
-  const matchedList = [];
+  const scrollTop = container.scrollTop;
+  const containerHeight = container.clientHeight || 600;
 
-  window.ALL_EXERCISES.forEach((ex) => {
-    const score = getCategoryMatchScore(ex, currentCategoryFilter);
-    if (score === 0) return;
+  const totalItems = currentVirtualMatchedList.length;
+  phantom.style.height = `${totalItems * VIRTUAL_ITEM_HEIGHT}px`;
 
-    const primaryList = ex.primary || [];
-    const secondaryList = ex.secondary || [];
+  const startIndex = Math.max(0, Math.floor(scrollTop / VIRTUAL_ITEM_HEIGHT) - 2);
+  const endIndex = Math.min(totalItems, Math.ceil((scrollTop + containerHeight) / VIRTUAL_ITEM_HEIGHT) + 2);
 
-    const nameMatch = ex.name.toLowerCase().includes(searchQuery);
-    const descMatch = (ex.description || '').toLowerCase().includes(searchQuery);
-    const equipMatch = (equipmentLabels[ex.equipment] || '').toLowerCase().includes(searchQuery);
-    const muscleMatch = [...primaryList, ...secondaryList].some(m => (muscleLabels[m] || '').toLowerCase().includes(searchQuery));
-
-    if (searchQuery === '' || nameMatch || descMatch || equipMatch || muscleMatch) {
-      matchedList.push({ ex, score, isPrimary: score >= 50 });
-    }
-  });
-
-  // Sort: Primary targeted exercises ALWAYS come first!
-  matchedList.sort((a, b) => b.score - a.score);
+  viewport.style.transform = `translateY(${startIndex * VIRTUAL_ITEM_HEIGHT}px)`;
 
   const fragment = document.createDocumentFragment();
-
-  matchedList.forEach(({ ex, isPrimary }) => {
+  for (let i = startIndex; i < endIndex; i++) {
+    const { ex, isPrimary } = currentVirtualMatchedList[i];
     const icon = equipmentIcons[ex.equipment] || '🏋️';
     const equipName = equipmentLabels[ex.equipment] || ex.equipment;
     const firstMuscleKey = (ex.primary && ex.primary.length > 0) ? ex.primary[0] : null;
@@ -1508,9 +1502,67 @@ function renderLibraryExercises() {
     `;
 
     fragment.appendChild(itemEl);
+  }
+
+  viewport.innerHTML = '';
+  viewport.appendChild(fragment);
+}
+
+// ── Exercise Library Renderer with Virtual Scroll ──
+function renderLibraryExercises() {
+  const container = document.getElementById('library-exercises-list');
+  if (!container || !window.ALL_EXERCISES) return;
+
+  const searchQuery = document.getElementById('library-search-input')?.value.toLowerCase().trim() || '';
+
+  const matchedList = [];
+
+  window.ALL_EXERCISES.forEach((ex) => {
+    const score = getCategoryMatchScore(ex, currentCategoryFilter);
+    if (score === 0) return;
+
+    const primaryList = ex.primary || [];
+    const secondaryList = ex.secondary || [];
+
+    const nameMatch = ex.name.toLowerCase().includes(searchQuery);
+    const descMatch = (ex.description || '').toLowerCase().includes(searchQuery);
+    const equipMatch = (equipmentLabels[ex.equipment] || '').toLowerCase().includes(searchQuery);
+    const muscleMatch = [...primaryList, ...secondaryList].some(m => (muscleLabels[m] || '').toLowerCase().includes(searchQuery));
+
+    if (searchQuery === '' || nameMatch || descMatch || equipMatch || muscleMatch) {
+      matchedList.push({ ex, score, isPrimary: score >= 50 });
+    }
   });
 
-  container.appendChild(fragment);
+  // Sort: Primary targeted exercises ALWAYS come first!
+  matchedList.sort((a, b) => b.score - a.score);
+  currentVirtualMatchedList = matchedList;
+
+  // Prepare virtual scroll DOM structure if missing
+  if (!container.querySelector('.virtual-scroll-phantom')) {
+    container.style.position = 'relative';
+    container.innerHTML = `
+      <div class="virtual-scroll-phantom" style="position: relative; width: 100%; pointer-events: none;"></div>
+      <div class="virtual-scroll-viewport" style="position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; gap: 10px;"></div>
+    `;
+  }
+
+  if (!isVirtualScrollAttached) {
+    let ticking = false;
+    container.addEventListener('scroll', () => {
+      if (!ticking) {
+        requestAnimationFrame(() => {
+          updateVirtualLibraryScroll();
+          ticking = false;
+        });
+        ticking = true;
+      }
+    }, { passive: true });
+    isVirtualScrollAttached = true;
+  }
+
+  container.scrollTop = 0;
+  updateVirtualLibraryScroll();
 
   const countLabel = document.getElementById('lib-count-label');
   if (countLabel) {

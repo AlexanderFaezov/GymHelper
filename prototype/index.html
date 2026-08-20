@@ -1211,6 +1211,15 @@
 
   <script src="exercises_data.js?v=20260819_auto"></script>
   <script src="app.js?v=20260819_auto"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').catch(function(err) {
+          console.log('ServiceWorker registration ignored:', err);
+        });
+      });
+    }
+  </script>
 </body>
 
 </html>
