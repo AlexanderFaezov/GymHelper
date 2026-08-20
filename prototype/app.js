@@ -757,13 +757,21 @@ function saveCurrentDayWorkoutState(day, offset = selectedOffset) {
   workoutDaysStore[dateKey] = exercises;
 
   const dayObj = daysData.find(d => d.offset === offset);
-  if (dayObj) {
+    if (dayObj) {
     dayObj.hasEvent = exercises.length > 0;
   }
 
   try {
     localStorage.setItem('GYM_WORKOUT_DAYS_STORE', JSON.stringify(workoutDaysStore));
   } catch (e) { }
+}
+
+let saveWorkoutDebounceTimer = null;
+function debouncedSaveCurrentDayWorkoutState(day, offset = selectedOffset) {
+  if (saveWorkoutDebounceTimer) clearTimeout(saveWorkoutDebounceTimer);
+  saveWorkoutDebounceTimer = setTimeout(() => {
+    saveCurrentDayWorkoutState(day, offset);
+  }, 250);
 }
 
 function loadDayWorkoutState(day, offset = selectedOffset) {
@@ -2103,11 +2111,11 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
       return `
         <div class="wec-set-row cardio-row" data-type="cardio">
           <span class="wec-set-num">${idx + 1}</span>
-          <input type="number" step="0.1" class="wec-input distance" value="${dist}" placeholder="км" oninput="onCardioInputChange(this, 'dist'); recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)">
+          <input type="number" step="0.1" class="wec-input distance" value="${dist}" placeholder="км" oninput="onCardioInputChange(this, 'dist'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
           <span class="wec-sep">км</span>
-          <input type="number" step="0.5" class="wec-input minutes" value="${mins}" placeholder="мин" oninput="onCardioInputChange(this, 'mins'); recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)">
+          <input type="number" step="0.5" class="wec-input minutes" value="${mins}" placeholder="мин" oninput="onCardioInputChange(this, 'mins'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
           <span class="wec-sep">мин</span>
-          <input type="text" class="wec-input pace" value="${pace}" placeholder="5:00" oninput="onCardioInputChange(this, 'pace'); recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)" title="Настраиваемый темп бега (мин/км)">
+          <input type="text" class="wec-input pace" value="${pace}" placeholder="5:00" oninput="onCardioInputChange(this, 'pace'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)" title="Настраиваемый темп бега (мин/км)">
           <div class="wec-check-circle ${s.isDone ? 'done' : ''}" onclick="toggleSetDone(this)">✓</div>
           <button class="wec-remove-row-btn" onclick="removeSingleSetRow(this)" title="Удалить забег">✕</button>
         </div>
@@ -2116,9 +2124,9 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
       return `
         <div class="wec-set-row">
           <span class="wec-set-num">${idx + 1}</span>
-          <input type="number" class="wec-input weight" value="${s.weight}" placeholder="кг" oninput="recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)">
+          <input type="number" class="wec-input weight" value="${s.weight}" placeholder="кг" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
           <span class="wec-sep">×</span>
-          <input type="number" class="wec-input reps" value="${s.reps}" placeholder="повт" oninput="recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)">
+          <input type="number" class="wec-input reps" value="${s.reps}" placeholder="повт" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
           <div class="wec-check-circle ${s.isDone ? 'done' : ''}" onclick="toggleSetDone(this)">✓</div>
           <button class="wec-remove-row-btn" onclick="removeSingleSetRow(this)" title="Удалить подход">✕</button>
         </div>
@@ -2238,11 +2246,11 @@ function addSetRowToExercise(cardId) {
     newRow.setAttribute('data-type', 'cardio');
     newRow.innerHTML = `
       <span class="wec-set-num">${nextNum}</span>
-      <input type="number" step="0.1" class="wec-input distance" value="${lastDist}" placeholder="км" oninput="onCardioInputChange(this, 'dist'); recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)">
+      <input type="number" step="0.1" class="wec-input distance" value="${lastDist}" placeholder="км" oninput="onCardioInputChange(this, 'dist'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
       <span class="wec-sep">км</span>
-      <input type="number" step="0.5" class="wec-input minutes" value="${lastMins}" placeholder="мин" oninput="onCardioInputChange(this, 'mins'); recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)">
+      <input type="number" step="0.5" class="wec-input minutes" value="${lastMins}" placeholder="мин" oninput="onCardioInputChange(this, 'mins'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
       <span class="wec-sep">мин</span>
-      <input type="text" class="wec-input pace" value="${lastPace}" placeholder="5:00" oninput="onCardioInputChange(this, 'pace'); recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)" title="Настраиваемый темп бега (мин/км)">
+      <input type="text" class="wec-input pace" value="${lastPace}" placeholder="5:00" oninput="onCardioInputChange(this, 'pace'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)" title="Настраиваемый темп бега (мин/км)">
       <div class="wec-check-circle" onclick="toggleSetDone(this)">✓</div>
       <button class="wec-remove-row-btn" onclick="removeSingleSetRow(this)" title="Удалить забег">✕</button>
     `;
@@ -2257,9 +2265,9 @@ function addSetRowToExercise(cardId) {
     newRow.className = 'wec-set-row';
     newRow.innerHTML = `
       <span class="wec-set-num">${nextNum}</span>
-      <input type="number" class="wec-input weight" value="${lastWeight}" placeholder="кг" oninput="recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)">
+      <input type="number" class="wec-input weight" value="${lastWeight}" placeholder="кг" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
       <span class="wec-sep">×</span>
-      <input type="number" class="wec-input reps" value="${lastReps}" placeholder="повт" oninput="recalculateWorkoutStats(); saveCurrentDayWorkoutState(selectedDay)">
+      <input type="number" class="wec-input reps" value="${lastReps}" placeholder="повт" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
       <div class="wec-check-circle" onclick="toggleSetDone(this)">✓</div>
       <button class="wec-remove-row-btn" onclick="removeSingleSetRow(this)" title="Удалить подход">✕</button>
     `;
