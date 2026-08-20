@@ -1733,14 +1733,15 @@ function openExerciseDetail(ex) {
     }
 
     if (alternatives.length > 0) {
-      // Repeat 3 times to produce an infinite circular scroll
-      const loopList = [...alternatives, ...alternatives, ...alternatives];
+      // Repeat max 5 items 3 times for a lightweight infinite circular scroll
+      const limitedAlts = alternatives.slice(0, 5);
+      const loopList = [...limitedAlts, ...limitedAlts, ...limitedAlts];
 
       altBox.innerHTML = loopList.map(alt => {
         const altIcon = equipmentIcons[alt.equipment] || '🏋️';
         const altEquip = equipmentLabels[alt.equipment] || alt.equipment;
         const altPreviewHtml = alt.image
-          ? `<img src="${alt.image}" alt="${alt.name}" class="alt-card-thumb-img" draggable="false" loading="lazy">`
+          ? `<img src="${alt.image}" alt="${alt.name}" class="alt-card-thumb-img" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display='none'">`
           : `<span class="alt-card-fallback-icon">${altIcon}</span>`;
 
         return `
@@ -1768,15 +1769,22 @@ function openExerciseDetail(ex) {
           if (singleSetWidth > 0) {
             altContainer.scrollLeft = singleSetWidth;
 
+            let altScrollTicking = false;
             altContainer.onscroll = () => {
-              const currentScroll = altContainer.scrollLeft;
-              const unitWidth = altBox.scrollWidth / 3;
-              if (unitWidth > 0) {
-                if (currentScroll < 40) {
-                  altContainer.scrollLeft = unitWidth + currentScroll;
-                } else if (currentScroll > unitWidth * 2 - 40) {
-                  altContainer.scrollLeft = currentScroll - unitWidth;
-                }
+              if (!altScrollTicking) {
+                requestAnimationFrame(() => {
+                  const currentScroll = altContainer.scrollLeft;
+                  const unitWidth = altBox.scrollWidth / 3;
+                  if (unitWidth > 0) {
+                    if (currentScroll < 40) {
+                      altContainer.scrollLeft = unitWidth + currentScroll;
+                    } else if (currentScroll > unitWidth * 2 - 40) {
+                      altContainer.scrollLeft = currentScroll - unitWidth;
+                    }
+                  }
+                  altScrollTicking = false;
+                });
+                altScrollTicking = true;
               }
             };
           }

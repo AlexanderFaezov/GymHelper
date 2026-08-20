@@ -3162,6 +3162,8 @@ body {
   justify-content: flex-end;
   z-index: 300;
   animation: overlayFadeIn 0.25s ease;
+  will-change: opacity;
+  transform: translateZ(0);
 }
 
 .exercise-detail-modal-overlay.open {
@@ -3178,6 +3180,8 @@ body {
   padding: 6px 18px 18px;
   box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.95);
   animation: slideUpModal 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 .detail-modal-card .modal-drag-indicator {
@@ -3224,6 +3228,8 @@ body {
   gap: 16px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  will-change: scroll-position;
+  transform: translateZ(0);
 }
 
 .detail-modal-scroll-body::-webkit-scrollbar {
@@ -3281,6 +3287,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  transform: translateZ(0);
 }
 
 .video-canvas-poster {
@@ -3296,6 +3303,8 @@ body {
   font-size: 72px;
   filter: drop-shadow(0 0 25px rgba(184, 245, 38, 0.4));
   animation: pulseAthlete 2.5s ease-in-out infinite;
+  will-change: transform;
+  transform: translateZ(0);
 }
 
 @keyframes pulseAthlete {
