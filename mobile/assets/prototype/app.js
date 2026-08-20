@@ -3354,6 +3354,17 @@ function initBottomSheetSwipeDown(modalId, closeFn) {
   let lastTime = 0;
   let velocity = 0;
   let isDragging = false;
+  let rafId = null;
+
+  const updateDragPosition = () => {
+    if (!isDragging) return;
+    let deltaY = currentY - startY;
+    if (deltaY < 0) {
+      deltaY = deltaY * 0.45;
+    }
+    card.style.transform = `translateY(${deltaY}px)`;
+    rafId = null;
+  };
 
   const onTouchStart = (e) => {
     // If target is inside interactive elements, forms, search, filters, or scrollable list content, NEVER start drag
@@ -3383,7 +3394,7 @@ function initBottomSheetSwipeDown(modalId, closeFn) {
     const rect = card.getBoundingClientRect();
 
     const isTopDragIndicator = !!e.target.closest('.modal-drag-indicator');
-    const isTopBarHeader = !!e.target.closest('.modal-top-bar');
+    const isTopBarHeader = !!e.target.closest('.modal-top-bar') || !!e.target.closest('.full-cal-modal-header');
     const isTopCardZone = (touchY >= rect.top && touchY <= rect.top + 60);
 
     if (isTopDragIndicator || isTopBarHeader || isTopCardZone) {
@@ -3394,6 +3405,7 @@ function initBottomSheetSwipeDown(modalId, closeFn) {
       velocity = 0;
       isDragging = true;
       card.style.transition = 'none';
+      card.style.willChange = 'transform';
       if (dragIndicator) dragIndicator.classList.add('dragging');
     }
   };
@@ -3405,40 +3417,34 @@ function initBottomSheetSwipeDown(modalId, closeFn) {
     const dt = now - lastTime;
 
     if (dt > 0) {
-      velocity = (y - lastY) / dt; // Velocity in px/ms
+      velocity = (y - lastY) / dt;
       lastY = y;
       lastTime = now;
     }
 
-    let deltaY = y - startY;
-
-    if (deltaY < 0) {
-      // Allow dragging UP beyond default position with elastic resistance to reveal underlying screen below
-      deltaY = deltaY * 0.45;
-    } else {
-      // Sync backdrop opacity with downward drag
-      const backdropOpacity = Math.max(0.1, 1 - (deltaY / 450));
-      modal.style.backgroundColor = `rgba(0, 0, 0, ${0.45 * backdropOpacity})`;
-    }
-
     currentY = y;
-    card.style.transform = `translateY(${deltaY}px)`;
-    if (e.cancelable) e.preventDefault();
+    if (!rafId) {
+      rafId = requestAnimationFrame(updateDragPosition);
+    }
+    if (e.cancelable && (y - startY > 5)) {
+      e.preventDefault();
+    }
   };
 
   const onTouchEnd = () => {
     if (!isDragging) return;
     isDragging = false;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (dragIndicator) dragIndicator.classList.remove('dragging');
 
     const deltaY = currentY - startY;
-    modal.style.backgroundColor = '';
 
-    // Dismiss if pulled down > 75px OR flicked down with velocity (>0.4 px/ms)
     const shouldDismiss = (deltaY > 75) || (velocity > 0.4 && deltaY > 15);
 
     if (shouldDismiss) {
-      // Velocity-based smooth dismissal transition
       const duration = Math.max(0.14, Math.min(0.28, 0.25 / (Math.abs(velocity) || 1)));
       card.style.transition = `transform ${duration}s cubic-bezier(0.32, 1, 0.23, 1)`;
       card.style.transform = 'translateY(105%)';
@@ -3451,24 +3457,23 @@ function initBottomSheetSwipeDown(modalId, closeFn) {
         closeFn();
         card.style.transform = '';
         card.style.transition = '';
+        card.style.willChange = '';
       }, duration * 1000);
     } else {
-      // Elastic spring bounce snap back
-      card.style.transition = 'transform 0.38s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
+      card.style.transition = 'transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)';
       card.style.transform = 'translateY(0)';
       setTimeout(() => {
         card.style.transition = '';
-      }, 380);
+        card.style.willChange = '';
+      }, 350);
     }
   };
 
-  // Attach touch & mouse events
   card.addEventListener('touchstart', onTouchStart, { passive: true });
   card.addEventListener('touchmove', onTouchMove, { passive: false });
   card.addEventListener('touchend', onTouchEnd, { passive: true });
   card.addEventListener('mousedown', onTouchStart);
 
-  // Clicking backdrop outside card closes modal
   modal.addEventListener('click', (e) => {
     if (e.target === modal) {
       closeFn();

@@ -3040,27 +3040,23 @@ body {
   flex-direction: column !important;
   gap: 10px !important;
   padding-bottom: 28px;
-  padding-right: 2px;
-  scrollbar-width: none;
-  /* Hide default thick scrollbar */
+  padding-right: 0;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
   -webkit-overflow-scrolling: touch;
 }
 
 .library-items-scroll-list::-webkit-scrollbar {
-  width: 4px;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
 }
 
+.library-items-scroll-list::-webkit-scrollbar-thumb,
 .library-items-scroll-list::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.library-items-scroll-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 4px;
-}
-
-.library-items-scroll-list::-webkit-scrollbar-thumb:hover {
-  background: var(--neon-lime);
+  display: none !important;
+  background: transparent !important;
 }
 
 .lib-exercise-item {
