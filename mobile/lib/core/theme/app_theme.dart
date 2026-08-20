@@ -52,7 +52,7 @@ class AppTheme {
           fontSize: 17,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.surfaceCard,
         elevation: 0,
         shape: RoundedRectangleBorder(
@@ -67,7 +67,7 @@ class AppTheme {
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
-      dialogTheme: DialogTheme(
+      dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surfaceSolid,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(28),

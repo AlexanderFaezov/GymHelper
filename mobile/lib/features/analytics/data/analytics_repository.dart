@@ -62,7 +62,7 @@ class AnalyticsRepository {
     ];
   }
 
-  List<BodyWeightDataPoint> _getMockWeightProgress() {
+  List<BodyWeightDataPoint> _getMockWeightData() {
     final now = DateTime.now();
     final day1 = now.subtract(const Duration(days: 6));
     final day2 = now.subtract(const Duration(days: 4));

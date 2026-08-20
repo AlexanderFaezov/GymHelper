@@ -79,6 +79,30 @@ class ExerciseModel {
     }
   }
 
+  String get muscleName {
+    if (primaryMuscles.isNotEmpty) {
+      return primaryMuscles.first;
+    }
+    return 'Все мышцы';
+  }
+
+  String get emoji {
+    switch (equipment) {
+      case 'BARBELL':
+        return '🏋️';
+      case 'DUMBBELL':
+        return '🏋️‍♂️';
+      case 'MACHINE':
+        return '🤖';
+      case 'CABLE':
+        return '⛓️';
+      case 'BODYWEIGHT':
+        return '🤸';
+      default:
+        return '💪';
+    }
+  }
+
   String get difficultyName {
     switch (difficulty) {
       case 'EASY':

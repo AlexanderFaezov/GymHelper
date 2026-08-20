@@ -14,6 +14,7 @@ class GlassButton extends StatefulWidget {
   final double height;
   final bool isFullWidth;
   final bool isPrimary;
+  final bool isSecondary;
 
   const GlassButton({
     super.key,
@@ -25,6 +26,7 @@ class GlassButton extends StatefulWidget {
     this.height = 54,
     this.isFullWidth = true,
     this.isPrimary = true,
+    this.isSecondary = false,
   });
 
   @override
@@ -71,7 +73,7 @@ class _GlassButtonState extends State<GlassButton>
 
   @override
   Widget build(BuildContext context) {
-    final isPrimary = widget.isPrimary;
+    final isPrimary = widget.isPrimary && !widget.isSecondary;
 
     return GestureDetector(
       onTapDown: _onTapDown,
