@@ -1728,13 +1728,26 @@ function openExerciseDetail(ex) {
       item.name !== ex.name && item.primary && item.primary.some(p => exPrimaryList.includes(p))
     );
 
-    if (alternatives.length === 0) {
-      alternatives = window.ALL_EXERCISES.filter(item => item.name !== ex.name).slice(0, 10);
+    if (alternatives.length < 12) {
+      const regionMatches = window.ALL_EXERCISES.filter(item =>
+        item.name !== ex.name &&
+        item.bodyRegion === ex.bodyRegion &&
+        !alternatives.some(a => a.name === item.name)
+      );
+      alternatives = [...alternatives, ...regionMatches];
+    }
+
+    if (alternatives.length < 12) {
+      const extraMatches = window.ALL_EXERCISES.filter(item =>
+        item.name !== ex.name &&
+        !alternatives.some(a => a.name === item.name)
+      );
+      alternatives = [...alternatives, ...extraMatches];
     }
 
     if (alternatives.length > 0) {
-      // Include ALL matching alternative exercises from database, repeated 3 times for infinite circular scroll
-      const baseAlts = alternatives;
+      // Clean list of unique alternative exercises (up to 15 max) repeated 3 times
+      const baseAlts = alternatives.slice(0, 15);
       const loopList = [...baseAlts, ...baseAlts, ...baseAlts];
 
       altBox.innerHTML = loopList.map(alt => {
