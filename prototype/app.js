@@ -1803,6 +1803,7 @@ function openExerciseDetail(ex) {
         setTimeout(() => {
           const unitWidth = altBox.scrollWidth / 3;
           if (unitWidth > 0) {
+            altContainer.style.scrollBehavior = 'auto';
             altContainer.scrollLeft = unitWidth;
 
             let ticking = false;
@@ -1810,10 +1811,14 @@ function openExerciseDetail(ex) {
               if (!ticking) {
                 requestAnimationFrame(() => {
                   const currentScroll = altContainer.scrollLeft;
-                  if (currentScroll < 20) {
+                  if (currentScroll < 40) {
+                    altContainer.style.scrollBehavior = 'auto';
                     altContainer.scrollLeft = unitWidth + currentScroll;
-                  } else if (currentScroll > unitWidth * 2 - 20) {
+                    requestAnimationFrame(() => { altContainer.style.scrollBehavior = 'smooth'; });
+                  } else if (currentScroll >= unitWidth * 2 - 60) {
+                    altContainer.style.scrollBehavior = 'auto';
                     altContainer.scrollLeft = currentScroll - unitWidth;
+                    requestAnimationFrame(() => { altContainer.style.scrollBehavior = 'smooth'; });
                   }
                   ticking = false;
                 });
