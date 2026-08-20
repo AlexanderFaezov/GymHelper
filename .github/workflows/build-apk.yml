@@ -28,6 +28,12 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Setup Android project & Gradle wrapper
+        run: |
+          cd mobile
+          flutter create . --org com.pulseup.app --platforms android
+          flutter pub get
+
       - name: Configure Android local.properties
         run: |
           FLUTTER_BIN_DIR=$(dirname $(which flutter))
@@ -38,11 +44,6 @@ jobs:
           echo "flutter.versionName=1.0.0" >> mobile/android/local.properties
           echo "flutter.versionCode=1" >> mobile/android/local.properties
           cp mobile/android/local.properties mobile/android/app/local.properties
-
-      - name: Install dependencies
-        run: |
-          cd mobile
-          flutter pub get
 
       - name: Build Release APK
         run: |
