@@ -3,15 +3,20 @@
 
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="PulseUp Fitness — ваш интерактивный тренировочный дневник, 3D анатомический атлас мышц, отслеживание объемов и калькулятор штанги.">
   <meta name="theme-color" content="#0F1115">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="PulseUp">
   <meta name="format-detection" content="telephone=no">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>PulseUp Fitness</title>
+  <title>PulseUp Fitness — Интерактивный тренировочный дневник и 3D Анатомия</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://images.unsplash.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap"></noscript>
   <link rel="stylesheet" href="style.css?v=20260819_auto">
 </head>
 
@@ -533,7 +538,7 @@
 
           <!-- Full-width Weight Input Display on Top -->
           <div class="calc-main-input-wrap-full">
-            <input type="number" id="calc-target-weight-input" value="100" min="10" max="1000" step="2.5"
+            <input type="number" id="calc-target-weight-input" name="target_weight" autocomplete="off" value="100" min="10" max="1000" step="2.5"
               oninput="onTargetWeightInput()">
             <span class="calc-unit-label">кг</span>
           </div>
@@ -600,7 +605,7 @@
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
-          <input type="text" id="library-search-input" placeholder="Поиск упражнения или мышцы...">
+          <input type="text" id="library-search-input" name="library_search" autocomplete="off" placeholder="Поиск упражнения или мышцы...">
         </div>
 
         <!-- Muscle Category Filters (Compact 2-Row 4x2 Grid) -->
@@ -920,7 +925,7 @@
             <circle cx="11" cy="11" r="8" />
             <path d="m21 21-4.3-4.3" />
           </svg>
-          <input type="text" id="admin-search-input" placeholder="Поиск для редактирования / удаления...">
+          <input type="text" id="admin-search-input" name="admin_search" autocomplete="off" placeholder="Поиск для редактирования / удаления...">
         </div>
 
         <!-- Admin Category Filter Chips -->
@@ -962,22 +967,22 @@
 
           <!-- 1. Название -->
           <div class="form-field-group">
-            <label class="form-label">Название упражнения *</label>
-            <input type="text" class="form-text-input" id="new-ex-name" required
+            <label class="form-label" for="new-ex-name">Название упражнения *</label>
+            <input type="text" class="form-text-input" id="new-ex-name" name="new_ex_name" autocomplete="off" required
               placeholder="Например: Жим гантелей на наклонной 45°">
           </div>
 
           <!-- 2. Картинка / Видео превью -->
           <div class="form-field-group">
-            <label class="form-label">Ссылка на картинку / Видео превью</label>
-            <input type="url" class="form-text-input" id="new-ex-image" placeholder="https://images.unsplash.com/..."
+            <label class="form-label" for="new-ex-image">Ссылка на картинку / Видео превью</label>
+            <input type="url" class="form-text-input" id="new-ex-image" name="new_ex_image" autocomplete="off" placeholder="https://images.unsplash.com/..."
               value="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=800&auto=format&fit=crop&q=80">
           </div>
 
           <!-- 3. Части тела (Body Region) -->
           <div class="form-field-group">
-            <label class="form-label">Часть тела (Регион) *</label>
-            <select class="form-select-input" id="new-ex-region" required>
+            <label class="form-label" for="new-ex-region">Часть тела (Регион) *</label>
+            <select class="form-select-input" id="new-ex-region" name="new_ex_region" required>
               <option value="chest">Грудь</option>
               <option value="lats">Спина</option>
               <option value="quads">Ноги</option>
@@ -989,8 +994,8 @@
 
           <!-- 4. Оборудование (Equipment) -->
           <div class="form-field-group">
-            <label class="form-label">Оборудование (Инвентарь) *</label>
-            <select class="form-select-input" id="new-ex-equipment" required>
+            <label class="form-label" for="new-ex-equipment">Оборудование (Инвентарь) *</label>
+            <select class="form-select-input" id="new-ex-equipment" name="new_ex_equipment" required>
               <option value="BARBELL">Штанга (BARBELL)</option>
               <option value="DUMBBELL">Гантели (DUMBBELL)</option>
               <option value="CABLE">Блочный тренажёр / Кроссовер (CABLE)</option>
@@ -1005,22 +1010,22 @@
 
           <!-- 5. Основные мышцы (Primary) -->
           <div class="form-field-group">
-            <label class="form-label">Основные группы мышц (Target Focus) *</label>
-            <input type="text" class="form-text-input" id="new-ex-primary-text" required
+            <label class="form-label" for="new-ex-primary-text">Основные группы мышц (Target Focus) *</label>
+            <input type="text" class="form-text-input" id="new-ex-primary-text" name="new_ex_primary_text" autocomplete="off" required
               placeholder="Например: Грудные мышцы, Верх груди">
           </div>
 
           <!-- 6. Вторичные мышцы (Secondary) -->
           <div class="form-field-group">
-            <label class="form-label">Вторичные мышцы (Синергисты / Стабилизаторы)</label>
-            <input type="text" class="form-text-input" id="new-ex-secondary-text"
+            <label class="form-label" for="new-ex-secondary-text">Вторичные мышцы (Синергисты / Стабилизаторы)</label>
+            <input type="text" class="form-text-input" id="new-ex-secondary-text" name="new_ex_secondary_text" autocomplete="off"
               placeholder="Например: Передняя дельта, Трицепс">
           </div>
 
           <!-- 7. Инструкция / Техника -->
           <div class="form-field-group">
-            <label class="form-label">Пошаговая инструкция и техника *</label>
-            <textarea class="form-textarea-input" id="new-ex-technique" rows="4" required
+            <label class="form-label" for="new-ex-technique">Пошаговая инструкция и техника *</label>
+            <textarea class="form-textarea-input" id="new-ex-technique" name="new_ex_technique" autocomplete="off" rows="4" required
               placeholder="1. Примите исходное положение...&#10;2. На вдохе плавно опустите снаряд...&#10;3. На выдохе мощно выжмите вверх..."></textarea>
           </div>
 
@@ -1209,8 +1214,8 @@
     </div>
   </div>
 
-  <script src="exercises_data.js?v=20260819_auto"></script>
-  <script src="app.js?v=20260819_auto"></script>
+  <script src="exercises_data.js?v=20260819_auto" defer></script>
+  <script src="app.js?v=20260819_auto" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {

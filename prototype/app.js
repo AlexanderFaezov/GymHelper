@@ -1458,8 +1458,11 @@ function getCategoryMatchScore(ex, categoryFilter) {
 let currentVirtualMatchedList = [];
 const VIRTUAL_ITEM_HEIGHT = 92; // 82px item + 10px gap
 let isVirtualScrollAttached = false;
+let lastRenderedStartIndex = -1;
+let lastRenderedEndIndex = -1;
+let lastRenderedMatchedList = null;
 
-function updateVirtualLibraryScroll() {
+function updateVirtualLibraryScroll(forceRebuild = false) {
   const container = document.getElementById('library-exercises-list');
   if (!container || !currentVirtualMatchedList) return;
 
@@ -1476,6 +1479,18 @@ function updateVirtualLibraryScroll() {
   const startIndex = Math.max(0, Math.floor(scrollTop / VIRTUAL_ITEM_HEIGHT) - 2);
   const endIndex = Math.min(totalItems, Math.ceil((scrollTop + containerHeight) / VIRTUAL_ITEM_HEIGHT) + 2);
 
+  // Skip expensive DOM re-creation if visible row range has not changed
+  if (!forceRebuild &&
+      startIndex === lastRenderedStartIndex &&
+      endIndex === lastRenderedEndIndex &&
+      currentVirtualMatchedList === lastRenderedMatchedList) {
+    return;
+  }
+
+  lastRenderedStartIndex = startIndex;
+  lastRenderedEndIndex = endIndex;
+  lastRenderedMatchedList = currentVirtualMatchedList;
+
   viewport.style.transform = `translateY(${startIndex * VIRTUAL_ITEM_HEIGHT}px)`;
 
   const fragment = document.createDocumentFragment();
@@ -1487,7 +1502,7 @@ function updateVirtualLibraryScroll() {
     const primaryNames = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : 'Все тело';
 
     const thumbHtml = ex.image
-      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img" loading="lazy" decoding="async">`
+      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\\'lib-item-fallback-icon\\'>${icon}</span>';">`
       : `<span class="lib-item-fallback-icon">${icon}</span>`;
 
     const itemEl = document.createElement('div');
@@ -1570,7 +1585,11 @@ function renderLibraryExercises() {
   }
 
   container.scrollTop = 0;
-  updateVirtualLibraryScroll();
+  // Reset cache on new search/filter render
+  lastRenderedStartIndex = -1;
+  lastRenderedEndIndex = -1;
+  lastRenderedMatchedList = null;
+  updateVirtualLibraryScroll(true);
 
   const countLabel = document.getElementById('lib-count-label');
   if (countLabel) {
@@ -3815,29 +3834,39 @@ function initMascotTimerGesture() {
 }
 
 function init3DParallaxCards() {
+  let ticking = false;
   document.addEventListener('mousemove', (e) => {
-    const card = e.target.closest('.workout-exercise-card, .library-exercise-item, .calc-breakdown-card');
-    if (!card) return;
+    if (!ticking) {
+      const target = e.target;
+      const clientX = e.clientX;
+      const clientY = e.clientY;
+      window.requestAnimationFrame(() => {
+        ticking = false;
+        const card = target && target.closest ? target.closest('.workout-exercise-card, .library-exercise-item, .calc-breakdown-card') : null;
+        if (!card) return;
 
-    const rect = card.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+        const rect = card.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
 
-    const centerX = rect.width / 2;
-    const centerY = rect.height / 2;
+        const centerX = rect.width / 2;
+        const centerY = rect.height / 2;
 
-    const rotateX = ((y - centerY) / centerY) * -3.5; // Subtle, elegant 3.5deg tilt
-    const rotateY = ((x - centerX) / centerX) * 3.5;  // Subtle, elegant 3.5deg tilt
+        const rotateX = ((y - centerY) / centerY) * -3.5; // Subtle, elegant 3.5deg tilt
+        const rotateY = ((x - centerX) / centerX) * 3.5;  // Subtle, elegant 3.5deg tilt
 
-    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(3px)`;
-  });
+        card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(3px)`;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
 
   document.addEventListener('mouseout', (e) => {
-    const card = e.target.closest('.workout-exercise-card, .library-exercise-item, .calc-breakdown-card');
+    const card = e.target && e.target.closest ? e.target.closest('.workout-exercise-card, .library-exercise-item, .calc-breakdown-card') : null;
     if (card) {
       card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0)';
     }
-  });
+  }, { passive: true });
 }
 
 // ── Search & Filter Listeners ──
@@ -3845,27 +3874,31 @@ document.addEventListener('DOMContentLoaded', () => {
   initDatabase();
   renderCalendarDays();
   renderEmptyStateIfNoExercises();
-  updateAdminSummaryStats();
   updateMascotIconForScreen('screen-home');
 
-  // Initialize swipe down to dismiss for modals (only for top handles)
-  initBottomSheetSwipeDown('barbell-calculator-modal', closeBarbellCalculatorModal);
-  initBottomSheetSwipeDown('exercise-library-modal', closeExerciseLibraryModal);
-  initBottomSheetSwipeDown('exercise-detail-modal', closeExerciseDetailModal);
-  initBottomSheetSwipeDown('create-exercise-modal', closeCreateExerciseModal);
-  initBottomSheetSwipeDown('full-month-calendar-modal', closeFullMonthCalendarModal);
+  const runIdleTasks = window.requestIdleCallback || function(cb) { setTimeout(cb, 50); };
+  runIdleTasks(() => {
+    updateAdminSummaryStats();
 
-  // Initialize Hold to Finish Workout button
-  initHoldToFinishButton();
+    // Initialize swipe down to dismiss for modals (only for top handles)
+    initBottomSheetSwipeDown('barbell-calculator-modal', closeBarbellCalculatorModal);
+    initBottomSheetSwipeDown('exercise-library-modal', closeExerciseLibraryModal);
+    initBottomSheetSwipeDown('exercise-detail-modal', closeExerciseDetailModal);
+    initBottomSheetSwipeDown('create-exercise-modal', closeCreateExerciseModal);
+    initBottomSheetSwipeDown('full-month-calendar-modal', closeFullMonthCalendarModal);
 
-  // Initialize Playful Bouncy Button Micro-Animation
-  initRandomGiantBtnAnimation();
+    // Initialize Hold to Finish Workout button
+    initHoldToFinishButton();
 
-  // Initialize Mascot Hold & Drag Rest Timer Gesture
-  initMascotTimerGesture();
+    // Initialize Playful Bouncy Button Micro-Animation
+    initRandomGiantBtnAnimation();
 
-  // Initialize 3D Parallax Tilt Cards
-  init3DParallaxCards();
+    // Initialize Mascot Hold & Drag Rest Timer Gesture
+    initMascotTimerGesture();
+
+    // Initialize 3D Parallax Tilt Cards
+    init3DParallaxCards();
+  });
 
   const searchLib = document.getElementById('library-search-input');
   if (searchLib) {
