@@ -12,6 +12,9 @@
   <meta name="format-detection" content="telephone=no">
   <meta name="mobile-web-app-capable" content="yes">
   <title>PulseUp Fitness — Интерактивный тренировочный дневник и 3D Анатомия</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="assets/app_icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://images.unsplash.com">
@@ -63,9 +66,12 @@
 
         <!-- Top Header: Athlete Greeting & Top Right Profile Button -->
         <div class="home-screen-header">
-          <div class="home-header-titles">
-            <span class="home-greeting-sub">С возвращением 👋</span>
-            <h1 class="home-greeting-title">PulseUp Athlete</h1>
+          <div class="home-header-titles" style="display: flex; align-items: center; gap: 12px;">
+            <img id="active-app-icon-img" src="favicon.svg" alt="PulseUp Mascot Icon" class="app-header-logo-img" style="width: 42px; height: 42px; border-radius: 12px; box-shadow: 0 4px 14px rgba(184, 245, 38, 0.4); flex-shrink: 0;">
+            <div>
+              <span class="home-greeting-sub">С возвращением 👋</span>
+              <h1 class="home-greeting-title" style="margin: 0; line-height: 1.1;">PulseUp Athlete</h1>
+            </div>
           </div>
           <button class="header-profile-btn" onclick="switchScreen('screen-profile')" title="Профиль">
             <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -345,6 +351,23 @@
             <span class="metric-label">Калории</span>
             <span class="metric-value" id="live-session-cals">0 <span class="metric-unit">ккал</span></span>
           </div>
+        </div>
+
+        <!-- QUICK ACTION BUTTONS: PRESETS & HISTORY -->
+        <div class="workout-quick-actions-row">
+          <button class="btn-workout-quick-action" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Пресеты</span>
+          </button>
+          <button class="btn-workout-quick-action" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>История</span>
+          </button>
         </div>
 
         <!-- 3. ADD EXERCISE BUTTON -->
