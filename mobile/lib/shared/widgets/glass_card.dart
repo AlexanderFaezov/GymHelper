@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../core/theme/glass_colors.dart';
+import 'package:pulseup/core/theme/glass_colors.dart';
 
 /// A frosted glass card widget with backdrop blur and subtle inner refraction border.
 /// Core building block for all UI surfaces in the Liquid Glass design system.

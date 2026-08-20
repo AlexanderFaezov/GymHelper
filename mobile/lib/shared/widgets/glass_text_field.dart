@@ -1,7 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../../core/theme/app_colors.dart';
-import '../../core/theme/glass_colors.dart';
+import 'package:pulseup/core/theme/app_colors.dart';
+import 'package:pulseup/core/theme/glass_colors.dart';
 
 /// Frosted glass text field with soft inner glow on focus.
 class GlassTextField extends StatelessWidget {

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import '../../core/theme/glass_colors.dart';
+import 'package:pulseup/core/theme/glass_colors.dart';
 
 /// Animated mesh gradient background in dark sapphire / midnight steel-blue palette
 class AnimatedMeshGradient extends StatefulWidget {

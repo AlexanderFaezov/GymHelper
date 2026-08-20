@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
-import '../../../core/api/api_client.dart';
-import '../../../core/api/api_endpoints.dart';
+import 'package:pulseup/core/api/api_client.dart';
+import 'package:pulseup/core/api/api_endpoints.dart';
 import 'exercise_model.dart';
 
 class ExercisesRepository {

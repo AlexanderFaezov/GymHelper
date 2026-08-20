@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/glass_colors.dart';
-import '../../../shared/widgets/glass_button.dart';
-import '../../../shared/widgets/glass_card.dart';
-import '../../../shared/widgets/glass_text_field.dart';
+import 'package:pulseup/core/theme/app_colors.dart';
+import 'package:pulseup/core/theme/glass_colors.dart';
+import 'package:pulseup/shared/widgets/glass_button.dart';
+import 'package:pulseup/shared/widgets/glass_card.dart';
+import 'package:pulseup/shared/widgets/glass_text_field.dart';
 import '../bloc/auth_bloc.dart';
 
 class RegisterScreen extends StatefulWidget {

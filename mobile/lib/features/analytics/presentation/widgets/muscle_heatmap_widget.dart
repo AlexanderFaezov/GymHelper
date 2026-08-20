@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/glass_colors.dart';
-import '../../../../shared/widgets/glass_card.dart';
+import 'package:pulseup/core/theme/app_colors.dart';
+import 'package:pulseup/core/theme/glass_colors.dart';
+import 'package:pulseup/shared/widgets/glass_card.dart';
 
 class MuscleHeatmapWidget extends StatefulWidget {
   const MuscleHeatmapWidget({super.key});

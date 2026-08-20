@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'core/storage/local_storage.dart';
-import 'core/theme/app_theme.dart';
+import 'package:pulseup/core/storage/local_storage.dart';
+import 'package:pulseup/core/theme/app_theme.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/auth/data/auth_repository.dart';
 import 'features/auth/presentation/login_screen.dart';
 import 'features/navigation/main_navigation_screen.dart';
 import 'features/onboarding/presentation/onboarding_screen.dart';
-import 'shared/widgets/animated_mesh_gradient.dart';
+import 'package:pulseup/shared/widgets/animated_mesh_gradient.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
