@@ -1761,9 +1761,16 @@ function openExerciseDetail(ex) {
       }).join('');
 
       // Setup seamless infinite scroll and drag controller
-      // Setup seamless infinite scroll and drag controller
       if (altContainer) {
         initAltCarouselDrag(altContainer, altBox);
+
+        // Enable smooth horizontal mouse wheel scrolling
+        altContainer.onwheel = (e) => {
+          if (e.deltaY !== 0) {
+            e.preventDefault();
+            altContainer.scrollLeft += e.deltaY * 1.15;
+          }
+        };
 
         setTimeout(() => {
           const singleSetWidth = altBox.scrollWidth / 3;
