@@ -3906,18 +3906,13 @@ function initMascotTimerGesture() {
   if (!btn) return;
 
   function onPointerDown(e) {
-    // Only active when inside workout screen
-    if (!isWorkoutScreenActive()) {
-      return;
-    }
-
     isMascotHolding = true;
     isMascotScrubbing = false;
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     mascotTouchStartX = clientX;
     selectTimerPreset(60); // Default to 60s
 
-    // After 180ms of holding on workout screen, enter timer scrub mode with Hourglass icon!
+    // After 180ms of holding, enter timer scrub mode with Hourglass icon!
     mascotHoldStartTimer = setTimeout(() => {
       if (isMascotHolding) {
         isMascotScrubbing = true;
@@ -3940,7 +3935,7 @@ function initMascotTimerGesture() {
   }
 
   function onPointerMove(e) {
-    if (!isMascotHolding || !isWorkoutScreenActive()) return;
+    if (!isMascotHolding) return;
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const deltaX = clientX - mascotTouchStartX;
 
@@ -4622,6 +4617,12 @@ function saveEditedPreset() {
   closeEditPresetModal();
   renderPresetsModalList();
   showInAppToast('Изменения успешно сохранены!');
+}
+
+function closeEditPresetModal() {
+  const modal = document.getElementById('preset-edit-modal');
+  if (modal) modal.classList.remove('open');
+  editingPresetObject = null;
 }
 
 function openPresetExercisePicker() {
