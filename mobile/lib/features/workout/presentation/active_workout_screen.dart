@@ -11,6 +11,7 @@ import '../../exercises/data/exercises_repository.dart';
 import '../data/workout_model.dart';
 import '../data/workout_repository.dart';
 import 'widgets/rest_timer_sheet.dart';
+import 'widgets/focus_mode_snake_widget.dart';
 import 'workout_summary_screen.dart';
 
 class ActiveWorkoutScreen extends StatefulWidget {
@@ -37,6 +38,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
   Timer? _timer;
   int _secondsElapsed = 0;
   bool _isLoading = false;
+  final Set<String> _manuallyExpandedExerciseIds = {};
 
   @override
   void initState() {
@@ -435,11 +437,22 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
           const SizedBox(height: 16),
 
           // Exercises List
-          ..._workout.exercises.asMap().entries.map((entry) {
-            final idx = entry.key;
-            final ex = entry.value;
-            return _buildExerciseCard(ex, idx + 1);
-          }),
+          ...() {
+            bool firstIncompleteFound = false;
+            return _workout.exercises.asMap().entries.map((entry) {
+              final idx = entry.key;
+              final ex = entry.value;
+              final bool isCompleted = ex.sets.isNotEmpty && ex.sets.every((s) => s.isCompleted);
+
+              bool isFirstIncomplete = false;
+              if (!isCompleted && !firstIncompleteFound) {
+                firstIncompleteFound = true;
+                isFirstIncomplete = true;
+              }
+
+              return _buildExerciseCard(ex, idx + 1, isFirstIncomplete);
+            });
+          }(),
 
           const SizedBox(height: 16),
 
@@ -465,117 +478,150 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
     );
   }
 
-  Widget _buildExerciseCard(WorkoutExerciseModel ex, int order) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+  Widget _buildExerciseCard(WorkoutExerciseModel ex, int order, bool isFirstIncomplete) {
+    final bool isFullyCompleted = ex.sets.isNotEmpty && ex.sets.every((s) => s.isCompleted);
+    final bool isExpanded = _manuallyExpandedExerciseIds.contains(ex.id) || !isFullyCompleted;
+
+    final cardWidget = Padding(
+      padding: const EdgeInsets.only(bottom: 12),
       child: GlassCard(
         padding: EdgeInsets.zero,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(8),
+            // Header (Tap to toggle expansion if completed)
+            InkWell(
+              onTap: isFullyCompleted
+                  ? () {
+                      setState(() {
+                        if (_manuallyExpandedExerciseIds.contains(ex.id)) {
+                          _manuallyExpandedExerciseIds.remove(ex.id);
+                        } else {
+                          _manuallyExpandedExerciseIds.add(ex.id);
+                        }
+                      });
+                    }
+                  : null,
+              borderRadius: BorderRadius.circular(20),
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Row(
+                  children: [
+                    // 44x44 Technique Thumbnail with Glowing Checkmark Overlay
+                    Stack(
+                      children: [
+                        Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceElevated,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: AppColors.borderSubtle),
+                          ),
+                          child: Center(
+                            child: Text(
+                              '$order',
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                                color: AppColors.primary,
+                                fontSize: 14,
+                              ),
+                            ),
+                          ),
+                        ),
+                        if (isFullyCompleted)
+                          Positioned.fill(
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: const Color(0xCC0A0C10),
+                                borderRadius: BorderRadius.circular(10),
+                              ),
+                              child: const Center(
+                                child: Icon(
+                                  Icons.check_circle_rounded,
+                                  color: Color(0xFFB8F526),
+                                  size: 26,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
-                    child: Center(
+                    const SizedBox(width: 12),
+                    Expanded(
                       child: Text(
-                        '$order',
+                        ex.name,
                         style: const TextStyle(
+                          fontSize: 14,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.primary,
-                          fontSize: 13,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          ex.name,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.textPrimary,
-                          ),
-                        ),
-                        Text(
-                          '${ex.muscle ?? 'Мышцы'} • ${ex.equipment ?? 'Снаряд'}',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.textSecondary,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
+                    IconButton(
+                      icon: const Icon(Icons.more_vert_rounded, color: AppColors.textTertiary, size: 20),
+                      onPressed: () {},
                     ),
-                  ),
-                  IconButton(
-                    icon: const Icon(Icons.more_vert_rounded, color: AppColors.textTertiary),
-                    onPressed: () {},
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
 
-            // Sets Table Header
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: const [
-                  SizedBox(width: 32, child: Text('СЕТ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textTertiary))),
-                  SizedBox(width: 80, child: Text('ПРЕД.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textTertiary))),
-                  Expanded(child: Center(child: Text('КГ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textTertiary)))),
-                  Expanded(child: Center(child: Text('ПОВТ.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textTertiary)))),
-                  SizedBox(width: 44, child: Center(child: Icon(Icons.check_rounded, color: AppColors.textTertiary, size: 16))),
-                ],
+            if (isExpanded) ...[
+              // Sets Table Header
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: const [
+                    SizedBox(width: 32, child: Text('СЕТ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textTertiary))),
+                    SizedBox(width: 80, child: Text('ПРЕД.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textTertiary))),
+                    Expanded(child: Center(child: Text('КГ', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textTertiary)))),
+                    Expanded(child: Center(child: Text('ПОВТ.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.textTertiary)))),
+                    SizedBox(width: 44, child: Center(child: Icon(Icons.check_rounded, color: AppColors.textTertiary, size: 16))),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 8),
+              const SizedBox(height: 8),
 
-            // Sets Rows
-            ...ex.sets.map((set) => _buildSetRow(ex, set)),
+              // Sets Rows
+              ...ex.sets.map((set) => _buildSetRow(ex, set)),
 
-            // Add Set Button
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: InkWell(
-                onTap: () => _addSet(ex),
-                borderRadius: BorderRadius.circular(12),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  decoration: BoxDecoration(
-                    color: GlassColors.glassBackground,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: GlassColors.glassBorderSubtle),
-                  ),
-                  child: const Center(
-                    child: Text(
-                      '+ Добавить подход',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+              // Add Set Button
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: InkWell(
+                  onTap: () => _addSet(ex),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    decoration: BoxDecoration(
+                      color: GlassColors.glassBackground,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: GlassColors.glassBorderSubtle),
+                    ),
+                    child: const Center(
+                      child: Text(
+                        '+ Добавить подход',
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),
+    );
+
+    return FocusModeSnakeWidget(
+      isFocused: isFirstIncomplete && !isFullyCompleted,
+      child: cardWidget,
     );
   }
 
