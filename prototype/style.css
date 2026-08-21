@@ -60,6 +60,14 @@
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 html,
@@ -2394,6 +2402,13 @@ body {
   justify-content: flex-end;
   border-radius: var(--radius-card);
   z-index: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.workout-exercise-card-wrapper.swiping .wec-swipe-delete-bg,
+.workout-exercise-card-wrapper.deleting .wec-swipe-delete-bg {
+  opacity: 1;
 }
 
 .wec-swipe-delete-action {
@@ -2746,20 +2761,6 @@ body {
 
 .exercise-library-modal-overlay.open {
   display: flex !important;
-}
-
-/* ── FIXED BOTTOM BAR: FINISH WORKOUT (ABOVE NAVIGATION) ── */
-.workout-fixed-bottom-bar {
-  position: absolute;
-  bottom: 88px;
-  left: 0;
-  right: 0;
-  padding: 8px 18px 10px;
-  background: linear-gradient(to top, rgba(15, 17, 21, 0.98) 75%, rgba(15, 17, 21, 0) 100%);
-  z-index: 90;
-  display: none;
-  align-items: center;
-  justify-content: center;
 }
 
 #screen-workout .scroll-body {
@@ -5464,7 +5465,7 @@ button:active,
 /* ── 8. Fixed Bottom Finish Workout Action Bar ── */
 .workout-fixed-bottom-bar {
   position: absolute;
-  bottom: 84px;
+  bottom: 94px;
   left: 16px;
   right: 16px;
   z-index: 100;

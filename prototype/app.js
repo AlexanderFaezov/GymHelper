@@ -5,6 +5,45 @@
 let selectedDay = new Date().getDate();
 let workoutTimer = null;
 let workoutSeconds = 0;
+
+function formatTimerTime(totalSec) {
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  const pad = num => String(num).padStart(2, '0');
+  if (hrs > 0) {
+    return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+  }
+  return `${pad(mins)}:${pad(secs)}`;
+}
+
+function startWorkoutTimer() {
+  if (workoutTimer) return;
+  workoutTimer = setInterval(() => {
+    workoutSeconds++;
+    const timeDisplay = document.getElementById('live-session-time');
+    if (timeDisplay) {
+      timeDisplay.textContent = formatTimerTime(workoutSeconds);
+    }
+  }, 1000);
+}
+
+function stopWorkoutTimer() {
+  if (workoutTimer) {
+    clearInterval(workoutTimer);
+    workoutTimer = null;
+  }
+}
+
+function resetWorkoutTimer() {
+  stopWorkoutTimer();
+  workoutSeconds = 0;
+  const timeDisplay = document.getElementById('live-session-time');
+  if (timeDisplay) {
+    timeDisplay.textContent = '00:00';
+  }
+}
+
 let currentCategoryFilter = 'all';
 let currentAdminCategoryFilter = 'all';
 let currentSelectedExerciseForDetail = null;
@@ -781,6 +820,7 @@ function updateWorkoutModeForDay(day, offset) {
   const isToday = (offset === 0);
 
   const timeDisplay = document.getElementById('live-session-time');
+  const bottomBar = document.getElementById('workout-fixed-bottom-bar');
   const holdBtn = document.getElementById('btn-hold-to-finish');
   const label = document.getElementById('hold-btn-label');
   const innerText = document.getElementById('hold-fill-inner-text');
@@ -798,6 +838,7 @@ function updateWorkoutModeForDay(day, offset) {
     }
     if (timeDisplay) timeDisplay.textContent = 'Завершено';
 
+    if (bottomBar) bottomBar.style.display = exCount > 0 ? 'flex' : 'none';
     if (holdBtn) {
       holdBtn.classList.add('plan-mode', 'past-mode');
       holdBtn.classList.remove('plan-saved', 'today-finish-mode');
@@ -816,20 +857,26 @@ function updateWorkoutModeForDay(day, offset) {
 
     const planText = isPlanned ? 'Обновить план тренировки' : 'Запланировать тренировку';
 
+    if (bottomBar) bottomBar.style.display = 'flex';
     if (holdBtn) {
       holdBtn.classList.add('plan-mode');
       holdBtn.classList.remove('today-finish-mode');
       if (isPlanned) holdBtn.classList.add('plan-saved');
       else holdBtn.classList.remove('plan-saved', 'past-mode');
-      holdBtn.style.display = 'flex'; // ALWAYS IMMEDIATELY VISIBLE ON ALL FUTURE DATES!
+      holdBtn.style.display = 'flex';
     }
     if (label) label.textContent = planText;
     if (innerText) innerText.textContent = planText;
   } else {
-    // Today: active live timer
-    if (!workoutTimer) {
-      startWorkoutTimer();
+    // Today: active live timer ONLY when there is at least 1 exercise added!
+    if (exCount > 0) {
+      if (!workoutTimer) {
+        startWorkoutTimer();
+      }
+    } else {
+      resetWorkoutTimer();
     }
+    if (bottomBar) bottomBar.style.display = 'flex';
     if (holdBtn) {
       holdBtn.classList.add('today-finish-mode');
       holdBtn.classList.remove('plan-mode', 'plan-saved', 'past-mode');
@@ -1652,6 +1699,16 @@ function closeExerciseLibraryModal() {
   if (modal) {
     modal.classList.remove('open');
   }
+
+  const banner = document.getElementById('library-preset-mode-banner');
+  if (banner) banner.style.display = 'none';
+
+  if (isPresetExerciseSelectionMode) {
+    isPresetExerciseSelectionMode = false;
+    const presetsOverlay = document.getElementById('presets-modal-overlay');
+    if (presetsOverlay) presetsOverlay.classList.add('open');
+    showPresetView('editor');
+  }
 }
 
 function filterLibraryByCategory(cat, btnEl) {
@@ -1668,8 +1725,17 @@ function filterLibraryByCategory(cat, btnEl) {
   renderLibraryExercises();
 }
 
+let isPresetExerciseSelectionMode = false;
+
 // ── Detail Screen Logic ──
 function openExerciseDetail(ex) {
+  if (isPresetExerciseSelectionMode) {
+    addExerciseToEditingPreset(ex.name);
+    closeExerciseLibraryModal();
+    isPresetExerciseSelectionMode = false;
+    return;
+  }
+
   currentSelectedExerciseForDetail = ex;
   const modal = document.getElementById('exercise-detail-modal');
   if (!modal) return;
@@ -1893,11 +1959,64 @@ function openExerciseDetail(ex) {
     }
   }
 
+  // Dynamic Button Adaptation based on Navigation Source
+  const backLabel = document.getElementById('detail-modal-back-label');
+  const addBtn = document.getElementById('btn-add-from-detail');
+
+  if (isViewingDetailFromPresetEditor) {
+    if (backLabel) backLabel.textContent = 'К пресету';
+    if (addBtn) {
+      addBtn.innerHTML = '<span>+ Добавить в пресет</span>';
+      addBtn.onclick = function() {
+        if (ex && ex.name) {
+          addExerciseToEditingPresetByName(ex.name);
+          closeExerciseDetailModal();
+        }
+      };
+    }
+  } else {
+    if (backLabel) backLabel.textContent = 'Библиотека';
+    if (addBtn) {
+      addBtn.innerHTML = '<span>+ Добавить в тренировку</span>';
+      addBtn.onclick = function() {
+        addCurrentDetailedExerciseToWorkout();
+      };
+    }
+  }
+
   // Reset scroll to top
+  modal.scrollTop = 0;
+  const cardBox = modal.querySelector('.library-modal-card');
+  if (cardBox) cardBox.scrollTop = 0;
   const scrollBody = document.getElementById('detail-modal-content');
   if (scrollBody) scrollBody.scrollTop = 0;
 
   modal.classList.add('open');
+}
+
+function addExerciseToEditingPresetByName(exerciseName) {
+  if (!editingPresetObject) return;
+  if (!editingPresetObject.exercises) editingPresetObject.exercises = [];
+
+  const found = (window.ALL_EXERCISES && window.ALL_EXERCISES.length > 0)
+    ? window.ALL_EXERCISES.find(e => e.name.toLowerCase() === exerciseName.toLowerCase())
+    : null;
+
+  const firstMuscle = (found && found.primary && found.primary.length > 0) ? found.primary[0] : 'Грудь';
+  const muscleLabel = muscleLabels[firstMuscle] || firstMuscle;
+
+  editingPresetObject.exercises.push({
+    name: exerciseName,
+    muscle: muscleLabel,
+    sets: [
+      { weight: 0, reps: 10 },
+      { weight: 0, reps: 10 },
+      { weight: 0, reps: 10 }
+    ]
+  });
+
+  renderEditPresetExercisesList();
+  showToastNotification(`Упражнение «${exerciseName}» добавлено в пресет`);
 }
 
 function initAltCarouselDrag(container, track) {
@@ -1952,10 +2071,18 @@ function openExerciseDetailByName(name) {
   }
 }
 
+let isViewingDetailFromPresetEditor = false;
+
 function closeExerciseDetailModal() {
   const modal = document.getElementById('exercise-detail-modal');
   if (modal) {
     modal.classList.remove('open');
+  }
+  if (isViewingDetailFromPresetEditor) {
+    isViewingDetailFromPresetEditor = false;
+    const presetsOverlay = document.getElementById('presets-modal-overlay');
+    if (presetsOverlay) presetsOverlay.classList.add('open');
+    showPresetView('editor');
   }
 }
 
@@ -2015,6 +2142,7 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
     isSwiping = true;
     isHorizontal = null;
     cardEl.classList.add('swiping');
+    if (wrapperEl) wrapperEl.classList.add('swiping');
     cardEl.style.transition = 'none';
   }
 
@@ -2052,6 +2180,7 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
     if (!isSwiping) return;
     isSwiping = false;
     cardEl.classList.remove('swiping');
+    if (wrapperEl) wrapperEl.classList.remove('swiping');
     cardEl.style.transition = 'transform 0.28s cubic-bezier(0.16, 1, 0.3, 1)';
 
     const elapsed = performance.now() - startTime;
@@ -2233,6 +2362,7 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
   if (cardEl) {
     initCardSwipeToDelete(cardEl, wrapper, id);
   }
+  return wrapper;
 }
 
 function addExerciseToWorkout(name, meta) {
@@ -3881,6 +4011,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initBottomSheetSwipeDown('exercise-detail-modal', closeExerciseDetailModal);
     initBottomSheetSwipeDown('create-exercise-modal', closeCreateExerciseModal);
     initBottomSheetSwipeDown('full-month-calendar-modal', closeFullMonthCalendarModal);
+    initBottomSheetSwipeDown('presets-modal-overlay', closePresetsModal);
+    initBottomSheetSwipeDown('preset-create-form-modal', closeCreatePresetForm);
+    initBottomSheetSwipeDown('preset-delete-confirm-modal', closeDeleteConfirmModal);
+    initBottomSheetSwipeDown('preset-edit-modal', closeEditPresetModal);
+    initBottomSheetSwipeDown('preset-picker-modal', closePresetExercisePicker);
 
     // Initialize Hold to Finish Workout button
     initHoldToFinishButton();
@@ -3909,3 +4044,721 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+// ==========================================================================
+// PRESETS FEATURE CONTROLLER FOR WEB PROTOTYPE (PORT 8080)
+// ==========================================================================
+
+const DEFAULT_WEB_PRESETS = [
+  {
+    id: 'web_preset_push',
+    name: 'Мощный Push Day (Грудь и Плечи)',
+    exercises: [
+      { name: 'Жим штанги лёжа на горизонтальной скамье', muscle: 'Грудь', sets: [ { weight: 80, reps: 10 }, { weight: 85, reps: 8 }, { weight: 90, reps: 6 } ] },
+      { name: 'Жим гантелей на наклонной скамье (30-45°)', muscle: 'Грудь', sets: [ { weight: 28, reps: 10 }, { weight: 30, reps: 10 } ] },
+      { name: 'Жим в тренажёре Хаммер (Hammer Strength)', muscle: 'Грудь', sets: [ { weight: 60, reps: 12 }, { weight: 65, reps: 10 } ] }
+    ]
+  },
+  {
+    id: 'web_preset_incline',
+    name: 'Верх груди и дельты (Incline Focus)',
+    exercises: [
+      { name: 'Жим штанги на наклонной скамье (30-45°)', muscle: 'Верх груди', sets: [ { weight: 70, reps: 10 }, { weight: 75, reps: 8 } ] },
+      { name: 'Жим гантелей лёжа на горизонтальной скамье', muscle: 'Грудь', sets: [ { weight: 32, reps: 10 }, { weight: 34, reps: 8 } ] }
+    ]
+  },
+  {
+    id: 'web_preset_dumbbell',
+    name: 'Гантельный сет для объёма',
+    exercises: [
+      { name: 'Жим гантелей лёжа на горизонтальной скамье', muscle: 'Грудь', sets: [ { weight: 30, reps: 10 }, { weight: 32, reps: 10 } ] },
+      { name: 'Жим гантелей на наклонной скамье (30-45°)', muscle: 'Верх груди', sets: [ { weight: 26, reps: 12 }, { weight: 28, reps: 10 } ] }
+    ]
+  }
+];
+
+function getWebPresets() {
+  try {
+    const saved = localStorage.getItem('WEB_PRESETS_V2');
+    if (saved) return JSON.parse(saved);
+  } catch(e) {}
+  localStorage.setItem('WEB_PRESETS_V2', JSON.stringify(DEFAULT_WEB_PRESETS));
+  return DEFAULT_WEB_PRESETS;
+}
+
+function openPresetsModal() {
+  const overlay = document.getElementById('presets-modal-overlay');
+  if (overlay) {
+    overlay.classList.add('open');
+    showPresetView('list');
+  }
+}
+
+function closePresetsModal() {
+  const overlay = document.getElementById('presets-modal-overlay');
+  if (overlay) {
+    overlay.classList.remove('open');
+  }
+}
+
+function showPresetView(viewName, forceRender = false) {
+  const listView = document.getElementById('preset-subview-list');
+  const editorView = document.getElementById('preset-subview-editor');
+  const backBtn = document.getElementById('preset-back-btn');
+  const titleEl = document.getElementById('preset-modal-title');
+  const subtitleEl = document.getElementById('preset-modal-subtitle');
+
+  if (viewName === 'list') {
+    if (listView) listView.style.display = 'flex';
+    if (editorView) editorView.style.display = 'none';
+    if (backBtn) backBtn.style.display = 'none';
+    if (titleEl) titleEl.textContent = 'Пресеты тренировок';
+    if (subtitleEl) subtitleEl.textContent = 'Быстрый запуск сохранённых программ';
+    renderPresetsModalList();
+  } else if (viewName === 'editor') {
+    if (listView) listView.style.display = 'none';
+    if (editorView) editorView.style.display = 'flex';
+    if (backBtn) backBtn.style.display = 'flex';
+
+    const isEditMode = editingPresetObject && editingPresetObject.isExisting;
+    if (titleEl) titleEl.textContent = isEditMode ? 'Изменение пресета' : 'Новый пресет';
+    if (subtitleEl) subtitleEl.textContent = 'Настройка упражнений, весов и повторений';
+
+    const input = document.getElementById('preset-editor-name-input');
+    if (input && editingPresetObject) input.value = editingPresetObject.name || '';
+
+    const container = document.getElementById('preset-editor-exercises-list');
+    if (forceRender || !container || container.children.length === 0) {
+      renderEditPresetExercisesList();
+    }
+  }
+}
+
+function navPresetBack() {
+  showPresetView('list');
+}
+
+function renderPresetsModalList() {
+  const container = document.getElementById('presets-list-container');
+  if (!container) return;
+
+  const presets = getWebPresets();
+
+  if (!presets || presets.length === 0) {
+    container.innerHTML = `<div style="text-align: center; color: #94A3B8; padding: 40px 10px;">
+      <div style="font-weight: 800; font-size: 16px; color: #fff;">Нет созданных пресетов</div>
+      <div style="font-size: 12px; margin-top: 4px;">Создайте первый пресет для быстрого старта</div>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = presets.map(p => {
+    const totalEx = p.exercises ? p.exercises.length : 0;
+    const totalSets = (p.exercises || []).reduce((sum, ex) => sum + (ex.sets ? ex.sets.length : 0), 0);
+
+    let totalTonnage = 0;
+    (p.exercises || []).forEach(ex => {
+      (ex.sets || []).forEach(s => {
+        totalTonnage += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+      });
+    });
+
+    const tonnageFormatted = totalTonnage > 0
+      ? (totalTonnage >= 1000 ? `${(totalTonnage / 1000).toFixed(1)} т` : `${Math.round(totalTonnage)} кг`)
+      : '0 кг';
+
+    return `
+      <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 20px; padding: 18px; margin-bottom: 14px; backdrop-filter: blur(12px); box-shadow: 0 10px 25px rgba(0,0,0,0.35);">
+        <!-- Top Row: Preset Title & Minimalist Control Buttons -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 12px;">
+          <h3 style="margin: 0; font-size: 16px; font-weight: 800; color: #FFFFFF; line-height: 1.35; flex: 1;">${p.name}</h3>
+          <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
+            <button onclick="openEditPresetModal('${p.id}')" style="background: rgba(255,255,255,0.06); color: rgba(255,255,255,0.9); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;" title="Изменить пресет">Изменить</button>
+            <button onclick="deleteWebPreset('${p.id}')" style="background: rgba(239,68,68,0.08); color: #F87171; border: 1px solid rgba(239,68,68,0.2); border-radius: 10px; width: 32px; height: 32px; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center;" title="Удалить пресет">✕</button>
+          </div>
+        </div>
+
+        <!-- Middle Row: Clean Statistics Pills -->
+        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 16px; flex-wrap: wrap;">
+          <span style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.85);">${totalEx} упр.</span>
+          <span style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 5px 12px; font-size: 12px; font-weight: 700; color: rgba(255,255,255,0.85);">${totalSets} подходов</span>
+          <span style="background: rgba(184,245,38,0.08); border: 1px solid rgba(184,245,38,0.2); border-radius: 10px; padding: 5px 12px; font-size: 12px; font-weight: 800; color: #B8F526;">Тоннаж: ${tonnageFormatted}</span>
+        </div>
+
+        <!-- Bottom Row: Clean Icon-Free Load Workout Action Button -->
+        <button onclick="applyPresetToWorkout('${p.id}')" style="width: 100%; height: 46px; background: rgba(184,245,38,0.12); color: #B8F526; border: 1px solid rgba(184,245,38,0.32); border-radius: 14px; font-weight: 800; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s ease;">
+          <span>Загрузить тренировку</span>
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+let editingPresetObject = null;
+
+function openCreatePresetView() {
+  editingPresetObject = {
+    id: 'web_preset_' + Date.now(),
+    name: '',
+    isExisting: false,
+    exercises: []
+  };
+  showPresetView('editor', true);
+}
+
+function openEditPresetModal(presetId) {
+  const presets = getWebPresets();
+  const preset = presets.find(p => p.id === presetId);
+  if (!preset) return;
+
+  editingPresetObject = JSON.parse(JSON.stringify(preset));
+  editingPresetObject.isExisting = true;
+
+  showPresetView('editor', true);
+}
+
+function onEditPresetWeightChange(exIndex, setIndex, val) {
+  if (!editingPresetObject) return;
+  const num = parseFloat(val);
+  editingPresetObject.exercises[exIndex].sets[setIndex].weight = isNaN(num) ? 0 : num;
+}
+
+function onEditPresetRepsChange(exIndex, setIndex, val) {
+  if (!editingPresetObject) return;
+  const num = parseInt(val, 10);
+  editingPresetObject.exercises[exIndex].sets[setIndex].reps = isNaN(num) ? 1 : Math.max(1, num);
+}
+
+function swapPresetExercises(idx1, idx2) {
+  if (!editingPresetObject || !editingPresetObject.exercises) return;
+  const temp = editingPresetObject.exercises[idx1];
+  editingPresetObject.exercises[idx1] = editingPresetObject.exercises[idx2];
+  editingPresetObject.exercises[idx2] = temp;
+  renderEditPresetExercisesList();
+}
+
+function openPresetExerciseDetail(exerciseName) {
+  const found = (window.ALL_EXERCISES && window.ALL_EXERCISES.length > 0)
+    ? window.ALL_EXERCISES.find(ex => ex.name.toLowerCase() === exerciseName.toLowerCase())
+    : null;
+
+  if (found) {
+    isViewingDetailFromPresetEditor = true;
+    const presetsOverlay = document.getElementById('presets-modal-overlay');
+    if (presetsOverlay) presetsOverlay.classList.remove('open');
+    openExerciseDetail(found);
+  }
+}
+
+function renderEditPresetExercisesList() {
+  const container = document.getElementById('preset-editor-exercises-list');
+  if (!container || !editingPresetObject) return;
+
+  if (!editingPresetObject.exercises || editingPresetObject.exercises.length === 0) {
+    container.innerHTML = `<div style="text-align: center; color: #94A3B8; padding: 32px 10px; background: rgba(255,255,255,0.02); border: 1px dashed rgba(255,255,255,0.1); border-radius: 14px;">
+      <div style="font-size: 14px; font-weight: 700; color: #fff;">Упражнения не добавлены</div>
+      <div style="font-size: 12px; margin-top: 4px; color: #94A3B8;">Нажмите «+ Упражнение», чтобы добавить упражнение из библиотеки</div>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = editingPresetObject.exercises.map((ex, exIndex) => {
+    const exObj = (window.ALL_EXERCISES && window.ALL_EXERCISES.length > 0)
+      ? window.ALL_EXERCISES.find(item => item.name.toLowerCase() === ex.name.toLowerCase())
+      : null;
+
+    const firstMuscleKey = (exObj && exObj.primary && exObj.primary.length > 0) ? exObj.primary[0] : null;
+    const muscleName = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : (ex.muscle || 'Базовое');
+    const equipName = exObj ? (equipmentLabels[exObj.equipment] || exObj.equipment) : '';
+
+    const thumbHtml = (exObj && exObj.image)
+      ? `<img src="${exObj.image}" alt="${ex.name}" class="wec-thumb-img" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\\'wec-fallback-icon\\'>🏋️</span>';">`
+      : `<span class="wec-fallback-icon">🏋️</span>`;
+
+    const setsRowsHtml = (ex.sets || []).map((s, setIndex) => `
+      <div class="wec-set-row">
+        <span class="wec-set-num">${setIndex + 1}</span>
+        <input type="number" class="wec-input weight" value="${s.weight || 0}" placeholder="кг" oninput="onEditPresetWeightChange(${exIndex}, ${setIndex}, this.value)">
+        <span class="wec-sep">×</span>
+        <input type="number" class="wec-input reps" value="${s.reps || 10}" placeholder="повт" oninput="onEditPresetRepsChange(${exIndex}, ${setIndex}, this.value)">
+        <button class="wec-remove-row-btn" onclick="removeSetFromEditingExercise(${exIndex}, ${setIndex})" title="Удалить подход">✕</button>
+      </div>
+    `).join('');
+
+    return `
+      <div class="workout-exercise-card preset-card-draggable" data-index="${exIndex}" style="margin-bottom: 0; transition: transform 0.15s ease, box-shadow 0.15s ease;">
+        <div class="wec-header">
+          <div class="wec-header-left" style="display: flex; align-items: center; gap: 8px;">
+            <div class="preset-drag-handle" title="Зажмите и тяните мышкой или пальцем для перестановки" style="touch-action: none; cursor: grab; color: rgba(255,255,255,0.4); font-size: 18px; font-weight: bold; padding-right: 4px; user-select: none;">⋮⋮</div>
+            <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;" onclick="openPresetExerciseDetail('${ex.name.replace(/'/g, "\\'")}')" title="Открыть технику и описание упражнения">
+              <div class="wec-thumb-box">
+                ${thumbHtml}
+              </div>
+              <div class="wec-info">
+                <span class="wec-name">${ex.name}</span>
+                <div class="wec-meta-row">
+                  <span class="muscle-highlight">${muscleName}</span>
+                  ${equipName ? `<span style="color: var(--text-muted);">•</span><span>${equipName}</span>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+          <button class="wec-delete-btn" onclick="removeExerciseFromEditingPreset(${exIndex})" title="Удалить упражнение">✕</button>
+        </div>
+
+        <div class="wec-sets-table">
+          <div class="wec-table-head-row">
+            <span style="width: 22px; text-align: center;">СЕТ</span>
+            <span style="flex: 1; text-align: center;">КГ</span>
+            <span style="width: 10px;"></span>
+            <span style="flex: 1; text-align: center;">ПОВТ</span>
+            <span style="width: 24px;"></span>
+          </div>
+          ${setsRowsHtml}
+        </div>
+
+        <div class="wec-card-actions-row" style="margin-top: 8px;">
+          <button class="btn-card-add-set" onclick="addSetToEditingExercise(${exIndex})" style="width: 100%;">
+            <span>+ Добавить подход</span>
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  attachPresetDragAndDropListeners(container);
+}
+
+function attachPresetDragAndDropListeners(container) {
+  const cards = Array.from(container.querySelectorAll('.preset-card-draggable'));
+  if (cards.length < 2) return;
+
+  let isDragging = false;
+  let draggedCard = null;
+  let draggedIndex = -1;
+  let targetIndex = -1;
+  let initialY = 0;
+  let cardRects = [];
+
+  cards.forEach((card, index) => {
+    const handle = card.querySelector('.preset-drag-handle') || card.querySelector('.wec-header');
+    if (!handle) return;
+
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('.wec-delete-btn') || e.target.closest('.wec-input') || e.target.closest('.wec-remove-row-btn') || e.target.closest('.btn-card-add-set')) {
+        return;
+      }
+
+      e.preventDefault();
+      isDragging = true;
+      draggedCard = card;
+      draggedIndex = index;
+      targetIndex = index;
+      initialY = e.clientY;
+
+      // Measure current positions of all cards
+      cardRects = cards.map(c => c.getBoundingClientRect());
+
+      card.style.transition = 'box-shadow 0.2s ease, border-bottom-color 0.2s ease, transform 0.04s linear';
+      card.style.zIndex = '500';
+      card.style.position = 'relative';
+      card.style.boxShadow = '0 14px 28px rgba(0,0,0,0.75), 0 8px 16px rgba(184,245,38,0.2)';
+      card.style.borderBottom = '2px solid #B8F526';
+
+      handle.setPointerCapture(e.pointerId);
+    });
+
+    handle.addEventListener('pointermove', (e) => {
+      if (!isDragging || draggedCard !== card) return;
+
+      const deltaY = e.clientY - initialY;
+      card.style.transform = `translateY(${deltaY}px) scale(1.02)`;
+
+      const cardHeight = cardRects[draggedIndex].height;
+      const draggedCenterY = cardRects[draggedIndex].top + (cardHeight / 2) + deltaY;
+
+      // Find which slot center is nearest
+      let newTargetIndex = draggedIndex;
+      for (let i = 0; i < cardRects.length; i++) {
+        const r = cardRects[i];
+        if (draggedCenterY >= r.top - 10 && draggedCenterY <= r.bottom + 10) {
+          newTargetIndex = i;
+          break;
+        }
+      }
+
+      if (newTargetIndex !== targetIndex) {
+        targetIndex = newTargetIndex;
+
+        cards.forEach((otherCard, idx) => {
+          if (idx === draggedIndex) return;
+          otherCard.style.transition = 'transform 0.25s cubic-bezier(0.2, 0, 0.2, 1)';
+
+          if (draggedIndex < targetIndex && idx > draggedIndex && idx <= targetIndex) {
+            const shiftY = -cardHeight - 12;
+            otherCard.style.transform = `translateY(${shiftY}px)`;
+          } else if (draggedIndex > targetIndex && idx < draggedIndex && idx >= targetIndex) {
+            const shiftY = cardHeight + 12;
+            otherCard.style.transform = `translateY(${shiftY}px)`;
+          } else {
+            otherCard.style.transform = 'translateY(0px)';
+          }
+        });
+      }
+    });
+
+    const endDrag = (e) => {
+      if (!isDragging || draggedCard !== card) return;
+      isDragging = false;
+
+      if (targetIndex !== draggedIndex && targetIndex >= 0) {
+        const targetOffset = cardRects[targetIndex].top - cardRects[draggedIndex].top;
+        card.style.transition = 'transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease';
+        card.style.transform = `translateY(${targetOffset}px) scale(1.0)`;
+
+        setTimeout(() => {
+          const item = editingPresetObject.exercises.splice(draggedIndex, 1)[0];
+          editingPresetObject.exercises.splice(targetIndex, 0, item);
+          renderEditPresetExercisesList();
+        }, 220);
+      } else {
+        card.style.transition = 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)';
+        card.style.transform = 'translateY(0px) scale(1.0)';
+        setTimeout(() => {
+          renderEditPresetExercisesList();
+        }, 200);
+      }
+    };
+
+    handle.addEventListener('pointerup', endDrag);
+    handle.addEventListener('pointercancel', endDrag);
+  });
+}
+
+function savePresetFromEditor() {
+  if (!editingPresetObject) return;
+  const input = document.getElementById('preset-editor-name-input');
+  const name = input ? input.value.trim() : '';
+
+  if (!name) {
+    showInAppToast('Введите название пресета!');
+    return;
+  }
+
+  editingPresetObject.name = name;
+
+  const presets = getWebPresets();
+  const index = presets.findIndex(p => p.id === editingPresetObject.id);
+  const savedId = editingPresetObject.id;
+
+  if (index >= 0) {
+    presets[index] = editingPresetObject;
+  } else {
+    presets.unshift(editingPresetObject);
+  }
+
+  localStorage.setItem('WEB_PRESETS_V1', JSON.stringify(presets));
+
+  // 1. Sleek button glow effect without scale layout shift
+  const btn = document.querySelector('#preset-subview-editor button[onclick="savePresetFromEditor()"]');
+  if (btn) {
+    btn.style.transition = 'box-shadow 0.14s ease, opacity 0.14s ease';
+    btn.style.opacity = '0.85';
+    btn.style.boxShadow = '0 0 28px rgba(184, 245, 38, 0.8)';
+
+    setTimeout(() => {
+      btn.style.opacity = '1';
+      btn.style.boxShadow = '0 6px 20px rgba(184,245,38,0.35)';
+
+      // 2. Smooth View Switch & Inner Neon Glow Highlight
+      showPresetView('list');
+      highlightSavedPresetCard(savedId);
+    }, 120);
+  } else {
+    showPresetView('list');
+    highlightSavedPresetCard(savedId);
+  }
+}
+
+function highlightSavedPresetCard(savedPresetId) {
+  setTimeout(() => {
+    const container = document.getElementById('presets-list-container');
+    if (!container) return;
+
+    let cardToHighlight = container.firstElementChild;
+    const cards = Array.from(container.children);
+    const foundCard = cards.find(card => card.innerHTML.includes(savedPresetId));
+    if (foundCard) cardToHighlight = foundCard;
+
+    if (cardToHighlight) {
+      cardToHighlight.style.position = 'relative';
+      cardToHighlight.style.overflow = 'hidden';
+
+      // Soft pastel border glow
+      cardToHighlight.style.transition = 'border-color 0.4s ease, box-shadow 0.4s ease';
+      cardToHighlight.style.borderColor = 'rgba(184, 245, 38, 0.75)';
+      cardToHighlight.style.boxShadow = '0 10px 28px rgba(184, 245, 38, 0.22), 0 10px 25px rgba(0,0,0,0.35)';
+
+      // Trigger 60 FPS GPU Sunbeam Glare Sweep across the card!
+      let glare = cardToHighlight.querySelector('.preset-card-glare-overlay');
+      if (glare) glare.remove();
+
+      glare = document.createElement('div');
+      glare.className = 'preset-card-glare-overlay';
+      cardToHighlight.appendChild(glare);
+
+      setTimeout(() => {
+        cardToHighlight.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+        cardToHighlight.style.boxShadow = '0 10px 25px rgba(0,0,0,0.35)';
+        if (glare && glare.parentNode) {
+          glare.remove();
+        }
+      }, 1100);
+    }
+  }, 40);
+}
+
+function updateEditSetWeight(exIndex, setIndex, delta) {
+  if (!editingPresetObject) return;
+  const set = editingPresetObject.exercises[exIndex].sets[setIndex];
+  set.weight = Math.max(0, (set.weight || 0) + delta);
+  renderEditPresetExercisesList();
+}
+
+function updateEditSetReps(exIndex, setIndex, delta) {
+  if (!editingPresetObject) return;
+  const set = editingPresetObject.exercises[exIndex].sets[setIndex];
+  set.reps = Math.max(1, (set.reps || 10) + delta);
+  renderEditPresetExercisesList();
+}
+
+function addSetToEditingExercise(exIndex) {
+  if (!editingPresetObject) return;
+  const sets = editingPresetObject.exercises[exIndex].sets;
+  const lastSet = sets.length > 0 ? sets[sets.length - 1] : { weight: 60, reps: 10 };
+  sets.push({ weight: lastSet.weight || 60, reps: lastSet.reps || 10 });
+  renderEditPresetExercisesList();
+}
+
+function removeSetFromEditingExercise(exIndex, setIndex) {
+  if (!editingPresetObject) return;
+  editingPresetObject.exercises[exIndex].sets.splice(setIndex, 1);
+  renderEditPresetExercisesList();
+}
+
+function removeExerciseFromEditingPreset(exIndex) {
+  if (!editingPresetObject) return;
+  editingPresetObject.exercises.splice(exIndex, 1);
+  renderEditPresetExercisesList();
+}
+
+function saveEditedPreset() {
+  if (!editingPresetObject) return;
+  const input = document.getElementById('edit-preset-name-input');
+  const newName = input ? input.value.trim() : '';
+
+  if (!newName) {
+    showInAppToast('Введите название пресета');
+    return;
+  }
+
+  editingPresetObject.name = newName;
+
+  const presets = getWebPresets();
+  const index = presets.findIndex(p => p.id === editingPresetObject.id);
+  if (index >= 0) {
+    presets[index] = editingPresetObject;
+  }
+
+  localStorage.setItem('WEB_PRESETS_V1', JSON.stringify(presets));
+  closeEditPresetModal();
+  renderPresetsModalList();
+  showInAppToast('Изменения успешно сохранены!');
+}
+
+function openPresetExercisePicker() {
+  isPresetExerciseSelectionMode = true;
+
+  const presetsOverlay = document.getElementById('presets-modal-overlay');
+  if (presetsOverlay) presetsOverlay.classList.remove('open');
+
+  const banner = document.getElementById('library-preset-mode-banner');
+  if (banner) banner.style.display = 'flex';
+
+  openExerciseLibraryModal();
+}
+
+function closePresetExercisePicker() {
+  closeExerciseLibraryModal();
+}
+
+function addExerciseToEditingPreset(exerciseName) {
+  if (!editingPresetObject) {
+    editingPresetObject = {
+      id: 'web_preset_' + Date.now(),
+      name: 'Новый пресет',
+      exercises: []
+    };
+  }
+
+  if (!editingPresetObject.exercises) editingPresetObject.exercises = [];
+
+  editingPresetObject.exercises.push({
+    name: exerciseName,
+    sets: [
+      { weight: 60, reps: 10 },
+      { weight: 60, reps: 10 },
+      { weight: 60, reps: 10 }
+    ]
+  });
+
+  const libModal = document.getElementById('exercise-library-modal');
+  if (libModal) libModal.classList.remove('open');
+
+  const banner = document.getElementById('library-preset-mode-banner');
+  if (banner) banner.style.display = 'none';
+
+  isPresetExerciseSelectionMode = false;
+
+  const presetsOverlay = document.getElementById('presets-modal-overlay');
+  if (presetsOverlay) presetsOverlay.classList.add('open');
+
+  showPresetView('editor');
+  renderEditPresetExercisesList();
+  showInAppToast(`Добавлено: ${exerciseName}`);
+}
+
+let pendingDeletePresetId = null;
+
+function showInAppToast(text) {
+  const toast = document.getElementById('in-app-toast');
+  const toastText = document.getElementById('in-app-toast-text');
+  if (!toast || !toastText) return;
+
+  toastText.textContent = text;
+  toast.style.display = 'flex';
+  toast.style.animation = 'slideDownFloat 0.3s ease';
+
+  setTimeout(() => {
+    toast.style.display = 'none';
+  }, 2500);
+}
+
+function applyPresetToWorkout(presetId) {
+  const presets = getWebPresets();
+  const preset = presets.find(p => p.id === presetId);
+  if (!preset) return;
+
+  if (!preset.exercises || preset.exercises.length === 0) {
+    showInAppToast('В этом пресете нет упражнений!');
+    return;
+  }
+
+  // Clear current active day workout exercise list
+  const listContainer = document.getElementById('current-workout-exercises-list');
+  if (listContainer) {
+    listContainer.innerHTML = '';
+  }
+
+  // Render each exercise & set row with a cascading stagger animation wave!
+  preset.exercises.forEach((ex, idx) => {
+    const formattedSets = (ex.sets || []).map(s => ({
+      weight: String(s.weight || 0),
+      reps: String(s.reps || 10),
+      isDone: false
+    }));
+    const wrapper = renderExerciseCardToDOM(ex.name, ex.muscle || 'Базовое', formattedSets);
+    if (wrapper) {
+      wrapper.style.opacity = '0';
+      wrapper.style.animationDelay = `${idx * 110}ms`;
+      wrapper.classList.add('preset-card-cascade');
+    }
+  });
+
+  saveCurrentDayWorkoutState(selectedDay);
+  if (typeof renderCalendarDays === 'function') {
+    renderCalendarDays();
+  }
+  if (typeof renderEmptyStateIfNoExercises === 'function') {
+    renderEmptyStateIfNoExercises();
+  }
+  if (typeof recalculateWorkoutStats === 'function') {
+    recalculateWorkoutStats();
+  }
+  if (typeof updateWorkoutModeForDay === 'function' && typeof selectedDay !== 'undefined') {
+    updateWorkoutModeForDay(selectedDay);
+  }
+
+  closePresetsModal();
+  switchScreen('screen-workout');
+}
+
+function openCreatePresetForm() {
+  const modal = document.getElementById('preset-create-form-modal');
+  const input = document.getElementById('new-preset-title-input');
+  if (input) input.value = '';
+  if (modal) modal.classList.add('open');
+}
+
+function closeCreatePresetForm() {
+  const modal = document.getElementById('preset-create-form-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function submitCreatePresetForm() {
+  const input = document.getElementById('new-preset-title-input');
+  const name = input ? input.value.trim() : '';
+
+  if (!name) {
+    showInAppToast('Введите название пресета!');
+    return;
+  }
+
+  const presets = getWebPresets();
+  const newPreset = {
+    id: 'web_preset_' + Date.now(),
+    name: name,
+    exercises: [
+      { name: 'Жим штанги лёжа', muscle: 'Грудь', sets: [ { weight: 70, reps: 10 }, { weight: 75, reps: 10 } ] },
+      { name: 'Разгибания на блоке', muscle: 'Трицепс', sets: [ { weight: 30, reps: 12 } ] }
+    ]
+  };
+
+  presets.unshift(newPreset);
+  localStorage.setItem('WEB_PRESETS_V1', JSON.stringify(presets));
+  closeCreatePresetForm();
+  renderPresetsModalList();
+  showInAppToast(`Пресет "${name}" создан!`);
+}
+
+function deleteWebPreset(presetId) {
+  const presets = getWebPresets();
+  const preset = presets.find(p => p.id === presetId);
+  if (!preset) return;
+
+  pendingDeletePresetId = presetId;
+  const confirmName = document.getElementById('preset-delete-confirm-name');
+  if (confirmName) confirmName.textContent = `"${preset.name}"`;
+
+  const modal = document.getElementById('preset-delete-confirm-modal');
+  if (modal) modal.classList.add('open');
+}
+
+function closeDeleteConfirmModal() {
+  const modal = document.getElementById('preset-delete-confirm-modal');
+  if (modal) modal.classList.remove('open');
+  pendingDeletePresetId = null;
+}
+
+function executeDeleteWebPreset() {
+  if (!pendingDeletePresetId) return;
+
+  let presets = getWebPresets();
+  presets = presets.filter(p => p.id !== pendingDeletePresetId);
+  localStorage.setItem('WEB_PRESETS_V1', JSON.stringify(presets));
+
+  closeDeleteConfirmModal();
+  renderPresetsModalList();
+  showInAppToast('Пресет успешно удалён');
+}
+

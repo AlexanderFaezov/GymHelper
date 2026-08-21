@@ -16,11 +16,13 @@ import 'workout_summary_screen.dart';
 class ActiveWorkoutScreen extends StatefulWidget {
   final String? programName;
   final List<ExerciseModel>? initialExercises;
+  final List<WorkoutExerciseModel>? prefilledWorkoutExercises;
 
   const ActiveWorkoutScreen({
     super.key,
     this.programName,
     this.initialExercises,
+    this.prefilledWorkoutExercises,
   });
 
   @override
@@ -46,7 +48,9 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
   void _initWorkout() {
     final exercises = <WorkoutExerciseModel>[];
 
-    if (widget.initialExercises != null && widget.initialExercises!.isNotEmpty) {
+    if (widget.prefilledWorkoutExercises != null && widget.prefilledWorkoutExercises!.isNotEmpty) {
+      exercises.addAll(widget.prefilledWorkoutExercises!);
+    } else if (widget.initialExercises != null && widget.initialExercises!.isNotEmpty) {
       for (int i = 0; i < widget.initialExercises!.length; i++) {
         final ex = widget.initialExercises![i];
         exercises.add(

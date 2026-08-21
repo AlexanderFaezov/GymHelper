@@ -6,6 +6,8 @@ import 'package:pulseup/core/theme/app_colors.dart';
 import 'package:pulseup/core/theme/glass_colors.dart';
 import 'package:pulseup/shared/widgets/glass_card.dart';
 import 'package:pulseup/shared/widgets/glass_button.dart';
+import '../../workout/presentation/presets/presets_modal.dart';
+import '../../workout/presentation/active_workout_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -31,6 +33,28 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadDashboardData();
+  }
+
+  void _openPresetsModal() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => PresetsModal(
+        onSelectPreset: (preset) {
+          final workoutExercises = preset.exercises.map((e) => e.toWorkoutExercise()).toList();
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ActiveWorkoutScreen(
+                programName: preset.name,
+                prefilledWorkoutExercises: workoutExercises,
+              ),
+            ),
+          );
+        },
+      ),
+    );
   }
 
   Future<void> _loadDashboardData() async {
@@ -275,12 +299,31 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       const SizedBox(height: 20),
 
-                      GlassButton(
-                        text: 'Начать тренировку',
-                        icon: Icons.play_arrow_rounded,
-                        onPressed: () {
-                          widget.onStartWorkout?.call();
-                        },
+                      Row(
+                        children: [
+                          Expanded(
+                            flex: 2,
+                            child: GlassButton(
+                              text: 'Старт',
+                              icon: Icons.play_arrow_rounded,
+                              onPressed: () {
+                                widget.onStartWorkout?.call();
+                              },
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            flex: 2,
+                            child: GlassButton(
+                              text: 'Пресеты',
+                              icon: Icons.bookmark_border_rounded,
+                              backgroundColor: GlassColors.glassBackground,
+                              textColor: AppColors.primary,
+                              borderColor: AppColors.primary.withOpacity(0.3),
+                              onPressed: _openPresetsModal,
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                   ),
