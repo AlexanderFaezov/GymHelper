@@ -2428,22 +2428,58 @@ body {
   -webkit-user-select: none;
 }
 
-/* 📱 100% NATIVE MOBILE GPU OPTIMIZED BORDER WAVE (ACTIVE EXERCISE FOCUS ONLY) */
-@keyframes mobileRotateWave {
+/* 🐍 ALTERNATING HYBRID FOCUS (4.0s SNAKE LAP -> PAUSE -> 4.0s BREATH PULSE -> PAUSE) */
+
+/* 1. SNAKE LAP CYCLE (Continuous Silky Bezier Physics Trajectory 0s -> 3.6s of 8.0s timeline) */
+@keyframes snakeOneLapCycle {
   0% {
-    transform: rotate(0deg);
+    /* Head manifests EXACTLY at 11 o'clock (-30deg / 330deg) */
+    transform: rotate(-58.8deg) translateZ(0);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 1;
+  }
+  45% {
+    /* Completes 1 full lap at 11 o'clock */
+    transform: rotate(301.2deg) translateZ(0);
+    opacity: 0;
   }
   100% {
-    transform: rotate(360deg);
+    /* Silent pause phase during breathing cycle */
+    transform: rotate(301.2deg) translateZ(0);
+    opacity: 0;
   }
 }
 
-@keyframes mobileBreathePulse {
-  0%, 100% {
-    opacity: 0.3;
+/* 2. BREATHING PULSE CYCLE (Active 4.0s -> 7.4s of 8.0s timeline) */
+@keyframes auraOnePulseCycle {
+  0%, 48% {
+    opacity: 0;
+    box-shadow: none;
   }
-  50% {
-    opacity: 0.75;
+  52% {
+    opacity: 0.22;
+    border-color: rgba(184, 245, 38, 0.3);
+    box-shadow: 0 0 5px rgba(184, 245, 38, 0.12);
+  }
+  72% {
+    /* Slightly more noticeable, elegant breathing peak */
+    opacity: 0.68;
+    border-color: rgba(184, 245, 38, 0.62);
+    box-shadow: 0 0 12px rgba(184, 245, 38, 0.28);
+  }
+  92% {
+    /* Breathing pulse finishes */
+    opacity: 0;
+    border-color: rgba(184, 245, 38, 0);
+    box-shadow: none;
+  }
+  100% {
+    opacity: 0;
   }
 }
 
@@ -2456,6 +2492,7 @@ body {
 }
 
 /* Hidden by default, active ONLY on the first incomplete exercise */
+/* Pseudo element ::before = Snake Beam (BEHIND CARD CONTENT) */
 .workout-exercise-card-wrapper::before {
   content: '';
   position: absolute;
@@ -2465,12 +2502,12 @@ body {
   height: 200%;
   background: conic-gradient(
     transparent 0%,
-    rgba(184, 245, 38, 0.75) 8%,
-    rgba(0, 240, 255, 0.65) 15%,
-    transparent 25%,
+    rgba(184, 245, 38, 0.85) 8%,
+    rgba(0, 240, 255, 0.7) 16%,
+    transparent 26%,
     transparent 100%
   );
-  z-index: 1;
+  z-index: 1; /* BEHIND THE CARD */
   pointer-events: none;
   opacity: 0;
   display: none;
@@ -2478,12 +2515,29 @@ body {
   transform: translateZ(0);
 }
 
+/* Pseudo element ::after = Breathing Aura Frame */
+.workout-exercise-card-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  border: 1.5px solid rgba(184, 245, 38, 0.4);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  display: none;
+  will-change: opacity, box-shadow;
+  transform: translateZ(0);
+}
+
 .workout-exercise-card-wrapper.active-focus-exercise::before {
   display: block;
-  opacity: 1;
-  animation: 
-    mobileRotateWave 3.8s linear infinite,
-    mobileBreathePulse 4.2s ease-in-out infinite;
+  animation: snakeOneLapCycle 8.0s cubic-bezier(0.36, 0, 0.22, 1) infinite;
+}
+
+.workout-exercise-card-wrapper.active-focus-exercise::after {
+  display: block;
+  animation: auraOnePulseCycle 8.0s ease-in-out infinite;
 }
 
 /* 🏁 COMPLETED EXERCISE ACCORDION COLLAPSE (Единые стабильные отступы gap 12px) */
