@@ -2428,18 +2428,142 @@ body {
   -webkit-user-select: none;
 }
 
+/* 📱 100% NATIVE MOBILE GPU OPTIMIZED BORDER WAVE (ACTIVE EXERCISE FOCUS ONLY) */
+@keyframes mobileRotateWave {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mobileBreathePulse {
+  0%, 100% {
+    opacity: 0.3;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+.workout-exercise-card-wrapper {
+  position: relative;
+  overflow: hidden !important;
+  border-radius: 20px;
+  transform: translateZ(0);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease, filter 0.38s ease;
+}
+
+/* Hidden by default, active ONLY on the first incomplete exercise */
+.workout-exercise-card-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    transparent 0%,
+    rgba(184, 245, 38, 0.75) 8%,
+    rgba(0, 240, 255, 0.65) 15%,
+    transparent 25%,
+    transparent 100%
+  );
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  display: none;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+.workout-exercise-card-wrapper.active-focus-exercise::before {
+  display: block;
+  opacity: 1;
+  animation: 
+    mobileRotateWave 3.8s linear infinite,
+    mobileBreathePulse 4.2s ease-in-out infinite;
+}
+
+/* 🏁 COMPLETED EXERCISE ACCORDION COLLAPSE (Единые стабильные отступы gap 12px) */
+.workout-exercise-card-wrapper.completed-exercise-card {
+  margin-bottom: 0 !important;
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .workout-exercise-card {
+  cursor: pointer;
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-sets-table,
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-card-actions-row,
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-delete-btn {
+  display: none !important;
+}
+
+/* Stable header typography & layout - ZERO shift when expanding */
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-thumb-box {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-name {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-meta-row {
+  display: none !important;
+}
+
+/* 🌟 NEON SVG CHECKMARK DRAWN DIRECTLY OVER 44x44 THUMBNAIL PICTURE ONLY */
+.wec-thumb-completed-badge {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 44px !important;
+  height: 44px !important;
+  background: rgba(10, 12, 16, 0.75) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0;
+  transform: scale(0.65);
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.3) !important;
+  pointer-events: none !important;
+  z-index: 99 !important;
+  border-radius: 10px !important;
+}
+
+.wec-thumb-completed-badge svg {
+  filter: drop-shadow(0 0 6px rgba(184, 245, 38, 0.9));
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card .wec-thumb-completed-badge {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+}
+
 .workout-exercise-card {
-  background: var(--bg-card);
-  border-radius: var(--radius-card);
-  padding: 14px;
+  position: relative;
+  z-index: 2;
+  margin: 1.5px;
+  border-radius: 18.5px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%), #14171F !important;
+  border: none !important;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: var(--shadow-card);
-  position: relative;
-  z-index: 2;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65) !important;
   touch-action: pan-y;
+  transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.workout-exercise-card:hover {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 18px 40px -6px rgba(0, 0, 0, 0.75), 0 6px 14px rgba(0, 0, 0, 0.4) !important;
 }
 
 .workout-exercise-card.swiping {
@@ -2463,9 +2587,10 @@ body {
 }
 
 .wec-thumb-box {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+  position: relative !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 10px !important;
   background: radial-gradient(circle at 50% 35%, #1D2330 0%, #0D1017 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -2501,6 +2626,10 @@ body {
   color: var(--text-white);
   line-height: 1.3;
   word-break: break-word;
+}
+
+.workout-exercise-card .wec-meta-row {
+  display: none !important;
 }
 
 .wec-meta-row {

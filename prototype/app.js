@@ -886,6 +886,7 @@ function updateWorkoutModeForDay(day, offset) {
     if (label) label.textContent = finishText;
     if (innerText) innerText.textContent = finishText;
   }
+  updateActiveExerciseFocus();
 }
 
 function renderCalendarDays(autoCenter = false) {
@@ -2132,7 +2133,7 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
   let isHorizontal = null;
 
   function onTouchStart(e) {
-    if (e.target.closest('input, button, .wec-check-circle, .wec-header-left')) return;
+    if (e.target.closest('input, button, .wec-check-circle, .wec-header-left, .wec-completed-pill')) return;
 
     const touch = e.touches ? e.touches[0] : e;
     startX = touch.clientX;
@@ -2141,9 +2142,6 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
     currentX = 0;
     isSwiping = true;
     isHorizontal = null;
-    cardEl.classList.add('swiping');
-    if (wrapperEl) wrapperEl.classList.add('swiping');
-    cardEl.style.transition = 'none';
   }
 
   function onTouchMove(e) {
@@ -2153,7 +2151,7 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
     const dy = touch.clientY - startY;
 
     if (isHorizontal === null) {
-      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+      if (Math.abs(dx) > 8 || Math.abs(dy) > 8) {
         isHorizontal = Math.abs(dx) > Math.abs(dy);
       }
     }
@@ -2163,7 +2161,11 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
     if (e.cancelable && e.touches) e.preventDefault();
 
     // Only swipe to the left, and clamp max drag so >= 65% of the card is always visible
-    if (dx < 0) {
+    if (dx < -10) {
+      cardEl.classList.add('swiping');
+      if (wrapperEl) wrapperEl.classList.add('swiping');
+      cardEl.style.transition = 'none';
+
       if (dx < -70) {
         currentX = Math.max(-100, -70 + (dx + 70) * 0.2);
       } else {
@@ -2324,10 +2326,15 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
       </div>
     </div>
     <div class="workout-exercise-card" data-id="${id}" data-is-cardio="${isCardio}">
-      <div class="wec-header">
-        <div class="wec-header-left" onclick="openExerciseDetailByName('${name.replace(/'/g, "\\'")}')" title="Открыть технику и анатомию">
+      <div class="wec-header" onclick="if (this.closest('.completed-exercise-card')) toggleExpandCompletedCard(this)">
+        <div class="wec-header-left" onclick="if (!this.closest('.completed-exercise-card')) openExerciseDetailByName('${name.replace(/'/g, "\\'")}')" title="Открыть технику и анатомию">
           <div class="wec-thumb-box">
             ${thumbHtml}
+            <div class="wec-thumb-completed-badge">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#B8F526" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
           </div>
           <div class="wec-info">
             <span class="wec-name" title="${name}">${name}</span>
@@ -2362,6 +2369,7 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
   if (cardEl) {
     initCardSwipeToDelete(cardEl, wrapper, id);
   }
+  updateActiveExerciseFocus();
   return wrapper;
 }
 
@@ -2513,6 +2521,44 @@ function triggerSetCheckmarkEffect(btn) {
   }
 }
 
+function toggleExpandCompletedCard(el) {
+  const wrapper = el.closest('.workout-exercise-card-wrapper');
+  if (wrapper) {
+    wrapper.classList.toggle('is-manually-expanded');
+  }
+}
+
+function updateActiveExerciseFocus() {
+  const list = document.getElementById('current-workout-exercises-list');
+  if (!list) return;
+
+  const wrappers = list.querySelectorAll('.workout-exercise-card-wrapper');
+  let firstIncompleteFound = false;
+
+  wrappers.forEach(wrapper => {
+    const card = wrapper.querySelector('.workout-exercise-card');
+    if (!card) return;
+
+    const checkCircles = card.querySelectorAll('.wec-check-circle');
+    const doneCircles = card.querySelectorAll('.wec-check-circle.done');
+
+    const isFullyCompleted = checkCircles.length > 0 && doneCircles.length === checkCircles.length;
+
+    if (isFullyCompleted) {
+      wrapper.classList.add('completed-exercise-card');
+      wrapper.classList.remove('active-focus-exercise');
+    } else {
+      wrapper.classList.remove('completed-exercise-card', 'is-manually-expanded');
+      if (!firstIncompleteFound) {
+        firstIncompleteFound = true;
+        wrapper.classList.add('active-focus-exercise');
+      } else {
+        wrapper.classList.remove('active-focus-exercise');
+      }
+    }
+  });
+}
+
 function toggleSetDone(btn) {
   const isDone = btn.classList.toggle('done');
   if (isDone) {
@@ -2520,6 +2566,7 @@ function toggleSetDone(btn) {
   }
   saveCurrentDayWorkoutState(selectedDay);
   recalculateWorkoutStats();
+  updateActiveExerciseFocus();
 }
 
 function removeExerciseFromWorkout(id) {
@@ -2532,6 +2579,7 @@ function removeExerciseFromWorkout(id) {
     renderEmptyStateIfNoExercises();
     recalculateWorkoutStats();
     updateWorkoutModeForDay(selectedDay);
+    updateActiveExerciseFocus();
   }
 }
 
