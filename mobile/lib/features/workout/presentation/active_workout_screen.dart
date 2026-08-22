@@ -114,7 +114,7 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
 
   void _startTimer() {
     _timer = Timer.periodic(const Duration(seconds: 1), (t) {
-      if (mounted) {
+      if (mounted && _workout.exercises.isNotEmpty) {
         setState(() {
           _secondsElapsed++;
         });

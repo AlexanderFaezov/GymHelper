@@ -224,6 +224,15 @@ class _PresetsModalState extends State<PresetsModal> {
 
   Widget _buildPresetCard(WorkoutPresetModel preset) {
     final totalSets = preset.exercises.fold<int>(0, (sum, ex) => sum + ex.sets.length);
+    final double totalTonnage = preset.exercises.fold<double>(0.0, (sum, ex) {
+      return sum + ex.sets.fold<double>(0.0, (sSum, set) => sSum + (set.weight * set.reps));
+    });
+
+    final String tonnageFormatted = totalTonnage > 0
+        ? (totalTonnage >= 1000
+            ? '${(totalTonnage / 1000).toStringAsFixed(1)} т'
+            : '${totalTonnage.round()} кг')
+        : '0 кг';
 
     return GlassCard(
       padding: const EdgeInsets.all(18),
@@ -281,12 +290,14 @@ class _PresetsModalState extends State<PresetsModal> {
           ),
           const SizedBox(height: 8),
 
-          // Chips info
+          // Chips info (exercises, sets, tonnage)
           Row(
             children: [
               _buildChip(Icons.fitness_center_rounded, '${preset.exercises.length} упр.'),
               const SizedBox(width: 8),
               _buildChip(Icons.format_list_bulleted_rounded, '$totalSets подходов'),
+              const SizedBox(width: 8),
+              _buildChip(Icons.bolt_rounded, 'Тоннаж: $tonnageFormatted', isAccent: true),
             ],
           ),
           const SizedBox(height: 12),
@@ -331,25 +342,25 @@ class _PresetsModalState extends State<PresetsModal> {
     );
   }
 
-  Widget _buildChip(IconData icon, String text) {
+  Widget _buildChip(IconData icon, String text, {bool isAccent = false}) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: GlassColors.glassBackground,
+        color: isAccent ? AppColors.primary.withOpacity(0.08) : GlassColors.glassBackground,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: GlassColors.glassBorderSubtle),
+        border: Border.all(color: isAccent ? AppColors.primary.withOpacity(0.25) : GlassColors.glassBorderSubtle),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: AppColors.textSecondary, size: 13),
+          Icon(icon, color: isAccent ? AppColors.primary : AppColors.textSecondary, size: 13),
           const SizedBox(width: 4),
           Text(
             text,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
+            style: TextStyle(
+              color: isAccent ? AppColors.primary : AppColors.textSecondary,
               fontSize: 12,
-              fontWeight: FontWeight.w500,
+              fontWeight: isAccent ? FontWeight.w700 : FontWeight.w500,
             ),
           ),
         ],
