@@ -9,10 +9,12 @@ import 'create_edit_preset_screen.dart';
 
 class PresetsModal extends StatefulWidget {
   final Function(WorkoutPresetModel)? onSelectPreset;
+  final bool isEmbedded;
 
   const PresetsModal({
     super.key,
     this.onSelectPreset,
+    this.isEmbedded = false,
   });
 
   @override
@@ -99,15 +101,9 @@ class _PresetsModalState extends State<PresetsModal> {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.85,
-      decoration: const BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      child: Column(
-        children: [
-          // Drag handle
+    final content = Column(
+      children: [
+        if (!widget.isEmbedded) ...[
           const SizedBox(height: 12),
           Container(
             width: 40,
@@ -118,44 +114,48 @@ class _PresetsModalState extends State<PresetsModal> {
             ),
           ),
           const SizedBox(height: 16),
+        ] else ...[
+          const SizedBox(height: 52),
+        ],
 
-          // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Пресеты тренировок',
-                      style: TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimary,
-                        letterSpacing: -0.3,
-                      ),
+        // Header
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Пресеты тренировок',
+                    style: TextStyle(
+                      fontSize: 22,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textPrimary,
+                      letterSpacing: -0.3,
                     ),
-                    SizedBox(height: 2),
-                    Text(
-                      'Быстрый запуск сохранённых программ',
-                      style: TextStyle(
-                        fontSize: 13,
-                        color: AppColors.textSecondary,
-                      ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Быстрый запуск сохранённых программ',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
                     ),
-                  ],
-                ),
+                  ),
+                ],
+              ),
+              if (!widget.isEmbedded)
                 GlassCard(
                   padding: const EdgeInsets.all(8),
                   borderRadius: 12,
                   onTap: () => Navigator.pop(context),
                   child: const Icon(Icons.close_rounded, color: AppColors.textSecondary, size: 20),
                 ),
-              ],
-            ),
+            ],
           ),
+        ),
           const SizedBox(height: 16),
 
           // Content List
@@ -203,7 +203,22 @@ class _PresetsModalState extends State<PresetsModal> {
             ),
           ),
         ],
+      );
+
+    if (widget.isEmbedded) {
+      return Scaffold(
+        backgroundColor: AppColors.background,
+        body: content,
+      );
+    }
+
+    return Container(
+      height: MediaQuery.of(context).size.height * 0.85,
+      decoration: const BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
+      child: content,
     );
   }
 

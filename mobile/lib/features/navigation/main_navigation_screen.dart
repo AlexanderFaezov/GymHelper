@@ -9,6 +9,7 @@ import '../home/presentation/home_screen.dart';
 import '../exercises/presentation/exercises_screen.dart';
 import '../analytics/presentation/analytics_screen.dart';
 import '../workout/presentation/active_workout_screen.dart';
+import '../workout/presentation/presets/presets_modal.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -36,7 +37,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         },
       ),
       const ExercisesScreen(),
-      _buildPlaceholderTab('Программы', Icons.calendar_month_rounded),
+      PresetsModal(
+        isEmbedded: true,
+        onSelectPreset: (preset) {
+          final workoutExercises = preset.exercises.map((e) => e.toWorkoutExercise()).toList();
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ActiveWorkoutScreen(
+                programName: preset.name,
+                prefilledWorkoutExercises: workoutExercises,
+              ),
+            ),
+          );
+        },
+      ),
       const AnalyticsScreen(),
     ];
 
@@ -223,6 +238,69 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
                                   SizedBox(height: 2),
                                   Text(
                                     'Грудь, Плечи, Трицепс • 6 упражнений',
+                                    style: TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const Icon(Icons.chevron_right_rounded, color: AppColors.textTertiary),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      GlassCard(
+                        onTap: () {
+                          Navigator.pop(context);
+                          showModalBottomSheet(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (ctx) => PresetsModal(
+                              onSelectPreset: (preset) {
+                                final workoutExercises = preset.exercises.map((e) => e.toWorkoutExercise()).toList();
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => ActiveWorkoutScreen(
+                                      programName: preset.name,
+                                      prefilledWorkoutExercises: workoutExercises,
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                          );
+                        },
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 42,
+                              height: 42,
+                              decoration: BoxDecoration(
+                                color: AppColors.primary.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Icon(Icons.bookmark_outline_rounded, color: AppColors.primary, size: 20),
+                            ),
+                            const SizedBox(width: 14),
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Выбрать из Пресетов',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 15,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                  SizedBox(height: 2),
+                                  Text(
+                                    'Загрузить сохранённую программу',
                                     style: TextStyle(
                                       color: AppColors.textSecondary,
                                       fontSize: 13,
