@@ -60,6 +60,14 @@
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Inter', system-ui, sans-serif;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}
+
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 html,
@@ -2394,6 +2402,13 @@ body {
   justify-content: flex-end;
   border-radius: var(--radius-card);
   z-index: 1;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.workout-exercise-card-wrapper.swiping .wec-swipe-delete-bg,
+.workout-exercise-card-wrapper.deleting .wec-swipe-delete-bg {
+  opacity: 1;
 }
 
 .wec-swipe-delete-action {
@@ -2413,18 +2428,196 @@ body {
   -webkit-user-select: none;
 }
 
+/* 🐍 ALTERNATING HYBRID FOCUS (4.0s SNAKE LAP -> PAUSE -> 4.0s BREATH PULSE -> PAUSE) */
+
+/* 1. SNAKE LAP CYCLE (Continuous Silky Bezier Physics Trajectory 0s -> 3.6s of 8.0s timeline) */
+@keyframes snakeOneLapCycle {
+  0% {
+    /* Head manifests EXACTLY at 11 o'clock (-30deg / 330deg) */
+    transform: rotate(-58.8deg) translateZ(0);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 1;
+  }
+  45% {
+    /* Completes 1 full lap at 11 o'clock */
+    transform: rotate(301.2deg) translateZ(0);
+    opacity: 0;
+  }
+  100% {
+    /* Silent pause phase during breathing cycle */
+    transform: rotate(301.2deg) translateZ(0);
+    opacity: 0;
+  }
+}
+
+/* 2. BREATHING PULSE CYCLE (Active 4.0s -> 7.4s of 8.0s timeline) */
+@keyframes auraOnePulseCycle {
+  0%, 48% {
+    opacity: 0;
+    box-shadow: none;
+  }
+  52% {
+    opacity: 0.22;
+    border-color: rgba(184, 245, 38, 0.3);
+    box-shadow: 0 0 5px rgba(184, 245, 38, 0.12);
+  }
+  72% {
+    /* Slightly more noticeable, elegant breathing peak */
+    opacity: 0.68;
+    border-color: rgba(184, 245, 38, 0.62);
+    box-shadow: 0 0 12px rgba(184, 245, 38, 0.28);
+  }
+  92% {
+    /* Breathing pulse finishes */
+    opacity: 0;
+    border-color: rgba(184, 245, 38, 0);
+    box-shadow: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.workout-exercise-card-wrapper {
+  position: relative;
+  overflow: hidden !important;
+  border-radius: 20px;
+  transform: translateZ(0);
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease, filter 0.38s ease;
+}
+
+/* Hidden by default, active ONLY on the first incomplete exercise */
+/* Pseudo element ::before = Snake Beam (BEHIND CARD CONTENT) */
+.workout-exercise-card-wrapper::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: conic-gradient(
+    transparent 0%,
+    rgba(184, 245, 38, 0.85) 8%,
+    rgba(0, 240, 255, 0.7) 16%,
+    transparent 26%,
+    transparent 100%
+  );
+  z-index: 1; /* BEHIND THE CARD */
+  pointer-events: none;
+  opacity: 0;
+  display: none;
+  will-change: transform, opacity;
+  transform: translateZ(0);
+}
+
+/* Pseudo element ::after = Breathing Aura Frame */
+.workout-exercise-card-wrapper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  border: 1.5px solid rgba(184, 245, 38, 0.4);
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  display: none;
+  will-change: opacity, box-shadow;
+  transform: translateZ(0);
+}
+
+.workout-exercise-card-wrapper.active-focus-exercise::before {
+  display: block;
+  animation: snakeOneLapCycle 8.0s cubic-bezier(0.36, 0, 0.22, 1) infinite;
+}
+
+.workout-exercise-card-wrapper.active-focus-exercise::after {
+  display: block;
+  animation: auraOnePulseCycle 8.0s ease-in-out infinite;
+}
+
+/* 🏁 COMPLETED EXERCISE ACCORDION COLLAPSE (Единые стабильные отступы gap 12px) */
+.workout-exercise-card-wrapper.completed-exercise-card {
+  margin-bottom: 0 !important;
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .workout-exercise-card {
+  cursor: pointer;
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-sets-table,
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-card-actions-row,
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-delete-btn {
+  display: none !important;
+}
+
+/* Stable header typography & layout - ZERO shift when expanding */
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-thumb-box {
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 10px !important;
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-name {
+  font-size: 14px !important;
+  font-weight: 800 !important;
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card:not(.is-manually-expanded) .wec-meta-row {
+  display: none !important;
+}
+
+/* 🌟 NEON SVG CHECKMARK DRAWN DIRECTLY OVER 44x44 THUMBNAIL PICTURE ONLY */
+.wec-thumb-completed-badge {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 44px !important;
+  height: 44px !important;
+  background: rgba(10, 12, 16, 0.75) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  opacity: 0;
+  transform: scale(0.65);
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.175, 0.885, 0.32, 1.3) !important;
+  pointer-events: none !important;
+  z-index: 99 !important;
+  border-radius: 10px !important;
+}
+
+.wec-thumb-completed-badge svg {
+  filter: drop-shadow(0 0 6px rgba(184, 245, 38, 0.9));
+}
+
+.workout-exercise-card-wrapper.completed-exercise-card .wec-thumb-completed-badge {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+}
+
 .workout-exercise-card {
-  background: var(--bg-card);
-  border-radius: var(--radius-card);
-  padding: 14px;
+  position: relative;
+  z-index: 2;
+  margin: 1.5px;
+  border-radius: 18.5px !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, rgba(255, 255, 255, 0) 100%), #14171F !important;
+  border: none !important;
+  padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  box-shadow: var(--shadow-card);
-  position: relative;
-  z-index: 2;
-  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65) !important;
   touch-action: pan-y;
+  transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+}
+
+.workout-exercise-card:hover {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 18px 40px -6px rgba(0, 0, 0, 0.75), 0 6px 14px rgba(0, 0, 0, 0.4) !important;
 }
 
 .workout-exercise-card.swiping {
@@ -2448,9 +2641,10 @@ body {
 }
 
 .wec-thumb-box {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+  position: relative !important;
+  width: 44px !important;
+  height: 44px !important;
+  border-radius: 10px !important;
   background: radial-gradient(circle at 50% 35%, #1D2330 0%, #0D1017 100%);
   border: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
@@ -2486,6 +2680,10 @@ body {
   color: var(--text-white);
   line-height: 1.3;
   word-break: break-word;
+}
+
+.workout-exercise-card .wec-meta-row {
+  display: none !important;
 }
 
 .wec-meta-row {
@@ -2746,20 +2944,6 @@ body {
 
 .exercise-library-modal-overlay.open {
   display: flex !important;
-}
-
-/* ── FIXED BOTTOM BAR: FINISH WORKOUT (ABOVE NAVIGATION) ── */
-.workout-fixed-bottom-bar {
-  position: absolute;
-  bottom: 88px;
-  left: 0;
-  right: 0;
-  padding: 8px 18px 10px;
-  background: linear-gradient(to top, rgba(15, 17, 21, 0.98) 75%, rgba(15, 17, 21, 0) 100%);
-  z-index: 90;
-  display: none;
-  align-items: center;
-  justify-content: center;
 }
 
 #screen-workout .scroll-body {
@@ -5464,7 +5648,7 @@ button:active,
 /* ── 8. Fixed Bottom Finish Workout Action Bar ── */
 .workout-fixed-bottom-bar {
   position: absolute;
-  bottom: 84px;
+  bottom: 94px;
   left: 16px;
   right: 16px;
   z-index: 100;
