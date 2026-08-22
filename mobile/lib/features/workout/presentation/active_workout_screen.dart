@@ -12,6 +12,7 @@ import '../data/workout_model.dart';
 import '../data/workout_repository.dart';
 import 'widgets/rest_timer_sheet.dart';
 import 'widgets/focus_mode_snake_widget.dart';
+import 'presets/presets_modal.dart';
 import 'workout_summary_screen.dart';
 
 class ActiveWorkoutScreen extends StatefulWidget {
@@ -163,6 +164,25 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
         ex.sets[i].setNumber = i + 1;
       }
     });
+  }
+
+  void _openPresetsModal() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => PresetsModal(
+        onSelectPreset: (preset) {
+          setState(() {
+            final workoutExercises = preset.exercises.map((e) => e.toWorkoutExercise()).toList();
+            _workout.exercises.addAll(workoutExercises);
+          });
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Пресет «${preset.name}» загружен в тренировку!')),
+          );
+        },
+      ),
+    );
   }
 
   void _showAddExerciseModal() async {
@@ -455,6 +475,34 @@ class _ActiveWorkoutScreenState extends State<ActiveWorkoutScreen> {
           }(),
 
           const SizedBox(height: 16),
+
+          // Quick Action Buttons: Presets & History (Matching Web Prototype)
+          Row(
+            children: [
+              Expanded(
+                child: GlassButton(
+                  text: 'Пресеты',
+                  icon: Icons.bookmark_outline_rounded,
+                  isPrimary: false,
+                  onPressed: _openPresetsModal,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: GlassButton(
+                  text: 'История',
+                  icon: Icons.history_rounded,
+                  isPrimary: false,
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('История предыдущих тренировок')),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
 
           // Add Exercise Button — glass style
           GlassButton(
