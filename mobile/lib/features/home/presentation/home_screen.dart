@@ -317,9 +317,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             child: GlassButton(
                               text: 'Пресеты',
                               icon: Icons.bookmark_border_rounded,
-                              backgroundColor: GlassColors.glassBackground,
-                              textColor: AppColors.primary,
-                              borderColor: AppColors.primary.withOpacity(0.3),
+                              isPrimary: false,
                               onPressed: _openPresetsModal,
                             ),
                           ),

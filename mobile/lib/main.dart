@@ -33,35 +33,3 @@ class PulseUpApp extends StatelessWidget {
     );
   }
 }
-
-class WebPrototypeScreen extends StatefulWidget {
-  const WebPrototypeScreen({super.key});
-
-  @override
-  State<WebPrototypeScreen> createState() => _WebPrototypeScreenState();
-}
-
-class _WebPrototypeScreenState extends State<WebPrototypeScreen> {
-  late final WebViewController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = WebViewController()
-      ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFF0F1115))
-      ..loadFlutterAsset('assets/prototype/index.html');
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0F1115),
-      body: SafeArea(
-        top: false,
-        bottom: true,
-        child: WebViewWidget(controller: _controller),
-      ),
-    );
-  }
-}

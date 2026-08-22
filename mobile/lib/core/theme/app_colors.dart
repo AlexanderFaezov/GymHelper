@@ -14,6 +14,8 @@ class AppColors {
   static const Color surfaceElevated = Color(0x1AFFFFFF); // 10% white
   static const Color surfaceCard = Color(0x14FFFFFF); // 8% white
   static const Color surfaceSolid = Color(0xFF060910);
+  static const Color cardBackground = Color(0xFF0A0C10);
+  static const Color error = Color(0xFFF87171);
 
   // ── Electric Sapphire Accents ──
   static const Color primary = Color(0xFF2563EB);
