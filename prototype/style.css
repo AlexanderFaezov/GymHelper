@@ -2428,58 +2428,95 @@ body {
   -webkit-user-select: none;
 }
 
-/* 🐍 ALTERNATING HYBRID FOCUS (4.0s SNAKE LAP -> PAUSE -> 4.0s BREATH PULSE -> PAUSE) */
+/* 🎲 MODULAR FOCUS ANIMATION EFFECTS (Driven by JS Random Engine) */
 
-/* 1. SNAKE LAP CYCLE (Continuous Silky Bezier Physics Trajectory 0s -> 3.6s of 8.0s timeline) */
-@keyframes snakeOneLapCycle {
+/* 1. SNAKE LAP EFFECT (Single Beam Orbit 11 o'clock) */
+@keyframes fxSnakeSingleLap {
   0% {
-    /* Head manifests EXACTLY at 11 o'clock (-30deg / 330deg) */
     transform: rotate(-58.8deg) translateZ(0);
     opacity: 0;
   }
-  3% {
+  8% {
     opacity: 1;
   }
-  38% {
+  82% {
     opacity: 1;
   }
-  45% {
-    /* Completes 1 full lap at 11 o'clock */
-    transform: rotate(301.2deg) translateZ(0);
-    opacity: 0;
-  }
-  100% {
-    /* Silent pause phase during breathing cycle */
+  92%, 100% {
     transform: rotate(301.2deg) translateZ(0);
     opacity: 0;
   }
 }
 
-/* 2. BREATHING PULSE CYCLE (Active 4.0s -> 7.4s of 8.0s timeline) */
-@keyframes auraOnePulseCycle {
-  0%, 48% {
+/* 2. BREATHING AURA EFFECT (Soft Lime Glow Frame) */
+@keyframes fxSoftLimeBreath {
+  0% {
+    opacity: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  40% {
+    opacity: 0.85;
+    border-color: rgba(184, 245, 38, 0.8);
+    box-shadow: 0 0 18px rgba(184, 245, 38, 0.45), inset 0 0 8px rgba(184, 245, 38, 0.18);
+  }
+  85%, 100% {
+    opacity: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* 3. 2-CORNER LIME WAVE EFFECT (Top-Left -> Bottom-Right without holding) */
+@keyframes fxTwoCornersLimeWave {
+  0% {
+    opacity: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  /* Top-Left Corner ↖️ */
+  35% {
+    opacity: 0.95;
+    border-color: rgba(184, 245, 38, 0.4);
+    box-shadow: -18px -18px 28px rgba(184, 245, 38, 0.95), inset 9px 9px 16px rgba(184, 245, 38, 0.45);
+  }
+  /* Bottom-Right Corner ↘️ (Immediate transition, no hold) */
+  70% {
+    opacity: 0.95;
+    border-color: rgba(184, 245, 38, 0.4);
+    box-shadow: 18px 18px 28px rgba(184, 245, 38, 0.95), inset -9px -9px 16px rgba(184, 245, 38, 0.45);
+  }
+  90%, 100% {
+    opacity: 0;
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
+
+/* 4. DOUBLE PULSE EFFECT (Rhythmic Frame Pulse) */
+@keyframes fxRhythmicDoublePulse {
+  0% {
     opacity: 0;
     box-shadow: none;
   }
-  52% {
-    opacity: 0.22;
-    border-color: rgba(184, 245, 38, 0.3);
-    box-shadow: 0 0 5px rgba(184, 245, 38, 0.12);
+  25% {
+    opacity: 0.9;
+    border-color: rgba(184, 245, 38, 0.85);
+    box-shadow: 0 0 16px rgba(184, 245, 38, 0.5);
   }
-  72% {
-    /* Slightly more noticeable, elegant breathing peak */
-    opacity: 0.68;
-    border-color: rgba(184, 245, 38, 0.62);
-    box-shadow: 0 0 12px rgba(184, 245, 38, 0.28);
-  }
-  92% {
-    /* Breathing pulse finishes */
-    opacity: 0;
-    border-color: rgba(184, 245, 38, 0);
+  45% {
+    opacity: 0.2;
     box-shadow: none;
   }
-  100% {
+  65% {
+    opacity: 0.9;
+    border-color: rgba(184, 245, 38, 0.85);
+    box-shadow: 0 0 20px rgba(184, 245, 38, 0.6);
+  }
+  90%, 100% {
     opacity: 0;
+    border-color: transparent;
+    box-shadow: none;
   }
 }
 
@@ -2492,7 +2529,7 @@ body {
 }
 
 /* Hidden by default, active ONLY on the first incomplete exercise */
-/* Pseudo element ::before = Snake Beam (BEHIND CARD CONTENT) */
+/* Pseudo element ::before = 1 Single Snake Beam (BEHIND CARD CONTENT) */
 .workout-exercise-card-wrapper::before {
   content: '';
   position: absolute;
@@ -2515,7 +2552,7 @@ body {
   transform: translateZ(0);
 }
 
-/* Pseudo element ::after = Breathing Aura Frame */
+/* Pseudo element ::after = Frame Aura & Corner Effects */
 .workout-exercise-card-wrapper::after {
   content: '';
   position: absolute;
@@ -2530,14 +2567,25 @@ body {
   transform: translateZ(0);
 }
 
-.workout-exercise-card-wrapper.active-focus-exercise::before {
+/* 🎲 DYNAMIC RANDOM EFFECT ACTIVATION CLASSES */
+.workout-exercise-card-wrapper.active-focus-exercise.focus-fx-snake::before {
   display: block;
-  animation: snakeOneLapCycle 8.0s cubic-bezier(0.36, 0, 0.22, 1) infinite;
+  animation: fxSnakeSingleLap 2.8s cubic-bezier(0.36, 0, 0.22, 1) forwards;
 }
 
-.workout-exercise-card-wrapper.active-focus-exercise::after {
+.workout-exercise-card-wrapper.active-focus-exercise.focus-fx-breath::after {
   display: block;
-  animation: auraOnePulseCycle 8.0s ease-in-out infinite;
+  animation: fxSoftLimeBreath 2.6s ease-in-out forwards;
+}
+
+.workout-exercise-card-wrapper.active-focus-exercise.focus-fx-corners-wave::after {
+  display: block;
+  animation: fxTwoCornersLimeWave 2.6s ease-in-out forwards;
+}
+
+.workout-exercise-card-wrapper.active-focus-exercise.focus-fx-double-pulse::after {
+  display: block;
+  animation: fxRhythmicDoublePulse 2.6s ease-in-out forwards;
 }
 
 /* 🏁 COMPLETED EXERCISE ACCORDION COLLAPSE (Единые стабильные отступы gap 12px) */
@@ -2601,6 +2649,7 @@ body {
 
 .workout-exercise-card {
   position: relative;
+  overflow: hidden !important;
   z-index: 2;
   margin: 1.5px;
   border-radius: 18.5px !important;
@@ -2614,7 +2663,6 @@ body {
   touch-action: pan-y;
   transition: background 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
 }
-
 .workout-exercise-card:hover {
   border-color: rgba(255, 255, 255, 0.14) !important;
   box-shadow: 0 18px 40px -6px rgba(0, 0, 0, 0.75), 0 6px 14px rgba(0, 0, 0, 0.4) !important;

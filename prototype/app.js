@@ -2225,6 +2225,7 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
 }
 
 function renderExerciseCardToDOM(name, meta, customSets = null) {
+  notifyExerciseOrPresetAdded();
   customExCounter++;
   const id = `ex-${customExCounter}`;
   const list = document.getElementById('current-workout-exercises-list');
@@ -2528,12 +2529,115 @@ function toggleExpandCompletedCard(el) {
   }
 }
 
+let currentFocusEffectIndex = -1;
+let focusEffectTimeout = null;
+let effectDurationTimeout = null;
+let lastExerciseAddedTimestamp = 0;
+let currentActiveFocusWrapper = null;
+
+const FOCUS_EFFECT_CLASSES = [
+  'focus-fx-snake',         // 🐍 1. Одиночная неоновая змейка по кругу с 11 часов
+  'focus-fx-breath',        // 🫁 2. Мягкое неоновое дыхание всей рамочки
+  'focus-fx-corners-wave',  // ⚡ 3. Бесшовная волна 2-х углов (верхний-левый -> нижний-правый)
+  'focus-fx-double-pulse'   // ❇️ 4. Двойной неоновый импульс рамочки
+];
+
+// Called whenever an exercise or preset is added to activate 10-second silence grace period
+function notifyExerciseOrPresetAdded() {
+  lastExerciseAddedTimestamp = Date.now();
+
+  // Reset current active wrapper effect immediately
+  if (effectDurationTimeout) {
+    clearTimeout(effectDurationTimeout);
+    effectDurationTimeout = null;
+  }
+  if (focusEffectTimeout) {
+    clearTimeout(focusEffectTimeout);
+    focusEffectTimeout = null;
+  }
+
+  const activeWrapper = document.querySelector('.workout-exercise-card-wrapper.active-focus-exercise');
+  if (activeWrapper) {
+    FOCUS_EFFECT_CLASSES.forEach(cls => activeWrapper.classList.remove(cls));
+  }
+
+  // Schedule first effect after 10-second silence grace period
+  scheduleNextRandomFocusEffect(10000);
+}
+
+function scheduleNextRandomFocusEffect(explicitDelay = null) {
+  if (focusEffectTimeout) {
+    clearTimeout(focusEffectTimeout);
+    focusEffectTimeout = null;
+  }
+
+  const activeWrapper = document.querySelector('.workout-exercise-card-wrapper.active-focus-exercise');
+  if (!activeWrapper) return;
+
+  const elapsedSinceAdded = Date.now() - lastExerciseAddedTimestamp;
+  let waitMs = 0;
+
+  if (explicitDelay !== null) {
+    waitMs = explicitDelay;
+  } else if (elapsedSinceAdded < 10000) {
+    // ⏳ Still inside 10-second grace period after adding exercise/preset
+    waitMs = 10000 - elapsedSinceAdded;
+  } else {
+    // 🎲 Random comfortable delay between effects (10.0s to 20.0s rest pause)
+    waitMs = Math.floor(10000 + Math.random() * 10000);
+  }
+
+  focusEffectTimeout = setTimeout(() => {
+    triggerRandomFocusEffect();
+  }, waitMs);
+}
+
+function triggerRandomFocusEffect() {
+  const activeWrapper = document.querySelector('.workout-exercise-card-wrapper.active-focus-exercise');
+  if (!activeWrapper) return;
+
+  // Enforce 10-second silence grace period check
+  if (lastExerciseAddedTimestamp > 0 && Date.now() - lastExerciseAddedTimestamp < 10000) {
+    scheduleNextRandomFocusEffect();
+    return;
+  }
+
+  // Pick a random effect index GUARANTEED to be DIFFERENT from currentFocusEffectIndex
+  let nextIndex;
+  do {
+    nextIndex = Math.floor(Math.random() * FOCUS_EFFECT_CLASSES.length);
+  } while (nextIndex === currentFocusEffectIndex && FOCUS_EFFECT_CLASSES.length > 1);
+
+  currentFocusEffectIndex = nextIndex;
+  const nextClass = FOCUS_EFFECT_CLASSES[nextIndex];
+
+  // Clean all focus effect classes
+  FOCUS_EFFECT_CLASSES.forEach(cls => activeWrapper.classList.remove(cls));
+
+  // Force reflow so animation restarts smoothly
+  void activeWrapper.offsetWidth;
+
+  // Apply new random effect class
+  activeWrapper.classList.add(nextClass);
+
+  // Each effect animation runs for 2.8s. After 2.8s, clean up class and schedule next effect after random comfortable delay!
+  if (effectDurationTimeout) clearTimeout(effectDurationTimeout);
+  effectDurationTimeout = setTimeout(() => {
+    const currentActive = document.querySelector('.workout-exercise-card-wrapper.active-focus-exercise');
+    if (currentActive) {
+      FOCUS_EFFECT_CLASSES.forEach(cls => currentActive.classList.remove(cls));
+    }
+    scheduleNextRandomFocusEffect();
+  }, 2800);
+}
+
 function updateActiveExerciseFocus() {
   const list = document.getElementById('current-workout-exercises-list');
   if (!list) return;
 
   const wrappers = list.querySelectorAll('.workout-exercise-card-wrapper');
   let firstIncompleteFound = false;
+  let activeWrapperFound = null;
 
   wrappers.forEach(wrapper => {
     const card = wrapper.querySelector('.workout-exercise-card');
@@ -2547,16 +2651,36 @@ function updateActiveExerciseFocus() {
     if (isFullyCompleted) {
       wrapper.classList.add('completed-exercise-card');
       wrapper.classList.remove('active-focus-exercise');
+      FOCUS_EFFECT_CLASSES.forEach(cls => wrapper.classList.remove(cls));
     } else {
       wrapper.classList.remove('completed-exercise-card', 'is-manually-expanded');
       if (!firstIncompleteFound) {
         firstIncompleteFound = true;
         wrapper.classList.add('active-focus-exercise');
+        activeWrapperFound = wrapper;
       } else {
         wrapper.classList.remove('active-focus-exercise');
+        FOCUS_EFFECT_CLASSES.forEach(cls => wrapper.classList.remove(cls));
       }
     }
   });
+
+  if (activeWrapperFound) {
+    if (currentActiveFocusWrapper !== activeWrapperFound) {
+      currentActiveFocusWrapper = activeWrapperFound;
+      scheduleNextRandomFocusEffect();
+    }
+  } else {
+    currentActiveFocusWrapper = null;
+    if (focusEffectTimeout) {
+      clearTimeout(focusEffectTimeout);
+      focusEffectTimeout = null;
+    }
+    if (effectDurationTimeout) {
+      clearTimeout(effectDurationTimeout);
+      effectDurationTimeout = null;
+    }
+  }
 }
 
 function toggleSetDone(btn) {
