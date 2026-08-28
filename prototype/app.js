@@ -25,6 +25,11 @@ function startWorkoutTimer() {
     if (timeDisplay) {
       timeDisplay.textContent = formatTimerTime(workoutSeconds);
     }
+    const currentActiveScreen = document.querySelector('.screen.active');
+    const screenId = currentActiveScreen ? currentActiveScreen.id : '';
+    if (screenId && screenId !== 'screen-workout') {
+      updateFloatingWorkoutBar(screenId);
+    }
   }, 1000);
 }
 
@@ -316,16 +321,7 @@ function switchScreen(screenId) {
   });
 }
 
-function updateFloatingWorkoutBar(screenId) {
-  const fixedBar = document.getElementById('workout-fixed-bottom-bar');
-  if (!fixedBar) return;
 
-  if (screenId !== 'screen-workout') {
-    fixedBar.style.display = 'none';
-  } else {
-    renderEmptyStateIfNoExercises();
-  }
-}
 
 let mascotWorkoutMorphTimer = null;
 
