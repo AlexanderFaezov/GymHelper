@@ -5635,10 +5635,24 @@ button:active,
     box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7), 0 0 10px rgba(184, 245, 38, 0.2) !important;
   }
 
-  /* 1.3 Reduce backdrop-filter blur on mobile — visually indistinguishable on small screens */
-  .exercise-detail-modal-overlay {
-    backdrop-filter: blur(6px) !important;
-    -webkit-backdrop-filter: blur(6px) !important;
+  /* 1.3 Eliminate GPU-heavy backdrop-filter blur on mobile modal overlays to guarantee 60 FPS slide-up animation */
+  .exercise-library-modal-overlay,
+  .exercise-detail-modal-overlay,
+  .barbell-calculator-modal-overlay,
+  .full-month-calendar-modal-overlay,
+  .presets-modal-overlay,
+  .history-modal-overlay {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(10, 13, 18, 0.96) !important;
+  }
+
+  .library-modal-card,
+  .exercise-detail-modal-card,
+  .barbell-calculator-modal-card {
+    will-change: transform;
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
   }
 
   .calendar-month-title.clickable-month-title {
