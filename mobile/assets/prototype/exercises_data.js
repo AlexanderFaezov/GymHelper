@@ -399,7 +399,6 @@
       "triceps",
       "front-delts"
     ],
-    "image": "assets/classic_pushups.jpg",
     "tertiary": [
       "serratus",
       "pectoralis-minor",
@@ -494,7 +493,6 @@
       "front-delts",
       "chest-lower"
     ],
-    "image": "assets/bench_press_lyfta.jpg",
     "tertiary": [
       "chest-upper",
       "serratus",
@@ -542,7 +540,6 @@
       "pectoralis-minor",
       "triceps"
     ],
-    "image": "assets/cable_crossover.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -2678,7 +2675,6 @@
       "brachialis",
       "brachioradialis"
     ],
-    "image": "assets/barbell_bicep_curl.jpg",
     "tertiary": [
       "front-delts",
       "forearms",
