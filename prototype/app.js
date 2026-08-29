@@ -5882,6 +5882,47 @@ function renderHistoryList() {
       </div>
     `;
   }).join('');
+function ensureHistoryCardDrawerRendered(workoutId) {
+  const drawer = document.getElementById(`apple-drawer-${workoutId}`);
+  if (!drawer) return;
+
+  if (drawer.children.length === 0) {
+    const history = getWorkoutHistory();
+    const item = history.find(w => w.id === workoutId);
+    if (!item) return;
+
+    const expandedDetailsHtml = (item.exercises || []).map((ex, exIdx) => {
+      const exImg = getExerciseImageByName(ex.name);
+      const setCount = (ex.sets || []).length;
+
+      const setCardsHtml = (ex.sets || []).map((s, sIdx) => `
+        <div class="apple-set-card-row" id="apple-set-card-${item.id}-${exIdx}-${sIdx}">
+          <span class="apple-set-num-badge">${sIdx + 1}</span>
+          <span class="apple-set-weight-val">${s.weight ? `${s.weight} кг` : '—'}</span>
+          <span class="apple-set-reps-val">${s.reps} повт</span>
+        </div>
+      `).join('');
+
+      const thumbMarkup = exImg
+        ? `<div class="apple-ex-thumb"><img src="${exImg}" class="history-ex-full-thumb"></div>`
+        : `<div class="apple-ex-thumb"><span style="font-size:18px;">🏋️‍♂️</span></div>`;
+
+      return `
+        <div class="apple-ex-block" id="apple-ex-block-${item.id}-${exIdx}">
+          <div class="apple-ex-header">
+            ${thumbMarkup}
+            <div class="apple-ex-name">${ex.name || 'Упражнение'}</div>
+            <div class="apple-ex-badge">${setCount} ${setCount === 1 ? 'подход' : setCount < 5 ? 'подхода' : 'подходов'}</div>
+          </div>
+          <div class="apple-sets-cards-list">
+            ${setCardsHtml}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    drawer.innerHTML = expandedDetailsHtml;
+  }
 }
 
 function openHistoryCardExerciseDetail(workoutId, exerciseIndex) {
@@ -5907,12 +5948,11 @@ function openHistoryCardExerciseDetail(workoutId, exerciseIndex) {
   const expandText = document.getElementById(`apple-expand-text-${workoutId}`);
 
   if (drawer && drawer.style.display === 'none') {
+    ensureHistoryCardDrawerRendered(workoutId);
     drawer.style.display = 'flex';
     expandedHistoryCardIds.add(workoutId);
     if (chevron) chevron.classList.add('is-expanded');
     if (expandText) expandText.textContent = 'Скрыть подходы';
-    // Ensure detail cards for this workout are rendered upon expansion
-    renderHistoryList();
   }
 
   // 3. Highlight target exercise block with initial neon glow that smoothly dims down
@@ -5954,6 +5994,7 @@ function toggleHistoryCardDetails(workoutId) {
   if (drawer) {
     const isCurrentlyHidden = drawer.style.display === 'none';
     if (isCurrentlyHidden) {
+      ensureHistoryCardDrawerRendered(workoutId);
       drawer.style.display = 'flex';
       expandedHistoryCardIds.add(workoutId);
       if (chevron) chevron.classList.add('is-expanded');
