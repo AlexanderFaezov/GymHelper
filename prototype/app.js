@@ -5907,7 +5907,7 @@ function renderHistoryList() {
     }).join('');
 
     const expandedDetailsHtml = isExpanded ? (item.exercises || []).map((ex, exIdx) => {
-      const exImg = getExerciseImageByName(ex.name);
+      const exImg = getExerciseThumbnailByName(ex.name);
       const setCount = (ex.sets || []).length;
 
       const setCardsHtml = (ex.sets || []).map((s, sIdx) => `
@@ -6012,7 +6012,7 @@ function ensureHistoryCardDrawerRendered(workoutId) {
     if (!item) return;
 
     const expandedDetailsHtml = (item.exercises || []).map((ex, exIdx) => {
-      const exImg = getExerciseImageByName(ex.name);
+      const exImg = getExerciseThumbnailByName(ex.name);
       const setCount = (ex.sets || []).length;
 
       const setCardsHtml = (ex.sets || []).map((s, sIdx) => `
@@ -6051,92 +6051,110 @@ function ensureHistoryCardDrawerRendered(workoutId) {
 }
 
 function openHistoryCardExerciseDetail(workoutId, exerciseIndex) {
-  const cardEl = document.getElementById(`history-card-${workoutId}`);
+  const actionFn = () => {
+    const cardEl = document.getElementById(`history-card-${workoutId}`);
 
-  // 1. Highlight top thumbnail picture card
-  if (cardEl) {
-    const allThumbs = cardEl.querySelectorAll('.history-ex-card-only-img');
-    allThumbs.forEach(t => t.classList.remove('is-active-thumb', 'history-ex-card-glow'));
+    // 1. Highlight top thumbnail picture card
+    if (cardEl) {
+      const allThumbs = cardEl.querySelectorAll('.history-ex-card-only-img');
+      allThumbs.forEach(t => t.classList.remove('is-active-thumb', 'history-ex-card-glow'));
 
-    const thumbCard = document.getElementById(`apple-ex-thumb-card-${workoutId}-${exerciseIndex}`);
-    if (thumbCard) {
-      thumbCard.classList.remove('is-active-thumb');
-      requestAnimationFrame(() => {
-        thumbCard.classList.add('is-active-thumb');
-      });
+      const thumbCard = document.getElementById(`apple-ex-thumb-card-${workoutId}-${exerciseIndex}`);
+      if (thumbCard) {
+        thumbCard.classList.remove('is-active-thumb');
+        requestAnimationFrame(() => {
+          thumbCard.classList.add('is-active-thumb');
+        });
+      }
     }
-  }
 
-  // 2. Expand drawer smoothly if closed
-  const drawer = document.getElementById(`apple-drawer-${workoutId}`);
-  const chevron = document.getElementById(`apple-chevron-${workoutId}`);
-  const expandText = document.getElementById(`apple-expand-text-${workoutId}`);
+    // 2. Expand drawer smoothly if closed
+    const drawer = document.getElementById(`apple-drawer-${workoutId}`);
+    const chevron = document.getElementById(`apple-chevron-${workoutId}`);
+    const expandText = document.getElementById(`apple-expand-text-${workoutId}`);
 
-  if (drawer && drawer.style.display === 'none') {
-    ensureHistoryCardDrawerRendered(workoutId);
-    drawer.style.display = 'flex';
-    expandedHistoryCardIds.add(workoutId);
-    if (chevron) chevron.classList.add('is-expanded');
-    if (expandText) expandText.textContent = 'Скрыть подходы';
-  }
-
-  // 3. Highlight target exercise block with initial neon glow that smoothly dims down
-  if (cardEl) {
-    const allBlocks = cardEl.querySelectorAll('.apple-ex-block');
-    allBlocks.forEach(b => b.classList.remove('is-active-target'));
-
-    const targetBlock = document.getElementById(`apple-ex-block-${workoutId}-${exerciseIndex}`);
-    if (targetBlock) {
-      targetBlock.classList.remove('is-active-target');
-      requestAnimationFrame(() => {
-        targetBlock.classList.add('is-active-target');
-      });
-
-      // Scroll target block into center view smoothly
-      setTimeout(() => {
-        targetBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }, 40);
-
-      // Flash neon glow pulse on individual set cards without forced layout reflow loop
-      const setCards = targetBlock.querySelectorAll('.apple-set-card-row');
-      setCards.forEach(sc => {
-        sc.classList.remove('apple-set-card-glow');
-        sc.classList.add('apple-set-card-glow');
-        setTimeout(() => {
-          sc.classList.remove('apple-set-card-glow');
-        }, 1800);
-      });
-    }
-  }
-}
-
-function toggleHistoryCardDetails(workoutId) {
-  const drawer = document.getElementById(`apple-drawer-${workoutId}`);
-  const chevron = document.getElementById(`apple-chevron-${workoutId}`);
-  const expandText = document.getElementById(`apple-expand-text-${workoutId}`);
-  const cardEl = document.getElementById(`history-card-${workoutId}`);
-
-  if (drawer) {
-    const isCurrentlyHidden = drawer.style.display === 'none';
-    if (isCurrentlyHidden) {
+    if (drawer && drawer.style.display === 'none') {
       ensureHistoryCardDrawerRendered(workoutId);
       drawer.style.display = 'flex';
       expandedHistoryCardIds.add(workoutId);
       if (chevron) chevron.classList.add('is-expanded');
       if (expandText) expandText.textContent = 'Скрыть подходы';
-    } else {
-      drawer.style.display = 'none';
-      expandedHistoryCardIds.delete(workoutId);
-      if (chevron) chevron.classList.remove('is-expanded');
-      if (expandText) expandText.textContent = 'Подходы';
+    }
 
-      // Clear all active highlights when collapsing!
-      if (cardEl) {
-        cardEl.querySelectorAll('.history-ex-card-only-img').forEach(t => t.classList.remove('is-active-thumb', 'history-ex-card-glow'));
-        cardEl.querySelectorAll('.apple-ex-block').forEach(b => b.classList.remove('is-active-target'));
-        cardEl.querySelectorAll('.apple-set-card-row').forEach(sc => sc.classList.remove('apple-set-card-glow'));
+    // 3. Highlight target exercise block with initial neon glow that smoothly dims down
+    if (cardEl) {
+      const allBlocks = cardEl.querySelectorAll('.apple-ex-block');
+      allBlocks.forEach(b => b.classList.remove('is-active-target'));
+
+      const targetBlock = document.getElementById(`apple-ex-block-${workoutId}-${exerciseIndex}`);
+      if (targetBlock) {
+        targetBlock.classList.remove('is-active-target');
+        requestAnimationFrame(() => {
+          targetBlock.classList.add('is-active-target');
+        });
+
+        // Scroll target block into center view smoothly
+        setTimeout(() => {
+          targetBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 40);
+
+        // Flash neon glow pulse on individual set cards without forced layout reflow loop
+        const setCards = targetBlock.querySelectorAll('.apple-set-card-row');
+        setCards.forEach(sc => {
+          sc.classList.remove('apple-set-card-glow');
+          sc.classList.add('apple-set-card-glow');
+          setTimeout(() => {
+            sc.classList.remove('apple-set-card-glow');
+          }, 1800);
+        });
       }
     }
+  };
+
+  if (typeof window.pulseupMeasurePerf === 'function') {
+    window.pulseupMeasurePerf('History thumbnail click', actionFn);
+  } else {
+    actionFn();
+  }
+}
+
+function toggleHistoryCardDetails(workoutId) {
+  const drawer = document.getElementById(`apple-drawer-${workoutId}`);
+  const isCurrentlyHidden = !drawer || drawer.style.display === 'none';
+  const actionName = isCurrentlyHidden ? 'History card expand' : 'History card collapse';
+
+  const actionFn = () => {
+    const chevron = document.getElementById(`apple-chevron-${workoutId}`);
+    const expandText = document.getElementById(`apple-expand-text-${workoutId}`);
+    const cardEl = document.getElementById(`history-card-${workoutId}`);
+
+    if (drawer) {
+      if (isCurrentlyHidden) {
+        ensureHistoryCardDrawerRendered(workoutId);
+        drawer.style.display = 'flex';
+        expandedHistoryCardIds.add(workoutId);
+        if (chevron) chevron.classList.add('is-expanded');
+        if (expandText) expandText.textContent = 'Скрыть подходы';
+      } else {
+        drawer.style.display = 'none';
+        expandedHistoryCardIds.delete(workoutId);
+        if (chevron) chevron.classList.remove('is-expanded');
+        if (expandText) expandText.textContent = 'Подходы';
+
+        // Clear all active highlights when collapsing!
+        if (cardEl) {
+          cardEl.querySelectorAll('.history-ex-card-only-img').forEach(t => t.classList.remove('is-active-thumb', 'history-ex-card-glow'));
+          cardEl.querySelectorAll('.apple-ex-block').forEach(b => b.classList.remove('is-active-target'));
+          cardEl.querySelectorAll('.apple-set-card-row').forEach(sc => sc.classList.remove('apple-set-card-glow'));
+        }
+      }
+    }
+  };
+
+  if (typeof window.pulseupMeasurePerf === 'function') {
+    window.pulseupMeasurePerf(actionName, actionFn);
+  } else {
+    actionFn();
   }
 }
 

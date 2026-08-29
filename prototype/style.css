@@ -6888,3 +6888,11 @@ button:active,
   0% { border-color: rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.02); }
   100% { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); }
 }
+
+/* ── Modal Backdrop Layout Containment (Isolates screen-workout from background layout passes) ── */
+.history-modal-overlay.open ~ .screen,
+.exercise-library-modal-overlay.open ~ .screen,
+.exercise-detail-modal-overlay.open ~ .screen,
+.presets-modal-overlay.open ~ .screen {
+  contain: layout style;
+}

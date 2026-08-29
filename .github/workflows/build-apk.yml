@@ -39,7 +39,7 @@ jobs:
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: PulseUp-v0.3.4-APK
+          name: PulseUp-v0.3.5-APK
           path: mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
           retention-days: 7
 

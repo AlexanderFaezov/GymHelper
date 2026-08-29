@@ -5907,7 +5907,7 @@ function renderHistoryList() {
     }).join('');
 
     const expandedDetailsHtml = isExpanded ? (item.exercises || []).map((ex, exIdx) => {
-      const exImg = getExerciseImageByName(ex.name);
+      const exImg = getExerciseThumbnailByName(ex.name);
       const setCount = (ex.sets || []).length;
 
       const setCardsHtml = (ex.sets || []).map((s, sIdx) => `
@@ -6012,7 +6012,7 @@ function ensureHistoryCardDrawerRendered(workoutId) {
     if (!item) return;
 
     const expandedDetailsHtml = (item.exercises || []).map((ex, exIdx) => {
-      const exImg = getExerciseImageByName(ex.name);
+      const exImg = getExerciseThumbnailByName(ex.name);
       const setCount = (ex.sets || []).length;
 
       const setCardsHtml = (ex.sets || []).map((s, sIdx) => `

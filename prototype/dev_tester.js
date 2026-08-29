@@ -107,8 +107,9 @@
     lastFrameTime = now;
 
     // Ignore frames after tab inactivity / window blur (delta > 150ms)
-    if (delta > 0 && delta < 150) {
-      const currentFps = Math.round(1000 / delta);
+    // Clamp delta >= 6.5ms (max 144 FPS) to prevent micro-RAF timing jitter / noise (>200 FPS bursts)
+    if (delta > 6.5 && delta < 150) {
+      const currentFps = Math.min(144, Math.round(1000 / delta));
       // Dynamic FPS reading (supports 60Hz, 90Hz, 120Hz, 144Hz displays)
       fps = Math.max(1, currentFps);
 
@@ -210,15 +211,19 @@
     }
   };
 
-  // Monitor MutationObserver for Modals
+  // Monitor MutationObserver for Modals (with deduplication)
+  const modalLastStateMap = new Map();
   const modalObserver = new MutationObserver((mutations) => {
     mutations.forEach((m) => {
       if (m.type === 'attributes' && m.attributeName === 'class') {
         const el = m.target;
-        if (el.classList.contains('exercise-library-modal-overlay') || el.classList.contains('exercise-detail-modal-overlay')) {
+        if (el.classList.contains('exercise-library-modal-overlay') || el.classList.contains('exercise-detail-modal-overlay') || el.classList.contains('full-month-calendar-modal-overlay') || el.classList.contains('history-modal-overlay') || el.classList.contains('presets-modal-overlay')) {
           const isOpen = el.classList.contains('open');
-          const modalId = el.id || 'modal';
-          addLog('MODAL', isOpen ? `🪟 Открыто окно: ${modalId}` : `🔒 Закрыто окно: ${modalId}`);
+          const modalId = el.id || el.className.split(' ')[0] || 'modal';
+          if (modalLastStateMap.get(modalId) !== isOpen) {
+            modalLastStateMap.set(modalId, isOpen);
+            addLog('MODAL', isOpen ? `🪟 Открыто окно: ${modalId}` : `🔒 Закрыто окно: ${modalId}`);
+          }
         }
       }
     });
