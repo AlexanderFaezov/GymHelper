@@ -156,12 +156,12 @@
     hudEl = document.createElement('div');
     hudEl.id = 'pulseup-dev-hud';
     hudEl.style.cssText = `
-      position: fixed;
+      position: absolute;
       bottom: 84px;
       right: 12px;
       z-index: 99999;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid rgba(184, 245, 38, 0.4);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(184, 245, 38, 0.5);
       border-radius: 16px;
       padding: 6px 10px;
       display: flex;
@@ -169,35 +169,94 @@
       gap: 8px;
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.85);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       font-size: 11px;
       font-weight: 700;
       color: #FFFFFF;
       user-select: none;
+      touch-action: none;
+      cursor: move;
     `;
 
     hudEl.innerHTML = `
-      <div id="hud-fps-badge" style="display: flex; align-items: center; gap: 4px; color: #B8F526;">
+      <div id="hud-fps-badge" style="display: flex; align-items: center; gap: 4px; color: #B8F526; cursor: move;">
         <span style="width: 6px; height: 6px; border-radius: 50%; background: #B8F526; display: inline-block;"></span>
         <span id="hud-fps-text">60 FPS</span>
       </div>
       <span style="color: rgba(255,255,255,0.2);">|</span>
-      <span id="hud-screen-text" style="color: #94A3B8; max-width: 75px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">home</span>
-      <button id="hud-btn-copy-log" style="background: rgba(184, 245, 38, 0.15); border: 1px solid rgba(184, 245, 38, 0.4); border-radius: 8px; color: #B8F526; font-size: 10px; font-weight: 800; padding: 4px 7px; cursor: pointer;">📋 Лог</button>
+      <span id="hud-screen-text" style="color: #94A3B8; max-width: 70px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">home</span>
+      <button id="hud-btn-copy-log" style="background: rgba(184, 245, 38, 0.18); border: 1px solid rgba(184, 245, 38, 0.5); border-radius: 8px; color: #B8F526; font-size: 10px; font-weight: 800; padding: 4px 7px; cursor: pointer;">📋 Лог</button>
       <button id="hud-btn-devtools" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #FFF; font-size: 10px; font-weight: 800; padding: 4px 7px; cursor: pointer;">🛠️ Dev</button>
     `;
 
-    document.body.appendChild(hudEl);
+    const appContainer = document.getElementById('app') || document.body;
+    appContainer.appendChild(hudEl);
+
+    // Make HUD widget draggable
+    makeHudDraggable(hudEl);
 
     // Event Listeners for HUD buttons
-    document.getElementById('hud-btn-copy-log').addEventListener('click', exportAndCopyLog);
-    document.getElementById('hud-btn-devtools').addEventListener('click', toggleErudaDevTools);
+    document.getElementById('hud-btn-copy-log').addEventListener('click', (e) => {
+      e.stopPropagation();
+      exportAndCopyLog();
+    });
+    document.getElementById('hud-btn-devtools').addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleErudaDevTools();
+    });
 
     // Observe overlays
     document.querySelectorAll('.exercise-library-modal-overlay, .exercise-detail-modal-overlay').forEach(el => {
       modalObserver.observe(el, { attributes: true });
     });
+  }
+
+  function makeHudDraggable(el) {
+    let isDragging = false;
+    let startX, startY, initialLeft, initialTop;
+
+    function onStart(e) {
+      if (e.target.tagName === 'BUTTON') return;
+      isDragging = true;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const rect = el.getBoundingClientRect();
+      const parentRect = (el.offsetParent || document.body).getBoundingClientRect();
+      
+      startX = clientX;
+      startY = clientY;
+      initialLeft = rect.left - parentRect.left;
+      initialTop = rect.top - parentRect.top;
+      
+      el.style.bottom = 'auto';
+      el.style.right = 'auto';
+      el.style.left = `${initialLeft}px`;
+      el.style.top = `${initialTop}px`;
+    }
+
+    function onMove(e) {
+      if (!isDragging) return;
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      const dx = clientX - startX;
+      const dy = clientY - startY;
+
+      el.style.left = `${initialLeft + dx}px`;
+      el.style.top = `${initialTop + dy}px`;
+    }
+
+    function onEnd() {
+      isDragging = false;
+    }
+
+    el.addEventListener('mousedown', onStart);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onEnd);
+
+    el.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onEnd);
   }
 
   function updateHudDisplay() {
