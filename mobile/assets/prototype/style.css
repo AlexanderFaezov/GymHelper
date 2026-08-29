@@ -3909,6 +3909,20 @@ body {
   transform: scale(1.1);
 }
 
+.video-play-center-btn:active {
+  transform: scale(0.92) !important;
+  opacity: 0.85;
+}
+
+.video-play-center-btn.is-loading {
+  animation: playBtnPulseLoader 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes playBtnPulseLoader {
+  0% { transform: scale(1); box-shadow: 0 0 12px rgba(184, 245, 38, 0.4); }
+  100% { transform: scale(1.12); box-shadow: 0 0 28px rgba(184, 245, 38, 0.9); }
+}
+
 .video-bottom-controls {
   position: absolute;
   bottom: 0;

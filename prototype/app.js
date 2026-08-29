@@ -1768,6 +1768,9 @@ function openExerciseDetail(ex) {
   const modal = document.getElementById('exercise-detail-modal');
   if (!modal) return;
 
+  // Trigger modal open animation instantly on 60 FPS before doing heavy DOM renders
+  modal.classList.add('open');
+
   const equipName = equipmentLabels[ex.equipment] || ex.equipment;
   const primaryKey = (ex.primary && ex.primary[0]) || 'chest';
   const primaryName = muscleLabels[primaryKey] || primaryKey;
@@ -2018,8 +2021,6 @@ function openExerciseDetail(ex) {
   if (cardBox) cardBox.scrollTop = 0;
   const scrollBody = document.getElementById('detail-modal-content');
   if (scrollBody) scrollBody.scrollTop = 0;
-
-  modal.classList.add('open');
 
   requestAnimationFrame(() => {
     if (modal) modal.scrollTop = 0;
@@ -5331,8 +5332,26 @@ function addSetToEditingExercise(exIndex) {
   if (!editingPresetObject) return;
   const sets = editingPresetObject.exercises[exIndex].sets;
   const lastSet = sets.length > 0 ? sets[sets.length - 1] : { weight: 60, reps: 10 };
-  sets.push({ weight: lastSet.weight || 60, reps: lastSet.reps || 10 });
-  renderEditPresetExercisesList();
+  const newSet = { weight: lastSet.weight || 60, reps: lastSet.reps || 10 };
+  sets.push(newSet);
+
+  const card = document.querySelector(`.workout-exercise-card[data-index="${exIndex}"]`);
+  const setsList = card ? card.querySelector('.wec-sets-list') : null;
+  if (setsList) {
+    const setIndex = sets.length - 1;
+    const row = document.createElement('div');
+    row.className = 'wec-set-row';
+    row.innerHTML = `
+      <span class="wec-set-num">${setIndex + 1}</span>
+      <input type="number" class="wec-input weight" name="weight" value="${newSet.weight}" placeholder="кг" oninput="onEditPresetWeightChange(${exIndex}, ${setIndex}, this.value)">
+      <span class="wec-sep">×</span>
+      <input type="number" class="wec-input reps" name="reps" value="${newSet.reps}" placeholder="повт" oninput="onEditPresetRepsChange(${exIndex}, ${setIndex}, this.value)">
+      <button class="wec-remove-row-btn" onclick="removeSetFromEditingExercise(${exIndex}, ${setIndex})" title="Удалить подход">✕</button>
+    `;
+    setsList.appendChild(row);
+  } else {
+    renderEditPresetExercisesList();
+  }
 }
 
 function removeSetFromEditingExercise(exIndex, setIndex) {
