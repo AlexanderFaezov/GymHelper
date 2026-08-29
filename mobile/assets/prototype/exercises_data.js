@@ -290,7 +290,6 @@
       "pectoralis-minor",
       "triceps"
     ],
-    "image": "assets/cable_crossover.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -311,7 +310,6 @@
       "front-delts",
       "pectoralis-minor"
     ],
-    "image": "assets/cable_crossover.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus"
