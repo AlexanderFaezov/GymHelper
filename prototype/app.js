@@ -526,11 +526,11 @@ function triggerNeonSplash(targetEl) {
   const centerX = rect.left - appRect.left + rect.width / 2;
   const centerY = rect.top - appRect.top + rect.height / 2;
 
-  const sparkCount = 8;
-  for (let i = 0; i < sparkCount; i++) {
+  const heroSparkCount = _isTouchDevice ? 4 : 8;
+  for (let i = 0; i < heroSparkCount; i++) {
     const spark = document.createElement('div');
     spark.className = 'hero-neon-splash-spark';
-    const angle = (i * (360 / sparkCount)) * (Math.PI / 180);
+    const angle = (i * (360 / heroSparkCount)) * (Math.PI / 180);
     const dist = 18 + Math.random() * 12;
     const tx = Math.cos(angle) * dist;
     const ty = Math.sin(angle) * dist;
@@ -541,7 +541,7 @@ function triggerNeonSplash(targetEl) {
     spark.style.setProperty('--ty', `${ty}px`);
 
     app.appendChild(spark);
-    setTimeout(() => spark.remove(), 450);
+    setTimeout(() => spark.remove(), _isTouchDevice ? 350 : 450);
   }
 }
 
@@ -1619,7 +1619,7 @@ function updateVirtualLibraryScroll(forceRebuild = false) {
     const primaryNames = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : 'Все тело';
 
     const thumbHtml = ex.image
-      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\\'lib-item-fallback-icon\\'>${icon}</span>';">`
+      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img" width="44" height="44" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\\'lib-item-fallback-icon\\'>${icon}</span>';">`
       : `<span class="lib-item-fallback-icon">${icon}</span>`;
 
     const itemEl = document.createElement('div');
@@ -1895,7 +1895,7 @@ function openExerciseDetail(ex) {
         const altIcon = equipmentIcons[alt.equipment] || '🏋️';
         const altEquip = equipmentLabels[alt.equipment] || alt.equipment;
         const altPreviewHtml = alt.image
-          ? `<img src="${alt.image}" alt="${alt.name}" class="alt-card-thumb-img" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display='none'">`
+          ? `<img src="${alt.image}" alt="${alt.name}" class="alt-card-thumb-img" width="44" height="44" draggable="false" loading="lazy" decoding="async" onerror="this.onerror=null;this.style.display='none'">`
           : `<span class="alt-card-fallback-icon">${altIcon}</span>`;
 
         return `
@@ -2300,11 +2300,11 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
       return `
         <div class="wec-set-row cardio-row" data-type="cardio">
           <span class="wec-set-num">${idx + 1}</span>
-          <input type="number" step="0.1" class="wec-input distance" value="${dist}" placeholder="км" oninput="onCardioInputChange(this, 'dist'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
+          <input type="number" step="0.1" class="wec-input distance" name="distance" value="${dist}" placeholder="км" oninput="onCardioInputChange(this, 'dist'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
           <span class="wec-sep">км</span>
-          <input type="number" step="0.5" class="wec-input minutes" value="${mins}" placeholder="мин" oninput="onCardioInputChange(this, 'mins'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
+          <input type="number" step="0.5" class="wec-input minutes" name="minutes" value="${mins}" placeholder="мин" oninput="onCardioInputChange(this, 'mins'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
           <span class="wec-sep">мин</span>
-          <input type="text" class="wec-input pace" value="${pace}" placeholder="5:00" oninput="onCardioInputChange(this, 'pace'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)" title="Настраиваемый темп бега (мин/км)">
+          <input type="text" class="wec-input pace" name="pace" value="${pace}" placeholder="5:00" oninput="onCardioInputChange(this, 'pace'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)" title="Настраиваемый темп бега (мин/км)">
           <div class="wec-check-circle ${s.isDone ? 'done' : ''}" onclick="toggleSetDone(this)">✓</div>
           <button class="wec-remove-row-btn" onclick="removeSingleSetRow(this)" title="Удалить забег">✕</button>
         </div>
@@ -2313,9 +2313,9 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
       return `
         <div class="wec-set-row">
           <span class="wec-set-num">${idx + 1}</span>
-          <input type="number" class="wec-input weight" value="${s.weight}" placeholder="кг" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
+          <input type="number" class="wec-input weight" name="weight" value="${s.weight}" placeholder="кг" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
           <span class="wec-sep">×</span>
-          <input type="number" class="wec-input reps" value="${s.reps}" placeholder="повт" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
+          <input type="number" class="wec-input reps" name="reps" value="${s.reps}" placeholder="повт" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
           <div class="wec-check-circle ${s.isDone ? 'done' : ''}" onclick="toggleSetDone(this)">✓</div>
           <button class="wec-remove-row-btn" onclick="removeSingleSetRow(this)" title="Удалить подход">✕</button>
         </div>
@@ -2455,11 +2455,11 @@ function addSetRowToExercise(cardId) {
     newRow.setAttribute('data-type', 'cardio');
     newRow.innerHTML = `
       <span class="wec-set-num">${nextNum}</span>
-      <input type="number" step="0.1" class="wec-input distance" value="${lastDist}" placeholder="км" oninput="onCardioInputChange(this, 'dist'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
+      <input type="number" step="0.1" class="wec-input distance" name="distance" value="${lastDist}" placeholder="км" oninput="onCardioInputChange(this, 'dist'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
       <span class="wec-sep">км</span>
-      <input type="number" step="0.5" class="wec-input minutes" value="${lastMins}" placeholder="мин" oninput="onCardioInputChange(this, 'mins'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
+      <input type="number" step="0.5" class="wec-input minutes" name="minutes" value="${lastMins}" placeholder="мин" oninput="onCardioInputChange(this, 'mins'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
       <span class="wec-sep">мин</span>
-      <input type="text" class="wec-input pace" value="${lastPace}" placeholder="5:00" oninput="onCardioInputChange(this, 'pace'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)" title="Настраиваемый темп бега (мин/км)">
+      <input type="text" class="wec-input pace" name="pace" value="${lastPace}" placeholder="5:00" oninput="onCardioInputChange(this, 'pace'); recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)" title="Настраиваемый темп бега (мин/км)">
       <div class="wec-check-circle" onclick="toggleSetDone(this)">✓</div>
       <button class="wec-remove-row-btn" onclick="removeSingleSetRow(this)" title="Удалить забег">✕</button>
     `;
@@ -2474,9 +2474,9 @@ function addSetRowToExercise(cardId) {
     newRow.className = 'wec-set-row';
     newRow.innerHTML = `
       <span class="wec-set-num">${nextNum}</span>
-      <input type="number" class="wec-input weight" value="${lastWeight}" placeholder="кг" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
+      <input type="number" class="wec-input weight" name="weight" value="${lastWeight}" placeholder="кг" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
       <span class="wec-sep">×</span>
-      <input type="number" class="wec-input reps" value="${lastReps}" placeholder="повт" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
+      <input type="number" class="wec-input reps" name="reps" value="${lastReps}" placeholder="повт" oninput="recalculateWorkoutStats(); debouncedSaveCurrentDayWorkoutState(selectedDay)">
       <div class="wec-check-circle" onclick="toggleSetDone(this)">✓</div>
       <button class="wec-remove-row-btn" onclick="removeSingleSetRow(this)" title="Удалить подход">✕</button>
     `;
@@ -2538,12 +2538,13 @@ function triggerSetCheckmarkEffect(btn) {
   btn.classList.add('anim-check-bounce');
   setTimeout(() => btn.classList.remove('anim-check-bounce'), 500);
 
-  // 2. Micro-Confetti Sparks around checkmark
+  // 2. Micro-Confetti Sparks around checkmark (reduced on mobile for perf)
   const colors = ['#B8F526', '#00F0FF', '#FFFFFF', '#FFE600'];
-  for (let i = 0; i < 8; i++) {
+  const sparkCount = _isTouchDevice ? 4 : 8;
+  for (let i = 0; i < sparkCount; i++) {
     const spark = document.createElement('div');
     spark.className = 'set-check-spark';
-    const angle = (i / 8) * 360 + (Math.random() * 15 - 7.5);
+    const angle = (i / sparkCount) * 360 + (Math.random() * 15 - 7.5);
     const dist = 18 + Math.random() * 22;
     const color = colors[i % colors.length];
 
@@ -2553,7 +2554,7 @@ function triggerSetCheckmarkEffect(btn) {
     spark.style.boxShadow = `0 0 6px ${color}`;
 
     btn.appendChild(spark);
-    setTimeout(() => spark.remove(), 450);
+    setTimeout(() => spark.remove(), _isTouchDevice ? 350 : 450);
   }
 
   // 3. Slot-Machine Roll Flash on Weight & Reps inputs in same row
@@ -2908,7 +2909,8 @@ function triggerPlanConfirmationAnim(btn) {
   // Spawn 14 signature Neon Lime vector sparkles all around the button!
   const rect = btn.getBoundingClientRect();
   const sparkles = ['✦', '★', '✸', '❇', '✦', '★', '✹', '◆', '✦', '★', '✸', '❇', '✦', '★'];
-  for (let i = 0; i < 14; i++) {
+  const jellySparkleCount = _isTouchDevice ? 6 : 14;
+  for (let i = 0; i < jellySparkleCount; i++) {
     const sp = document.createElement('div');
     sp.className = 'playful-floating-sparkle';
     sp.textContent = sparkles[i % sparkles.length];
@@ -2930,7 +2932,7 @@ function triggerPlanConfirmationAnim(btn) {
     sp.style.setProperty('--ty', `${ty}px`);
 
     document.body.appendChild(sp);
-    setTimeout(() => sp.remove(), 850);
+    setTimeout(() => sp.remove(), _isTouchDevice ? 600 : 850);
   }
 
   if (navigator.vibrate) {
@@ -3209,7 +3211,8 @@ function triggerHistorySaveCelebrationAnim(dateStr) {
   const centerX = window.innerWidth / 2;
   const centerY = window.innerHeight * 0.48;
 
-  for (let i = 0; i < 14; i++) {
+  const celebSparkleCount = _isTouchDevice ? 6 : 14;
+  for (let i = 0; i < celebSparkleCount; i++) {
     const sp = document.createElement('div');
     sp.className = 'playful-floating-sparkle';
     sp.textContent = sparkles[i % sparkles.length];
@@ -3228,7 +3231,7 @@ function triggerHistorySaveCelebrationAnim(dateStr) {
     sp.style.setProperty('--ty', `${ty}px`);
 
     document.body.appendChild(sp);
-    setTimeout(() => sp.remove(), 1100);
+    setTimeout(() => sp.remove(), _isTouchDevice ? 700 : 1100);
   }
 
   if (navigator.vibrate) {
@@ -3700,7 +3703,7 @@ function renderAdminExercisesList() {
       card.className = 'admin-ex-card';
 
       const adminPreviewHtml = ex.image
-        ? `<img src="${ex.image}" alt="${ex.name}" class="admin-preview-img" loading="lazy" decoding="async">`
+        ? `<img src="${ex.image}" alt="${ex.name}" class="admin-preview-img" width="42" height="42" loading="lazy" decoding="async">`
         : `<div class="admin-card-icon">${icon}</div>`;
 
       card.innerHTML = `
@@ -4457,7 +4460,13 @@ function initMascotTimerGesture() {
   window.addEventListener('mouseup', onPointerUp);
 }
 
+// Mobile performance: detect touch device once
+const _isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
+
 function init3DParallaxCards() {
+  // Skip 3D parallax entirely on touch devices — no hover, saves CPU/GPU
+  if (_isTouchDevice) return;
+
   let ticking = false;
   document.addEventListener('mousemove', (e) => {
     if (!ticking) {
@@ -4491,6 +4500,15 @@ function init3DParallaxCards() {
       card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0)';
     }
   }, { passive: true });
+}
+
+// Debounce utility for search inputs
+function _debounce(fn, delay) {
+  let timer;
+  return function(...args) {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn.apply(this, args), delay);
+  };
 }
 
 // ── Search & Filter Listeners ──
@@ -4531,16 +4549,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const searchLib = document.getElementById('library-search-input');
   if (searchLib) {
-    searchLib.addEventListener('input', () => {
+    searchLib.addEventListener('input', _debounce(() => {
       renderLibraryExercises();
-    });
+    }, 150));
   }
 
   const searchAdmin = document.getElementById('admin-search-input');
   if (searchAdmin) {
-    searchAdmin.addEventListener('input', () => {
+    searchAdmin.addEventListener('input', _debounce(() => {
       renderAdminExercisesList();
-    });
+    }, 150));
   }
 });
 
@@ -4790,9 +4808,9 @@ function renderEditPresetExercisesList() {
     const setsRowsHtml = (ex.sets || []).map((s, setIndex) => `
       <div class="wec-set-row">
         <span class="wec-set-num">${setIndex + 1}</span>
-        <input type="number" class="wec-input weight" value="${s.weight || 0}" placeholder="кг" oninput="onEditPresetWeightChange(${exIndex}, ${setIndex}, this.value)">
+        <input type="number" class="wec-input weight" name="weight" value="${s.weight || 0}" placeholder="кг" oninput="onEditPresetWeightChange(${exIndex}, ${setIndex}, this.value)">
         <span class="wec-sep">×</span>
-        <input type="number" class="wec-input reps" value="${s.reps || 10}" placeholder="повт" oninput="onEditPresetRepsChange(${exIndex}, ${setIndex}, this.value)">
+        <input type="number" class="wec-input reps" name="reps" value="${s.reps || 10}" placeholder="повт" oninput="onEditPresetRepsChange(${exIndex}, ${setIndex}, this.value)">
         <button class="wec-remove-row-btn" onclick="removeSetFromEditingExercise(${exIndex}, ${setIndex})" title="Удалить подход">✕</button>
       </div>
     `).join('');
@@ -6169,16 +6187,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const searchLib = document.getElementById('library-search-input');
   if (searchLib) {
-    searchLib.addEventListener('input', () => {
+    searchLib.addEventListener('input', _debounce(() => {
       if (typeof renderLibraryExercises === 'function') renderLibraryExercises();
-    });
+    }, 150));
   }
 
   const searchAdmin = document.getElementById('admin-search-input');
   if (searchAdmin) {
-    searchAdmin.addEventListener('input', () => {
+    searchAdmin.addEventListener('input', _debounce(() => {
       if (typeof renderAdminExercisesList === 'function') renderAdminExercisesList();
-    });
+    }, 150));
   }
 });
 

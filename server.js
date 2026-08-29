@@ -1,6 +1,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const PORT = 8080;
 const ROOT = path.resolve(__dirname, 'prototype');
@@ -15,7 +16,11 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.webp': 'image/webp',
 };
+
+// Extensions eligible for gzip/deflate compression
+const COMPRESSIBLE_EXT = new Set(['.html', '.css', '.js', '.json', '.svg']);
 
 const server = http.createServer((req, res) => {
   let reqPath = decodeURI(req.url.split('?')[0]);
@@ -39,18 +44,49 @@ const server = http.createServer((req, res) => {
     const ext = path.extname(filePath).toLowerCase();
     const contentType = MIME_TYPES[ext] || 'application/octet-stream';
 
-    res.writeHead(200, {
+    // Generate ETag from file size + mtime for conditional caching
+    const etag = `"${stats.size.toString(16)}-${stats.mtimeMs.toString(16)}"`;
+
+    // Check If-None-Match for 304 Not Modified
+    if (req.headers['if-none-match'] === etag) {
+      res.writeHead(304);
+      res.end();
+      return;
+    }
+
+    const headers = {
       'Content-Type': contentType,
       'Access-Control-Allow-Origin': '*',
-      'Cache-Control': 'no-store, no-cache, must-revalidate, proxy-revalidate, max-age=0',
-      'Pragma': 'no-cache',
-      'Expires': '0'
-    });
+      'Cache-Control': 'no-cache, must-revalidate',
+      'ETag': etag,
+      'Vary': 'Accept-Encoding',
+    };
 
+    // Apply gzip/deflate compression for text-based resources
+    if (COMPRESSIBLE_EXT.has(ext)) {
+      const acceptEncoding = (req.headers['accept-encoding'] || '').toLowerCase();
+      
+      if (acceptEncoding.includes('gzip')) {
+        headers['Content-Encoding'] = 'gzip';
+        res.writeHead(200, headers);
+        fs.createReadStream(filePath).pipe(zlib.createGzip({ level: 6 })).pipe(res);
+        return;
+      } else if (acceptEncoding.includes('deflate')) {
+        headers['Content-Encoding'] = 'deflate';
+        res.writeHead(200, headers);
+        fs.createReadStream(filePath).pipe(zlib.createDeflate()).pipe(res);
+        return;
+      }
+    }
+
+    // No compression — serve raw file
+    res.writeHead(200, headers);
     fs.createReadStream(filePath).pipe(res);
   });
 });
 
 server.listen(PORT, () => {
   console.log(`🌐 FitPulse Interactive Prototype is live at http://localhost:${PORT}`);
+  console.log(`   ⚡ gzip compression enabled for HTML/CSS/JS/JSON/SVG`);
+  console.log(`   📦 ETag conditional caching active`);
 });
