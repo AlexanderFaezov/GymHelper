@@ -506,9 +506,9 @@
          BARBELL PLATE CALCULATOR MODAL (КАЛЬКУЛЯТОР ШТАНГИ И БЛИНОВ)
          ========================================================================== -->
     <div class="exercise-library-modal-overlay" id="barbell-calculator-modal">
-      <div class="library-modal-card" style="height: auto; max-height: 92%; padding: 18px 16px 24px;">
+      <div class="library-modal-card" style="max-height: 90vh; padding: 18px 16px 16px; display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;">
         <div class="modal-drag-indicator"></div>
-        <div class="modal-top-bar">
+        <div class="modal-top-bar" style="flex-shrink: 0; margin-bottom: 10px;">
           <div>
             <h2 class="modal-title">Калькулятор штанги</h2>
             <span style="font-size: 11px; color: var(--text-grey);">Раскладка блинов на гриф</span>
@@ -516,92 +516,96 @@
           <button class="modal-close-btn" onclick="closeBarbellCalculatorModal()">✕</button>
         </div>
 
-        <!-- 1. Visual Barbell Representation (Standard & EZ-Curl) -->
-        <div class="barbell-visual-box" id="barbell-visual-container">
-          <div class="barbell-shaft standard" id="barbell-shaft-standard"></div>
+        <div class="scroll-body" style="flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding-right: 2px;">
 
-          <!-- Authentic EZ-Curl Zigzag Barbell Shaft -->
-          <svg class="barbell-shaft-ez" id="barbell-shaft-ez" viewBox="0 0 340 32" fill="none"
-            preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="ezChromeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#FFFFFF" />
-                <stop offset="30%" stop-color="#E2E8F0" />
-                <stop offset="65%" stop-color="#64748B" />
-                <stop offset="100%" stop-color="#1E293B" />
-              </linearGradient>
-              <filter id="ezShadow" x="-10%" y="-10%" width="120%" height="120%">
-                <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.7" />
-              </filter>
-            </defs>
-            <!-- EZ Iconic Zigzag Curve -->
-            <path d="M 20 16 L 80 16 L 110 8 L 140 24 L 170 8 L 200 24 L 230 8 L 260 16 L 320 16"
-              stroke="url(#ezChromeGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
-              filter="url(#ezShadow)" />
-            <!-- Knurled Grip Ridges -->
-            <path d="M 105 10 L 135 22 M 205 22 L 235 10" stroke="rgba(0,0,0,0.3)" stroke-width="2"
-              stroke-dasharray="3 2" />
-          </svg>
+          <!-- 1. Visual Barbell Representation (Standard & EZ-Curl) -->
+          <div class="barbell-visual-box" id="barbell-visual-container">
+            <div class="barbell-shaft standard" id="barbell-shaft-standard"></div>
 
-          <div class="barbell-collar left"></div>
-          <div class="barbell-sleeve left" id="visual-plates-left">
-            <!-- Left Plates Rendered by JS -->
+            <!-- Authentic EZ-Curl Zigzag Barbell Shaft -->
+            <svg class="barbell-shaft-ez" id="barbell-shaft-ez" viewBox="0 0 340 32" fill="none"
+              preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="ezChromeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#FFFFFF" />
+                  <stop offset="30%" stop-color="#E2E8F0" />
+                  <stop offset="65%" stop-color="#64748B" />
+                  <stop offset="100%" stop-color="#1E293B" />
+                </linearGradient>
+                <filter id="ezShadow" x="-10%" y="-10%" width="120%" height="120%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity="0.7" />
+                </filter>
+              </defs>
+              <!-- EZ Iconic Zigzag Curve -->
+              <path d="M 20 16 L 80 16 L 110 8 L 140 24 L 170 8 L 200 24 L 230 8 L 260 16 L 320 16"
+                stroke="url(#ezChromeGrad)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"
+                filter="url(#ezShadow)" />
+              <!-- Knurled Grip Ridges -->
+              <path d="M 105 10 L 135 22 M 205 22 L 235 10" stroke="rgba(0,0,0,0.3)" stroke-width="2"
+                stroke-dasharray="3 2" />
+            </svg>
+
+            <div class="barbell-collar left"></div>
+            <div class="barbell-sleeve left" id="visual-plates-left">
+              <!-- Left Plates Rendered by JS -->
+            </div>
+            <div class="barbell-center-mark">
+              <span id="visual-total-badge">100 кг</span>
+            </div>
+            <div class="barbell-collar right"></div>
+            <div class="barbell-sleeve right" id="visual-plates-right">
+              <!-- Right Plates Rendered by JS -->
+            </div>
           </div>
-          <div class="barbell-center-mark">
-            <span id="visual-total-badge">100 кг</span>
+
+          <!-- 2. Target Weight Input & Step Buttons (2.5, 5, 10) -->
+          <div class="calc-weight-control-card">
+            <span class="calc-section-label">Целевой общий вес штанги</span>
+
+            <!-- Full-width Weight Input Display on Top -->
+            <div class="calc-main-input-wrap-full">
+              <input type="number" id="calc-target-weight-input" name="target_weight" autocomplete="off" value="100" min="10" max="1000" step="2.5"
+                oninput="onTargetWeightInput()">
+              <span class="calc-unit-label">кг</span>
+            </div>
+
+            <!-- All Step Buttons in Dedicated Row Below -->
+            <div class="calc-quick-steps-row">
+              <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-10)">-10</button>
+              <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-5)">-5</button>
+              <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-2.5)">-2.5</button>
+              <button class="calc-chip-step plus" onclick="adjustBarbellWeight(2.5)">+2.5</button>
+              <button class="calc-chip-step plus" onclick="adjustBarbellWeight(5)">+5</button>
+              <button class="calc-chip-step plus" onclick="adjustBarbellWeight(10)">+10</button>
+            </div>
           </div>
-          <div class="barbell-collar right"></div>
-          <div class="barbell-sleeve right" id="visual-plates-right">
-            <!-- Right Plates Rendered by JS -->
+
+          <!-- 3. Barbell Type / Weight Selector -->
+          <div class="calc-control-group">
+            <span class="calc-section-label">Вес грифа</span>
+            <div class="calc-bar-selector-row">
+              <button class="calc-bar-btn active" data-bar="20" onclick="selectBarWeight(20, this)">20 кг
+                (Мужской)</button>
+              <button class="calc-bar-btn" data-bar="15" onclick="selectBarWeight(15, this)">15 кг (Женский)</button>
+              <button class="calc-bar-btn" data-bar="10" onclick="selectBarWeight(10, this)">10 кг (EZ-гриф)</button>
+            </div>
           </div>
+
+          <!-- 4. Calculated Breakdown Summary (Общий вес и раскладка) -->
+          <div class="calc-breakdown-card">
+            <div class="calc-breakdown-header">
+              <span>Вес блинов:</span>
+              <span class="calc-per-side-value" id="calc-total-plates-weight">80 кг</span>
+            </div>
+            <div class="calc-plates-chips-list" id="calc-plates-list">
+              <!-- Rendered by JS -->
+            </div>
+          </div>
+
         </div>
 
-        <!-- 2. Target Weight Input & Step Buttons (2.5, 5, 10) -->
-        <div class="calc-weight-control-card">
-          <span class="calc-section-label">Целевой общий вес штанги</span>
-
-          <!-- Full-width Weight Input Display on Top -->
-          <div class="calc-main-input-wrap-full">
-            <input type="number" id="calc-target-weight-input" name="target_weight" autocomplete="off" value="100" min="10" max="1000" step="2.5"
-              oninput="onTargetWeightInput()">
-            <span class="calc-unit-label">кг</span>
-          </div>
-
-          <!-- All Step Buttons in Dedicated Row Below -->
-          <div class="calc-quick-steps-row">
-            <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-10)">-10</button>
-            <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-5)">-5</button>
-            <button class="calc-chip-step minus" onclick="adjustBarbellWeight(-2.5)">-2.5</button>
-            <button class="calc-chip-step plus" onclick="adjustBarbellWeight(2.5)">+2.5</button>
-            <button class="calc-chip-step plus" onclick="adjustBarbellWeight(5)">+5</button>
-            <button class="calc-chip-step plus" onclick="adjustBarbellWeight(10)">+10</button>
-          </div>
-        </div>
-
-        <!-- 3. Barbell Type / Weight Selector -->
-        <div class="calc-control-group">
-          <span class="calc-section-label">Вес грифа</span>
-          <div class="calc-bar-selector-row">
-            <button class="calc-bar-btn active" data-bar="20" onclick="selectBarWeight(20, this)">20 кг
-              (Мужской)</button>
-            <button class="calc-bar-btn" data-bar="15" onclick="selectBarWeight(15, this)">15 кг (Женский)</button>
-            <button class="calc-bar-btn" data-bar="10" onclick="selectBarWeight(10, this)">10 кг (EZ-гриф)</button>
-          </div>
-        </div>
-
-        <!-- 4. Calculated Breakdown Summary (Общий вес и раскладка) -->
-        <div class="calc-breakdown-card">
-          <div class="calc-breakdown-header">
-            <span>Вес блинов:</span>
-            <span class="calc-per-side-value" id="calc-total-plates-weight">80 кг</span>
-          </div>
-          <div class="calc-plates-chips-list" id="calc-plates-list">
-            <!-- Rendered by JS -->
-          </div>
-        </div>
-
-        <!-- 5. Close / Apply Button -->
-        <button class="btn-submit-exercise-admin" style="margin-top: 14px;" onclick="closeBarbellCalculatorModal()">
+        <!-- 5. Close / Apply Button (Fixed at Bottom) -->
+        <button class="btn-submit-exercise-admin" style="margin-top: 10px; flex-shrink: 0;" onclick="closeBarbellCalculatorModal()">
           <span>Закрыть калькулятор</span>
         </button>
 

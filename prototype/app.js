@@ -290,7 +290,14 @@ function switchScreen(screenId) {
   const target = document.getElementById(screenId);
   if (target) {
     target.classList.add('active');
+
+    // 🔄 Always reset scroll position to top when switching to a screen
+    target.scrollTop = 0;
+    target.querySelectorAll('.scroll-body').forEach(sb => {
+      sb.scrollTop = 0;
+    });
   }
+  window.scrollTo(0, 0);
 
   document.querySelectorAll('.nav-tab-btn').forEach(btn => {
     if (btn.getAttribute('data-tab') === screenId) {
@@ -307,6 +314,7 @@ function switchScreen(screenId) {
   requestAnimationFrame(() => {
     const fixedBar = document.getElementById('workout-fixed-bottom-bar');
     if (screenId === 'screen-workout') {
+      if (typeof activateSilenceGracePeriod === 'function') activateSilenceGracePeriod();
       renderCalendarDays();
       centerTodayCalendar(false);
       renderEmptyStateIfNoExercises();
@@ -553,6 +561,7 @@ function openTodayLiveWorkout() {
   selectedOffset = 0;
   selectedDay = TODAY_DAY;
 
+  if (typeof activateSilenceGracePeriod === 'function') activateSilenceGracePeriod();
   switchScreen('screen-workout');
   renderCalendarDays(true);
   loadDayWorkoutState(TODAY_DAY, 0);
@@ -1989,6 +1998,12 @@ function openExerciseDetail(ex) {
   if (scrollBody) scrollBody.scrollTop = 0;
 
   modal.classList.add('open');
+
+  requestAnimationFrame(() => {
+    if (modal) modal.scrollTop = 0;
+    if (cardBox) cardBox.scrollTop = 0;
+    if (scrollBody) scrollBody.scrollTop = 0;
+  });
 }
 
 function addExerciseToEditingPresetByName(exerciseName) {
@@ -2538,8 +2553,8 @@ const FOCUS_EFFECT_CLASSES = [
   'focus-fx-double-pulse'   // ❇️ 4. Двойной неоновый импульс рамочки
 ];
 
-// Called whenever an exercise or preset is added to activate 10-second silence grace period
-function notifyExerciseOrPresetAdded() {
+// Called whenever an exercise/preset is added or when navigating to the workout screen to activate 10-second silence grace period
+function activateSilenceGracePeriod() {
   lastExerciseAddedTimestamp = Date.now();
 
   // Reset current active wrapper effect immediately
@@ -2559,6 +2574,10 @@ function notifyExerciseOrPresetAdded() {
 
   // Schedule first effect after 10-second silence grace period
   scheduleNextRandomFocusEffect(10000);
+}
+
+function notifyExerciseOrPresetAdded() {
+  activateSilenceGracePeriod();
 }
 
 function scheduleNextRandomFocusEffect(explicitDelay = null) {
@@ -3541,6 +3560,13 @@ function openBarbellCalculatorModal() {
 
   modal.classList.add('open');
   updateBarbellCalculator();
+  requestAnimationFrame(() => {
+    if (modal) modal.scrollTop = 0;
+    const card = modal.querySelector('.library-modal-card');
+    if (card) card.scrollTop = 0;
+    const body = modal.querySelector('.scroll-body');
+    if (body) body.scrollTop = 0;
+  });
 }
 
 function closeBarbellCalculatorModal() {
@@ -4838,8 +4864,7 @@ function applyPresetToWorkout(presetId) {
     }));
     const wrapper = renderExerciseCardToDOM(ex.name, ex.muscle || 'Базовое', formattedSets);
     if (wrapper) {
-      wrapper.style.opacity = '0';
-      wrapper.style.animationDelay = `${idx * 110}ms`;
+      wrapper.style.animationDelay = `${idx * 90}ms`;
       wrapper.classList.add('preset-card-cascade');
     }
   });
