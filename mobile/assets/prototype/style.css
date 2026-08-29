@@ -1811,6 +1811,57 @@ body {
   animation: zeroGFloat 1.4s ease-in-out;
 }
 
+/* 🌟 MASCOT ATTENTION WAVE ANIMATION FOR EMPTY WORKOUT NOTIFICATION */
+@keyframes mascotAttentionWave {
+  0% {
+    transform: translateY(0) scale(1.0);
+    box-shadow: 0 10px 30px rgba(184, 245, 38, 0.4);
+  }
+  30% {
+    transform: translateY(-9px) scale(1.12);
+    box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), 0 0 0 12px rgba(184, 245, 38, 0.22);
+  }
+  55% {
+    transform: translateY(2px) scale(0.96);
+    box-shadow: 0 0 20px rgba(184, 245, 38, 0.5);
+  }
+  75% {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 30px rgba(184, 245, 38, 0.7);
+  }
+  100% {
+    transform: translateY(0) scale(1.0);
+    box-shadow: 0 10px 30px rgba(184, 245, 38, 0.4);
+  }
+}
+
+.giant-neon-action-btn.anim-mascot-attention-wave {
+  animation: mascotAttentionWave 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  z-index: 100 !important;
+}
+
+.giant-neon-action-btn.anim-mascot-attention-wave .mascot-icon-wrapper {
+  animation: mascotIconAttentionNod 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+@keyframes mascotIconAttentionNod {
+  0% {
+    transform: scale(1.0);
+  }
+  30% {
+    transform: scale(1.22) rotate(-8deg);
+  }
+  55% {
+    transform: scale(0.94) rotate(4deg);
+  }
+  75% {
+    transform: scale(1.05) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1.0) rotate(0deg);
+  }
+}
+
 /* ==========================================================================
    HORIZONTAL CALENDAR STRIP (EXACTLY FROM REFERENCE)
    ========================================================================== */
@@ -2375,13 +2426,9 @@ body {
 
 .workout-exercise-card-wrapper {
   position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.28s ease,
-    margin-bottom 0.32s ease,
-    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity, max-height;
+  overflow: hidden !important;
+  border-radius: 20px;
+  transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, margin-bottom 0.32s ease;
   user-select: none;
 }
 
@@ -2520,14 +2567,6 @@ body {
   }
 }
 
-.workout-exercise-card-wrapper {
-  position: relative;
-  overflow: hidden !important;
-  border-radius: 20px;
-  transform: translateZ(0);
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease, filter 0.38s ease;
-}
-
 /* Hidden by default, active ONLY on the first incomplete exercise */
 /* Pseudo element ::before = 1 Single Snake Beam (BEHIND CARD CONTENT) */
 .workout-exercise-card-wrapper::before {
@@ -2595,6 +2634,66 @@ body {
   opacity: 0 !important;
   animation: none !important;
 }
+
+.wec-drag-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 36px;
+  color: var(--text-muted, rgba(255, 255, 255, 0.35));
+  cursor: grab;
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+  margin-right: -2px;
+}
+
+.wec-drag-icon:hover {
+  color: var(--neon-lime, #B8F526);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.wec-drag-icon:active {
+  cursor: grabbing;
+  color: var(--neon-lime, #B8F526);
+}
+
+/* ⚡ KINETIC CARD DROP SPRING SNAP (Silky smooth start, fast & crisp end) */
+@keyframes cardDropJellySnap {
+  0% {
+    transform: scale(1.0);
+    box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65);
+    border-color: transparent !important;
+  }
+  25% {
+    transform: scale(1.02, 0.98) translateY(-1.5px);
+    box-shadow: 0 0 28px rgba(184, 245, 38, 0.65), 0 14px 36px rgba(0, 0, 0, 0.8) !important;
+    border-color: rgba(184, 245, 38, 0.85) !important;
+  }
+  60% {
+    transform: scale(0.992, 1.008) translateY(0.5px);
+    box-shadow: 0 0 14px rgba(184, 245, 38, 0.3) !important;
+    border-color: rgba(184, 245, 38, 0.4) !important;
+  }
+  100% {
+    transform: scale(1.0) translateY(0);
+    box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65) !important;
+    border-color: transparent !important;
+  }
+}
+
+.workout-exercise-card.drop-snap-pop,
+.preset-card-draggable.drop-snap-pop {
+  animation: cardDropJellySnap 0.42s cubic-bezier(0.2, 1, 0.35, 1) forwards !important;
+  z-index: 5 !important;
+}
+
+
+
 
 /* 👑 ULTRA-PREMIUM 60 FPS APPLE-GRADE PRESET CASCADE ENTRY */
 @keyframes presetCardWrapperEntry {
@@ -2730,9 +2829,9 @@ body {
 
 .wec-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .wec-header-left {
@@ -2762,6 +2861,7 @@ body {
 .wec-thumb-img {
   width: 100%;
   height: 100%;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
 }
@@ -3439,6 +3539,7 @@ body {
 .lib-item-thumb-img {
   width: 100%;
   height: 100%;
+  aspect-ratio: 1 / 1;
   object-fit: cover;
   display: block;
 }
@@ -3494,6 +3595,7 @@ body {
 .admin-preview-img {
   width: 42px;
   height: 42px;
+  aspect-ratio: 1 / 1;
   border-radius: 10px;
   object-fit: cover;
   flex-shrink: 0;
@@ -3504,6 +3606,7 @@ body {
 .alt-preview-img {
   width: 38px;
   height: 38px;
+  aspect-ratio: 1 / 1;
   border-radius: 10px;
   object-fit: cover;
   flex-shrink: 0;
@@ -5487,6 +5590,106 @@ button:active,
   textarea,
   select {
     font-size: 16px !important;
+  }
+
+  /* ── MOBILE PERFORMANCE: GPU & Rendering Optimizations ── */
+
+  /* 1.1 Suppress 3D parallax transforms on touch (no hover on mobile) */
+  .workout-exercise-card,
+  .library-exercise-item,
+  .calc-breakdown-card {
+    transform: none !important;
+    transform-style: flat !important;
+  }
+
+  /* 1.2 Lighter box-shadows for mobile GPU — reduce blur radius on heavy glows */
+  .flying-neon-hero-plus {
+    box-shadow: 0 6px 16px rgba(184, 245, 38, 0.5), 0 4px 10px rgba(0, 0, 0, 0.6) !important;
+  }
+
+  .flying-neon-hero-plus::after {
+    display: none !important;
+  }
+
+  .giant-neon-action-btn {
+    box-shadow: 0 6px 14px rgba(184, 245, 38, 0.35), 0 3px 8px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .giant-neon-action-btn:hover {
+    box-shadow: 0 6px 14px rgba(184, 245, 38, 0.35), 0 3px 8px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  .history-clock-icon-box-neon {
+    box-shadow: 0 0 20px rgba(184, 245, 38, 0.6), inset 0 0 8px rgba(184, 245, 38, 0.2) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+
+  .history-clock-toast-pill-neon {
+    box-shadow: 0 0 14px rgba(184, 245, 38, 0.3), 0 6px 14px rgba(0, 0, 0, 0.5) !important;
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+
+  .global-toast-notification {
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7), 0 0 10px rgba(184, 245, 38, 0.2) !important;
+  }
+
+  /* 1.3 Reduce backdrop-filter blur on mobile — visually indistinguishable on small screens */
+  .exercise-detail-modal-overlay {
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+  }
+
+  .calendar-month-title.clickable-month-title {
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+  }
+
+  .history-card {
+    backdrop-filter: blur(10px) !important;
+    -webkit-backdrop-filter: blur(10px) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+  }
+
+  /* 1.4 CSS Containment — isolate reflow/repaint to individual containers */
+  .screen.active {
+    contain: layout style paint;
+  }
+
+  .pulseup-bottom-nav {
+    contain: layout style !important;
+  }
+
+  .exercise-library-modal-overlay,
+  .exercise-detail-modal-overlay,
+  .barbell-calculator-modal-overlay {
+    contain: content;
+  }
+
+  /* 1.5 GPU-accelerated scroll layers */
+  .screen,
+  .scroll-body {
+    transform: translateZ(0);
+    -webkit-transform: translateZ(0);
+  }
+
+  /* Reduce animation complexity on mobile — shorter, simpler hero transitions */
+  .flying-neon-hero-plus svg {
+    animation: none !important;
+  }
+
+  /* Reduce particle animation duration for snappier feel */
+  .set-check-spark {
+    animation-duration: 0.3s !important;
+  }
+
+  .hero-neon-splash-spark {
+    animation-duration: 0.3s !important;
+  }
+
+  .playful-floating-sparkle {
+    animation-duration: 0.55s !important;
   }
 }
 
