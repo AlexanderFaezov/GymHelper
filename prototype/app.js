@@ -4620,7 +4620,9 @@ function openPresetsModal() {
   const overlay = document.getElementById('presets-modal-overlay');
   if (overlay) {
     overlay.classList.add('open');
-    showPresetView('list');
+    requestAnimationFrame(() => {
+      showPresetView('list');
+    });
   }
 }
 
@@ -5648,7 +5650,9 @@ function openHistoryModal() {
   const overlay = document.getElementById('history-modal-overlay');
   if (overlay) {
     overlay.classList.add('open');
-    showHistorySubView('list');
+    requestAnimationFrame(() => {
+      showHistorySubView('list');
+    });
   }
 }
 
@@ -5782,7 +5786,7 @@ function renderHistoryList() {
       `;
     }).join('');
 
-    const expandedDetailsHtml = (item.exercises || []).map((ex, exIdx) => {
+    const expandedDetailsHtml = isExpanded ? (item.exercises || []).map((ex, exIdx) => {
       const exImg = getExerciseImageByName(ex.name);
       const setCount = (ex.sets || []).length;
 
@@ -5810,7 +5814,7 @@ function renderHistoryList() {
           </div>
         </div>
       `;
-    }).join('');
+    }).join('') : '';
 
     return `
       <div class="history-card" id="history-card-${item.id}">
