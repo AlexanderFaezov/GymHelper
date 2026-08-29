@@ -54,7 +54,8 @@
     const delta = now - lastFrameTime;
     lastFrameTime = now;
 
-    if (delta > 0) {
+    // Ignore frames after tab inactivity / window blur (delta > 150ms)
+    if (delta > 0 && delta < 150) {
       const currentFps = Math.round(1000 / delta);
       // Smooth FPS reading
       fps = Math.min(60, Math.max(1, currentFps));
@@ -65,7 +66,7 @@
       fpsSum += fps;
       fpsFrameCount++;
 
-      // Detect significant frame drop
+      // Detect significant real frame drop (only during active usage)
       if (fps < 42) {
         dropCount++;
         if (fps < 30) {
@@ -79,13 +80,30 @@
   }
   requestAnimationFrame(calcFPS);
 
+  // Reset frame timer on tab focus / visibility change to prevent false FPS drops
+  document.addEventListener('visibilitychange', () => {
+    lastFrameTime = performance.now();
+  });
+
   // ── 3. Action & Click Tracker ──
-  function describeElement(el) {
-    if (!el) return 'Неизвестный элемент';
+  function describeElement(rawEl) {
+    if (!rawEl) return 'Неизвестный элемент';
+
+    // Climb up if clicked on empty div/span to find interactive or meaningful parent
+    let el = rawEl;
+    if (el.tagName === 'DIV' || el.tagName === 'SPAN' || el.tagName === 'SVG' || el.tagName === 'PATH') {
+      const interactiveParent = el.closest('button, a, [onclick], .nav-tab-btn, .wec-check-circle, .wec-drag-icon, .giant-neon-action-btn, .btn-finish-workout-hold, .clickable-month-title, .header-profile-btn, .calc-breakdown-card, .feature-training-card, .history-card, .workout-exercise-card, .library-exercise-item');
+      if (interactiveParent) el = interactiveParent;
+    }
+
+    // Ignore status bar simulated elements
+    if (el.closest('.phone-status-bar, .dynamic-island-notch')) {
+      return 'Статус-бар телефона (время / аккумуляторы)';
+    }
 
     // Check for explicit title or text
-    const text = (el.innerText || el.title || el.getAttribute('aria-label') || el.placeholder || '').trim().split('\n')[0];
-    const cleanedText = text ? text.substring(0, 30) : '';
+    let text = (el.innerText || el.title || el.getAttribute('aria-label') || el.placeholder || '').trim().split('\n')[0];
+    let cleanedText = text ? text.substring(0, 30) : '';
 
     // Check for card name context
     const card = el.closest('.workout-exercise-card, .library-exercise-item, .history-card, .preset-card-draggable');
@@ -106,13 +124,19 @@
     if (el.closest('.wec-drag-icon')) return `Иконка перетаскивания карточки${cardContext}`;
     if (el.closest('.wec-remove-row-btn')) return `Кнопка удаления подхода${cardContext}`;
     if (el.closest('.btn-profile-reset')) return `Кнопка сброса профиля "${cleanedText}"`;
+    if (el.closest('.header-profile-btn')) return 'Кнопка профиля атлета';
 
     if (el.tagName === 'BUTTON') return `Кнопка "${cleanedText || 'без названия'}"${cardContext}`;
-    if (el.tagName === 'INPUT') return `Поле ввода [${el.name || el.className || 'input'}] = "${cleanedText}"${cardContext}`;
+    if (el.tagName === 'INPUT') return `Поле ввода [${el.name || el.className || 'input'}]${cardContext}`;
     if (el.tagName === 'A') return `Ссылка "${cleanedText}"`;
 
+    if (!cleanedText && el.parentElement) {
+      const parentText = (el.parentElement.innerText || '').trim().split('\n')[0];
+      if (parentText) cleanedText = parentText.substring(0, 30);
+    }
+
     const className = el.className && typeof el.className === 'string' ? '.' + el.className.split(' ')[0] : '';
-    return `${el.tagName.toLowerCase()}${className} "${cleanedText}"${cardContext}`;
+    return `${el.tagName.toLowerCase()}${className} "${cleanedText || 'контейнер'}"${cardContext}`;
   }
 
   document.addEventListener('click', (e) => {
@@ -223,12 +247,12 @@
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
       const rect = el.getBoundingClientRect();
       const parentRect = (el.offsetParent || document.body).getBoundingClientRect();
-      
+
       startX = clientX;
       startY = clientY;
       initialLeft = rect.left - parentRect.left;
       initialTop = rect.top - parentRect.top;
-      
+
       el.style.bottom = 'auto';
       el.style.right = 'auto';
       el.style.left = `${initialLeft}px`;
