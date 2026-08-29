@@ -362,12 +362,13 @@
   function exportAndCopyLog() {
     const avgFps = fpsFrameCount > 0 ? Math.round(fpsSum / fpsFrameCount) : 60;
     const domNodes = document.querySelectorAll('*').length;
+    const imgNodes = document.images.length;
 
     let report = `=== PULSEUP MOBILE DIAGNOSTIC REPORT ===\n`;
     report += `Дата: ${new Date().toLocaleString('ru')}\n`;
     report += `Экран: ${window.innerWidth}x${window.innerHeight} (${window.devicePixelRatio || 1}x DPR)\n`;
     report += `UserAgent: ${navigator.userAgent}\n`;
-    report += `Метрики: Средний FPS: ${avgFps} | Мин FPS: ${minFps} | Макс FPS: ${maxFps} | Просадок <30 FPS: ${dropCount} | DOM узлов: ${domNodes}\n`;
+    report += `Метрики: Средний FPS: ${avgFps} | Мин FPS: ${minFps} | Макс FPS: ${maxFps} | Просадок <30 FPS: ${dropCount} | LongTasks (>50ms): ${longTaskCount} | DOM узлов: ${domNodes} | Изображений: ${imgNodes}\n`;
     report += `========================================\n\n`;
     report += `--- ХРОНОЛОГИЯ СОБЫТИЙ (${logs.length} зап.) ---\n`;
 
