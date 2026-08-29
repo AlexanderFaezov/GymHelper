@@ -5675,9 +5675,11 @@ button:active,
   }
 
   .history-card {
-    backdrop-filter: blur(10px) !important;
-    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(18, 22, 30, 0.95) !important;
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06) !important;
+    transform: translateZ(0) !important;
   }
 
   /* 1.4 CSS Containment — isolate reflow/repaint to individual containers */
@@ -6371,17 +6373,18 @@ button:active,
    APPLE FITNESS / iOS HIGH-END REDESIGNED WORKOUT HISTORY CARDS
    ========================================================================== */
 .history-card {
-  background: rgba(20, 24, 33, 0.75);
+  background: rgba(18, 22, 30, 0.94);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
   box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: border-color 0.24s ease, box-shadow 0.24s ease;
+  transform: translateZ(0);
 }
 
 .history-card:hover {

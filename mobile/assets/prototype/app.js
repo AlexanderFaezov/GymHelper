@@ -5901,11 +5901,13 @@ function renderHistoryList() {
       </div>
     `;
   }).join('');
+}
+
 function ensureHistoryCardDrawerRendered(workoutId) {
   const drawer = document.getElementById(`apple-drawer-${workoutId}`);
   if (!drawer) return;
 
-  if (drawer.children.length === 0) {
+  if (!drawer.querySelector('.apple-ex-block')) {
     const history = getWorkoutHistory();
     const item = history.find(w => w.id === workoutId);
     if (!item) return;
@@ -5940,7 +5942,12 @@ function ensureHistoryCardDrawerRendered(workoutId) {
       `;
     }).join('');
 
-    drawer.innerHTML = expandedDetailsHtml;
+    const topBar = drawer.querySelector('.apple-drawer-top-bar');
+    if (topBar) {
+      topBar.insertAdjacentHTML('afterend', expandedDetailsHtml);
+    } else {
+      drawer.innerHTML = expandedDetailsHtml;
+    }
   }
 }
 
