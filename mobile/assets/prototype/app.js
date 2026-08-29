@@ -5722,10 +5722,31 @@ let activeGlowingThumbId = null;
 function getExerciseImageByName(exerciseName) {
   if (!exerciseName || !window.ALL_EXERCISES) return null;
   const cleanName = exerciseName.trim().toLowerCase();
+
+  // 1. Strict exact match
   const exact = window.ALL_EXERCISES.find(ex => ex.name && ex.name.trim().toLowerCase() === cleanName);
   if (exact && exact.image) return exact.image;
 
-  const partial = window.ALL_EXERCISES.find(ex => ex.name && (ex.name.toLowerCase().includes(cleanName) || cleanName.includes(ex.name.toLowerCase())));
+  // Equipment keywords safety check: don't match Smith Machine with free Barbell / Dumbbell!
+  const isSmith = cleanName.includes('смит');
+  const isDumbbell = cleanName.includes('гантел');
+  const isBarbell = cleanName.includes('штанг');
+  const isCable = cleanName.includes('блок') || cleanName.includes('кроссовер');
+
+  // 2. Strict partial match respecting equipment context
+  const partial = window.ALL_EXERCISES.find(ex => {
+    if (!ex.name || !ex.image) return false;
+    const exNameLower = ex.name.toLowerCase();
+
+    // Prevent cross-equipment mismatch
+    if (isSmith && !exNameLower.includes('смит')) return false;
+    if (isDumbbell && !exNameLower.includes('гантел')) return false;
+    if (isBarbell && !exNameLower.includes('штанг')) return false;
+    if (isCable && (!exNameLower.includes('блок') && !exNameLower.includes('кроссовер'))) return false;
+
+    return exNameLower.includes(cleanName) || cleanName.includes(exNameLower);
+  });
+
   if (partial && partial.image) return partial.image;
   return null;
 }
