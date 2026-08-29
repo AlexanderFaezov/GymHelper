@@ -49,6 +49,8 @@
   // Exposed global log hook
   window.pulseupLog = addLog;
 
+  let lastFpsDropLogTime = 0;
+
   // ── 2. Real-Time FPS Counter ──
   function calcFPS(now) {
     const delta = now - lastFrameTime;
@@ -66,10 +68,11 @@
       fpsSum += fps;
       fpsFrameCount++;
 
-      // Detect significant real frame drop (only during active usage)
+      // Detect significant real frame drop (throttle logs to once per 1.2s to prevent idle screen spam)
       if (fps < 42) {
         dropCount++;
-        if (fps < 30) {
+        if (fps < 30 && (now - lastFpsDropLogTime > 1200)) {
+          lastFpsDropLogTime = now;
           addLog('FPS_DROP', `⚠️ Просадка FPS до ${fps}`, `Экран: ${activeScreen}`);
         }
       }
