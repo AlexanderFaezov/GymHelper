@@ -282,6 +282,11 @@ function updateFloatingWorkoutBar(currentScreenId) {
 }
 
 function switchScreen(screenId) {
+  // Close any open top-level modal overlays when switching main tab screens
+  document.querySelectorAll('.exercise-library-modal-overlay.open').forEach(modal => {
+    modal.classList.remove('open');
+  });
+
   // 1. Instant 60fps UI screen activation
   document.querySelectorAll('.screen').forEach(screen => {
     screen.classList.remove('active');
@@ -307,23 +312,23 @@ function switchScreen(screenId) {
     }
   });
 
-  updateFloatingWorkoutBar(screenId);
-  updateMascotIconForScreen(screenId);
+  if (typeof updateFloatingWorkoutBar === 'function') updateFloatingWorkoutBar(screenId);
+  if (typeof updateMascotIconForScreen === 'function') updateMascotIconForScreen(screenId);
 
   // 2. Async deferred data rendering so screen transition starts instantly without jank
   requestAnimationFrame(() => {
     const fixedBar = document.getElementById('workout-fixed-bottom-bar');
     if (screenId === 'screen-workout') {
       if (typeof activateSilenceGracePeriod === 'function') activateSilenceGracePeriod();
-      renderCalendarDays();
-      centerTodayCalendar(false);
-      renderEmptyStateIfNoExercises();
+      if (typeof renderCalendarDays === 'function') renderCalendarDays();
+      if (typeof centerTodayCalendar === 'function') centerTodayCalendar(false);
+      if (typeof renderEmptyStateIfNoExercises === 'function') renderEmptyStateIfNoExercises();
     } else {
       if (fixedBar) fixedBar.style.display = 'none';
       if (screenId === 'screen-admin') {
-        renderAdminExercisesList();
+        if (typeof renderAdminExercisesList === 'function') renderAdminExercisesList();
       } else if (screenId === 'screen-profile') {
-        updateAdminSummaryStats();
+        if (typeof updateAdminSummaryStats === 'function') updateAdminSummaryStats();
       }
     }
   });
@@ -3319,6 +3324,41 @@ function closeWorkoutCelebration() {
   // Calculate session duration in minutes (at least 20 min or elapsed time)
   const sessionMins = Math.max(20, Math.round(workoutSeconds / 60));
 
+  // Save session into Workout History
+  const exercisesData = [];
+  const exerciseCards = document.querySelectorAll('.workout-exercise-card');
+  exerciseCards.forEach(card => {
+    const titleEl = card.querySelector('.wec-name');
+    const name = titleEl ? titleEl.textContent.trim() : 'Упражнение';
+    const setRows = card.querySelectorAll('.wec-set-row');
+    const sets = [];
+    setRows.forEach(row => {
+      const weight = parseFloat(row.querySelector('.wec-input.weight')?.value) || 0;
+      const reps = parseFloat(row.querySelector('.wec-input.reps')?.value) || 0;
+      sets.push({ weight, reps });
+    });
+    if (sets.length > 0) {
+      exercisesData.push({ name, sets });
+    }
+  });
+
+  const now = new Date();
+  const monthsShort = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const formattedDate = `${now.getDate()} ${monthsShort[now.getMonth()]} ${now.getFullYear()}`;
+
+  const newHistoryItem = {
+    id: 'hist_' + Date.now(),
+    date: formattedDate,
+    timestamp: Date.now(),
+    durationMins: sessionMins,
+    totalVolumeKg: sessionVolumeKg,
+    exercises: exercisesData
+  };
+
+  const currentHistory = getWorkoutHistory();
+  currentHistory.unshift(newHistoryItem);
+  saveWorkoutHistory(currentHistory);
+
   // Increment weekly overview metrics
   weeklyStats.workouts += 1;
   weeklyStats.totalMinutes += sessionMins;
@@ -4955,4 +4995,500 @@ function executeDeleteWebPreset() {
   renderPresetsModalList();
   showInAppToast('Пресет успешно удалён');
 }
+
+// ==========================================================================
+// WORKOUT HISTORY ENGINE & CONTROLLER
+// ==========================================================================
+
+const DEFAULT_WORKOUT_HISTORY = [
+  {
+    id: 'hist-1',
+    date: '28 авг 2026',
+    timestamp: Date.now() - 86400000,
+    durationMins: 75,
+    totalVolumeKg: 12450,
+    exercises: [
+      { name: 'Жим штанги лёжа на горизонтальной скамье', sets: [{ weight: 80, reps: 10 }, { weight: 85, reps: 8 }, { weight: 90, reps: 6 }] },
+      { name: 'Жим штанги на наклонной скамье (30-45°)', sets: [{ weight: 70, reps: 10 }, { weight: 75, reps: 8 }, { weight: 80, reps: 6 }] },
+      { name: 'Жим гантелей лёжа на горизонтальной скамье', sets: [{ weight: 28, reps: 10 }, { weight: 30, reps: 10 }, { weight: 32, reps: 8 }] },
+      { name: 'Разведение гантелей лёжа на горизонтальной скамье', sets: [{ weight: 16, reps: 12 }, { weight: 18, reps: 10 }] },
+      { name: 'Сведение рук в тренажере Бабочка (Pec-Deck)', sets: [{ weight: 55, reps: 12 }, { weight: 60, reps: 12 }] },
+      { name: 'Отжимания на брусьях с акцентом на грудь', sets: [{ weight: 15, reps: 12 }, { weight: 20, reps: 10 }] }
+    ]
+  },
+  {
+    id: 'hist-2',
+    date: '26 авг 2026',
+    timestamp: Date.now() - 86400000 * 3,
+    durationMins: 95,
+    totalVolumeKg: 18920,
+    exercises: [
+      { name: 'Приседания со штангой на плечах', sets: [{ weight: 100, reps: 10 }, { weight: 110, reps: 8 }, { weight: 120, reps: 6 }, { weight: 130, reps: 5 }] },
+      { name: 'Становая тяга классическая', sets: [{ weight: 140, reps: 8 }, { weight: 150, reps: 6 }, { weight: 160, reps: 5 }] },
+      { name: 'Подтягивания широким хватом к груди', sets: [{ weight: 0, reps: 12 }, { weight: 10, reps: 10 }, { weight: 15, reps: 8 }] },
+      { name: 'Тяга штанги в наклоне к поясу прямым хватом', sets: [{ weight: 70, reps: 12 }, { weight: 80, reps: 10 }, { weight: 85, reps: 8 }] },
+      { name: 'Тяга верхнего блока к груди широким хватом', sets: [{ weight: 55, reps: 12 }, { weight: 60, reps: 10 }] },
+      { name: 'Гиперэкстензия на наклонной скамье (45°)', sets: [{ weight: 15, reps: 15 }, { weight: 20, reps: 12 }] }
+    ]
+  },
+  {
+    id: 'hist-3',
+    date: '24 авг 2026',
+    timestamp: Date.now() - 86400000 * 5,
+    durationMins: 55,
+    totalVolumeKg: 8740,
+    exercises: [
+      { name: 'Армейский жим штанги стоя (Overhead Press)', sets: [{ weight: 45, reps: 10 }, { weight: 50, reps: 8 }, { weight: 55, reps: 6 }] },
+      { name: 'Сгибание рук со штангой стоя (бицепс)', sets: [{ weight: 35, reps: 10 }, { weight: 40, reps: 8 }] },
+      { name: 'Подтягивания обратным хватом (хват снизу)', sets: [{ weight: 0, reps: 12 }, { weight: 10, reps: 10 }] },
+      { name: 'Тяга горизонтального блока к поясу (Seated Cable Row)', sets: [{ weight: 50, reps: 12 }, { weight: 55, reps: 10 }] },
+      { name: 'Шраги со штангой стоя', sets: [{ weight: 80, reps: 12 }, { weight: 90, reps: 10 }] },
+      { name: 'Отжимания от пола классические', sets: [{ weight: 0, reps: 25 }, { weight: 0, reps: 20 }] }
+    ]
+  }
+];
+
+let pendingDeleteHistoryId = null;
+let editingHistoryWorkoutObject = null;
+let expandedHistoryCardIds = new Set();
+
+function getExerciseImageByName(exerciseName) {
+  if (!exerciseName || !window.ALL_EXERCISES) return null;
+  const cleanName = exerciseName.trim().toLowerCase();
+  const exact = window.ALL_EXERCISES.find(ex => ex.name && ex.name.trim().toLowerCase() === cleanName);
+  if (exact && exact.image) return exact.image;
+
+  const partial = window.ALL_EXERCISES.find(ex => ex.name && (ex.name.toLowerCase().includes(cleanName) || cleanName.includes(ex.name.toLowerCase())));
+  if (partial && partial.image) return partial.image;
+  return null;
+}
+
+function getWorkoutHistory() {
+  try {
+    const saved = localStorage.getItem('GYM_WORKOUT_HISTORY_V7');
+    if (saved) return JSON.parse(saved);
+  } catch (e) { }
+  localStorage.setItem('GYM_WORKOUT_HISTORY_V7', JSON.stringify(DEFAULT_WORKOUT_HISTORY));
+  return DEFAULT_WORKOUT_HISTORY;
+}
+
+function saveWorkoutHistory(historyList) {
+  try {
+    localStorage.setItem('GYM_WORKOUT_HISTORY_V7', JSON.stringify(historyList));
+  } catch (e) { }
+}
+
+function openHistoryModal() {
+  const overlay = document.getElementById('history-modal-overlay');
+  if (overlay) {
+    overlay.classList.add('open');
+    showHistorySubView('list');
+  }
+}
+
+function closeHistoryModal() {
+  const overlay = document.getElementById('history-modal-overlay');
+  if (overlay) {
+    overlay.classList.remove('open');
+  }
+}
+
+function showHistorySubView(viewName) {
+  const listView = document.getElementById('history-subview-list');
+  const editorView = document.getElementById('history-subview-editor');
+  const backBtn = document.getElementById('history-back-btn');
+  const titleEl = document.getElementById('history-modal-title');
+  const subtitleEl = document.getElementById('history-modal-subtitle');
+
+  if (viewName === 'list') {
+    if (listView) listView.style.display = 'flex';
+    if (editorView) editorView.style.display = 'none';
+    if (backBtn) backBtn.style.display = 'none';
+    if (titleEl) titleEl.textContent = 'История тренировок';
+    if (subtitleEl) subtitleEl.textContent = 'Завершённые сессии, объём и подходы';
+    renderHistoryList();
+  } else if (viewName === 'editor') {
+    if (listView) listView.style.display = 'none';
+    if (editorView) editorView.style.display = 'flex';
+    if (backBtn) backBtn.style.display = 'flex';
+    if (titleEl) titleEl.textContent = 'Редактирование';
+    if (subtitleEl) subtitleEl.textContent = 'Настройка даты, длительности и подходов';
+    renderEditHistoryWorkoutForm();
+  }
+}
+
+function navHistoryBack() {
+  showHistorySubView('list');
+}
+
+function renderHistoryList() {
+  const container = document.getElementById('history-list-container');
+  if (!container) return;
+
+  const history = getWorkoutHistory();
+
+  if (!history || history.length === 0) {
+    container.innerHTML = `
+      <div style="text-align: center; color: #94A3B8; padding: 50px 14px;">
+        <div style="font-weight: 800; font-size: 16px; color: #fff;">История пока пуста</div>
+        <div style="font-size: 12px; margin-top: 4px;">Завершите тренировку, чтобы сохранить первую запись</div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = history.map(item => {
+    const isExpanded = expandedHistoryCardIds.has(item.id);
+    const totalSetsCount = (item.exercises || []).reduce((sum, ex) => sum + (ex.sets ? ex.sets.length : 0), 0);
+
+    const isTons = (item.totalVolumeKg || 0) >= 1000;
+    const volumeValue = isTons
+      ? `${((item.totalVolumeKg || 0) / 1000).toFixed(1)}`
+      : `${item.totalVolumeKg || 0}`;
+    const volumeLabel = isTons ? 'ОБЪЁМ, Т' : 'ОБЪЁМ, КГ';
+
+    const mins = parseInt(item.durationMins, 10) || 45;
+    const hours = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    const formattedDurationValue = hours > 0
+      ? `${hours}:${remMins < 10 ? '0' : ''}${remMins}`
+      : `0:${mins < 10 ? '0' : ''}${mins}`;
+
+    const setsValue = `${totalSetsCount}`;
+
+    // LARGE IMAGE ONLY Exercise Gallery Cards (Clickable to Toggle Apple Drawer)
+    const exerciseImageCardsHtml = (item.exercises || []).map(ex => {
+      const exImg = getExerciseImageByName(ex.name);
+
+      return `
+        <div class="history-ex-card-only-img" onclick="toggleHistoryCardDetails('${item.id}')" title="Просмотр подходов">
+          ${exImg 
+            ? `<img src="${exImg}" class="history-ex-full-thumb" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><span style="display:none; font-size:32px;">🏋️‍♂️</span>`
+            : `<span style="font-size:32px;">🏋️‍♂️</span>`
+          }
+        </div>
+      `;
+    }).join('');
+
+    // High-end Apple Drawer Layout for Expanded Sets View
+    const expandedDetailsHtml = (item.exercises || []).map(ex => {
+      const exImg = getExerciseImageByName(ex.name);
+      const setCount = (ex.sets || []).length;
+
+      const setRowsHtml = (ex.sets || []).map((s, sIdx) => `
+        <tr>
+          <td style="width: 44px;"><span class="apple-set-num-badge">${sIdx + 1}</span></td>
+          <td>${s.weight ? `${s.weight} кг` : '—'}</td>
+          <td style="text-align: right; color: #B8F526; font-weight: 700;">${s.reps} <span style="font-size:10px; color:#64748B;">повт</span></td>
+        </tr>
+      `).join('');
+
+      const thumbMarkup = exImg
+        ? `<div class="apple-ex-thumb"><img src="${exImg}" class="history-ex-full-thumb"></div>`
+        : `<div class="apple-ex-thumb"><span style="font-size:18px;">🏋️‍♂️</span></div>`;
+
+      return `
+        <div class="apple-ex-block">
+          <div class="apple-ex-header">
+            ${thumbMarkup}
+            <div class="apple-ex-name">${ex.name || 'Упражнение'}</div>
+            <div class="apple-ex-badge">${setCount} ${setCount === 1 ? 'подход' : setCount < 5 ? 'подхода' : 'подходов'}</div>
+          </div>
+          <table class="apple-sets-table">
+            <thead>
+              <tr>
+                <th>СЕТ</th>
+                <th>ВЕС</th>
+                <th style="text-align: right;">ПОВТОРЫ</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${setRowsHtml}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="history-card" id="history-card-${item.id}">
+        <!-- Apple Header: Clean Date Chip & Vector SVG Action Buttons -->
+        <div class="history-card-header">
+          <button class="history-date-chip" onclick="pickCardHistoryDateFromCalendar('${item.id}')" title="Изменить дату">
+            <span>${item.date || 'Сегодня'}</span>
+          </button>
+
+          <div class="history-action-btns-right">
+            <!-- Edit Vector SVG Icon Button -->
+            <button class="history-icon-circle-btn" onclick="openEditHistoryModal('${item.id}')" title="Редактировать">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+              </svg>
+            </button>
+            <!-- Delete Vector SVG Icon Button -->
+            <button class="history-icon-circle-btn delete" onclick="confirmDeleteHistoryWorkout('${item.id}')" title="Удалить">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Clean Pure-Number Apple Metrics Grid -->
+        <div class="apple-metrics-grid">
+          <div class="apple-metric-col">
+            <div class="apple-metric-val" style="color: #B8F526;">${volumeValue}</div>
+            <div class="apple-metric-lbl">${volumeLabel}</div>
+          </div>
+          <div class="apple-metric-col">
+            <div class="apple-metric-val" style="color: #38BDF8;">${formattedDurationValue}</div>
+            <div class="apple-metric-lbl">ВРЕМЯ</div>
+          </div>
+          <div class="apple-metric-col">
+            <div class="apple-metric-val" style="color: #FB7185;">${setsValue}</div>
+            <div class="apple-metric-lbl">ПОДХОДОВ</div>
+          </div>
+        </div>
+
+        <!-- Exercise Images Gallery -->
+        <div class="history-exercises-grid">
+          ${exerciseImageCardsHtml}
+        </div>
+
+        <!-- Expanded Set Details Drawer -->
+        ${isExpanded ? `
+          <div class="apple-expanded-drawer">
+            ${expandedDetailsHtml}
+          </div>
+        ` : ''}
+
+        <!-- Bottom Apple Navigation Bar: Minimalist Pill Chevron Expand Toggle -->
+        <button class="apple-expand-bar" onclick="toggleHistoryCardDetails('${item.id}')" title="Развернуть подходы">
+          <span>${isExpanded ? 'Скрыть подходы' : 'Подходы'}</span>
+          <svg class="apple-expand-chevron ${isExpanded ? 'is-expanded' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleHistoryCardDetails(workoutId) {
+  if (expandedHistoryCardIds.has(workoutId)) {
+    expandedHistoryCardIds.delete(workoutId);
+  } else {
+    expandedHistoryCardIds.add(workoutId);
+  }
+  renderHistoryList();
+}
+
+function confirmDeleteHistoryWorkout(workoutId) {
+  const history = getWorkoutHistory();
+  const item = history.find(w => w.id === workoutId);
+  if (!item) return;
+
+  pendingDeleteHistoryId = workoutId;
+  const confirmDateEl = document.getElementById('history-delete-confirm-date');
+  if (confirmDateEl) {
+    confirmDateEl.textContent = `Тренировка от ${item.date || 'выбранного дня'}`;
+  }
+
+  const modal = document.getElementById('history-delete-confirm-modal');
+  if (modal) modal.classList.add('open');
+}
+
+function closeDeleteHistoryConfirmModal() {
+  const modal = document.getElementById('history-delete-confirm-modal');
+  if (modal) modal.classList.remove('open');
+  pendingDeleteHistoryId = null;
+}
+
+function executeDeleteHistoryWorkout() {
+  if (!pendingDeleteHistoryId) return;
+
+  let history = getWorkoutHistory();
+  history = history.filter(w => w.id !== pendingDeleteHistoryId);
+  saveWorkoutHistory(history);
+
+  closeDeleteHistoryConfirmModal();
+  renderHistoryList();
+}
+
+function openEditHistoryModal(workoutId) {
+  const history = getWorkoutHistory();
+  const item = history.find(w => w.id === workoutId);
+  if (!item) return;
+
+  editingHistoryWorkoutObject = JSON.parse(JSON.stringify(item));
+  showHistorySubView('editor');
+}
+
+function renderEditHistoryWorkoutForm() {
+  if (!editingHistoryWorkoutObject) return;
+
+  const dateInput = document.getElementById('history-editor-date');
+  const durationInput = document.getElementById('history-editor-duration');
+
+  if (dateInput) dateInput.value = editingHistoryWorkoutObject.date || '28 авг 2026';
+  if (durationInput) durationInput.value = editingHistoryWorkoutObject.durationMins || 45;
+
+  renderEditHistoryExercisesList();
+}
+
+function renderEditHistoryExercisesList() {
+  const container = document.getElementById('history-editor-exercises-list');
+  if (!container || !editingHistoryWorkoutObject) return;
+
+  if (!editingHistoryWorkoutObject.exercises || editingHistoryWorkoutObject.exercises.length === 0) {
+    container.innerHTML = `<div style="text-align:center; color:#94A3B8; padding:20px; font-size:12px;">Упражнений нет. Нажмите "+ Упражнение"</div>`;
+    return;
+  }
+
+  container.innerHTML = editingHistoryWorkoutObject.exercises.map((ex, exIdx) => {
+    const exImg = getExerciseImageByName(ex.name);
+
+    const setsRowsHtml = (ex.sets || []).map((s, sIdx) => `
+      <div style="display: flex; align-items: center; gap: 8px; margin-top: 6px;">
+        <span style="font-size: 11px; font-weight: 800; color: var(--text-grey); width: 18px;">${sIdx + 1}</span>
+        <input type="number" value="${s.weight}" onchange="updateHistoryEditorSet(${exIdx}, ${sIdx}, 'weight', this.value)" placeholder="кг" style="width: 70px; height: 34px; background: rgba(10,13,18,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-size: 12px; font-weight: 800; text-align: center;">
+        <span style="font-size: 11px; color: var(--text-grey);">кг ×</span>
+        <input type="number" value="${s.reps}" onchange="updateHistoryEditorSet(${exIdx}, ${sIdx}, 'reps', this.value)" placeholder="повторы" style="width: 70px; height: 34px; background: rgba(10,13,18,0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; color: #fff; font-size: 12px; font-weight: 800; text-align: center;">
+        <span style="font-size: 11px; color: var(--text-grey);">раз</span>
+        <button onclick="removeSetFromHistoryEditor(${exIdx}, ${sIdx})" style="background: none; border: none; color: #EF4444; font-size: 14px; cursor: pointer; padding: 2px 6px;">✕</button>
+      </div>
+    `).join('');
+
+    const thumbMarkup = exImg
+      ? `<div class="history-ex-card-only-img" style="width:52px; height:52px; min-width:52px; border-radius:12px;"><img src="${exImg}" class="history-ex-full-thumb"></div>`
+      : `<div class="history-ex-card-only-img" style="width:52px; height:52px; min-width:52px; border-radius:12px;"><span style="font-size:24px;">🏋️‍♂️</span></div>`;
+
+    return `
+      <div class="history-exercise-item">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          ${thumbMarkup}
+          <button onclick="removeExerciseFromHistoryEditor(${exIdx})" style="background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #EF4444; border-radius: 6px; padding: 4px 8px; font-size: 11px; font-weight: 700; cursor: pointer;">Удалить</button>
+        </div>
+        <div style="margin-top: 6px;">
+          ${setsRowsHtml}
+        </div>
+        <button onclick="addSetToHistoryEditor(${exIdx})" style="margin-top: 8px; background: rgba(184,245,38,0.1); border: 1px dashed rgba(184,245,38,0.3); color: #B8F526; border-radius: 8px; padding: 4px 0; font-size: 11px; font-weight: 700; width: 100%; cursor: pointer;">+ Добавить подход</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function updateHistoryEditorSet(exIdx, sIdx, field, val) {
+  if (!editingHistoryWorkoutObject) return;
+  const num = parseFloat(val) || 0;
+  editingHistoryWorkoutObject.exercises[exIdx].sets[sIdx][field] = num;
+}
+
+function addSetToHistoryEditor(exIdx) {
+  if (!editingHistoryWorkoutObject) return;
+  editingHistoryWorkoutObject.exercises[exIdx].sets.push({ weight: 50, reps: 10 });
+  renderEditHistoryExercisesList();
+}
+
+function removeSetFromHistoryEditor(exIdx, sIdx) {
+  if (!editingHistoryWorkoutObject) return;
+  editingHistoryWorkoutObject.exercises[exIdx].sets.splice(sIdx, 1);
+  renderEditHistoryExercisesList();
+}
+
+function removeExerciseFromHistoryEditor(exIdx) {
+  if (!editingHistoryWorkoutObject) return;
+  editingHistoryWorkoutObject.exercises.splice(exIdx, 1);
+  renderEditHistoryExercisesList();
+}
+
+function addExerciseToHistoryEditor() {
+  if (!editingHistoryWorkoutObject) return;
+  if (!editingHistoryWorkoutObject.exercises) editingHistoryWorkoutObject.exercises = [];
+  editingHistoryWorkoutObject.exercises.push({
+    name: 'Жим штанги лёжа на горизонтальной скамье',
+    sets: [{ weight: 50, reps: 10 }]
+  });
+  renderEditHistoryExercisesList();
+}
+
+function saveEditedHistoryWorkout() {
+  if (!editingHistoryWorkoutObject) return;
+
+  const dateInput = document.getElementById('history-editor-date');
+  const durationInput = document.getElementById('history-editor-duration');
+
+  editingHistoryWorkoutObject.date = dateInput ? dateInput.value.trim() : editingHistoryWorkoutObject.date;
+  editingHistoryWorkoutObject.durationMins = durationInput ? (parseInt(durationInput.value, 10) || 30) : 30;
+
+  let calcVolume = 0;
+  (editingHistoryWorkoutObject.exercises || []).forEach(ex => {
+    (ex.sets || []).forEach(s => {
+      calcVolume += (parseFloat(s.weight) || 0) * (parseInt(s.reps, 10) || 0);
+    });
+  });
+  editingHistoryWorkoutObject.totalVolumeKg = calcVolume;
+
+  const history = getWorkoutHistory();
+  const index = history.findIndex(w => w.id === editingHistoryWorkoutObject.id);
+  if (index >= 0) {
+    history[index] = editingHistoryWorkoutObject;
+  } else {
+    history.unshift(editingHistoryWorkoutObject);
+  }
+
+  saveWorkoutHistory(history);
+  showHistorySubView('list');
+}
+
+// ── Search & Filter & App Boot Listeners ──
+document.addEventListener('DOMContentLoaded', () => {
+  initDatabase();
+  if (typeof renderCalendarDays === 'function') renderCalendarDays();
+  if (typeof renderEmptyStateIfNoExercises === 'function') renderEmptyStateIfNoExercises();
+  if (typeof updateMascotIconForScreen === 'function') updateMascotIconForScreen('screen-home');
+
+  const runIdleTasks = window.requestIdleCallback || function(cb) { setTimeout(cb, 50); };
+  runIdleTasks(() => {
+    if (typeof updateAdminSummaryStats === 'function') updateAdminSummaryStats();
+
+    // Initialize swipe down to dismiss for modals (only for top handles)
+    if (typeof initBottomSheetSwipeDown === 'function') {
+      initBottomSheetSwipeDown('barbell-calculator-modal', closeBarbellCalculatorModal);
+      initBottomSheetSwipeDown('exercise-library-modal', closeExerciseLibraryModal);
+      initBottomSheetSwipeDown('exercise-detail-modal', closeExerciseDetailModal);
+      initBottomSheetSwipeDown('create-exercise-modal', closeCreateExerciseModal);
+      initBottomSheetSwipeDown('full-month-calendar-modal', closeFullMonthCalendarModal);
+      initBottomSheetSwipeDown('history-modal-overlay', closeHistoryModal);
+    }
+
+    // Initialize Hold to Finish Workout button
+    if (typeof initHoldToFinishButton === 'function') initHoldToFinishButton();
+
+    // Initialize Playful Bouncy Button Micro-Animation
+    if (typeof initRandomGiantBtnAnimation === 'function') initRandomGiantBtnAnimation();
+
+    // Initialize Mascot Hold & Drag Rest Timer Gesture
+    if (typeof initMascotTimerGesture === 'function') initMascotTimerGesture();
+
+    // Initialize 3D Parallax Tilt Cards
+    if (typeof init3DParallaxCards === 'function') init3DParallaxCards();
+  });
+
+  const searchLib = document.getElementById('library-search-input');
+  if (searchLib) {
+    searchLib.addEventListener('input', () => {
+      if (typeof renderLibraryExercises === 'function') renderLibraryExercises();
+    });
+  }
+
+  const searchAdmin = document.getElementById('admin-search-input');
+  if (searchAdmin) {
+    searchAdmin.addEventListener('input', () => {
+      if (typeof renderAdminExercisesList === 'function') renderAdminExercisesList();
+    });
+  }
+});
 
