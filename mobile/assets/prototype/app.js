@@ -1660,11 +1660,7 @@ function updateVirtualLibraryScroll(forceRebuild = false) {
         <div class="lib-item-thumb-box"></div>
         <div class="lib-item-info">
           <span class="lib-item-name"></span>
-          <div class="lib-item-meta">
-            <span class="muscle-highlight"></span>
-            <span style="color: var(--text-muted);">•</span>
-            <span class="lib-item-equip"></span>
-          </div>
+          <div class="lib-item-meta"></div>
         </div>
         <div class="lib-item-chevron">›</div>
       `;
@@ -1681,7 +1677,7 @@ function updateVirtualLibraryScroll(forceRebuild = false) {
     if (itemIndex < endIndex && itemIndex < totalItems) {
       const { ex, isPrimary } = currentVirtualMatchedList[itemIndex];
       const icon = equipmentIcons[ex.equipment] || '🏋️';
-      const equipName = equipmentLabels[ex.equipment] || ex.equipment;
+      const equipName = equipmentLabels[ex.equipment] || (ex.equipment && ex.equipment !== 'NONE' ? ex.equipment : '');
       const firstMuscleKey = (ex.primary && ex.primary.length > 0) ? ex.primary[0] : null;
       const primaryNames = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : 'Все тело';
 
@@ -1699,12 +1695,13 @@ function updateVirtualLibraryScroll(forceRebuild = false) {
       poolNode.style.display = 'flex';
 
       const nameEl = poolNode.querySelector('.lib-item-name');
-      const muscleEl = poolNode.querySelector('.muscle-highlight');
-      const equipEl = poolNode.querySelector('.lib-item-equip');
+      const metaEl = poolNode.querySelector('.lib-item-meta');
 
-      if (nameEl) nameEl.textContent = ex.name;
-      if (muscleEl) muscleEl.textContent = primaryNames || 'Все тело';
-      if (equipEl) equipEl.textContent = equipName;
+      if (nameEl) nameEl.textContent = ex.name || 'Упражнение';
+      if (metaEl) {
+        const equipHtml = equipName ? `<span style="color: var(--text-muted); margin: 0 4px;">•</span><span>${equipName}</span>` : '';
+        metaEl.innerHTML = `<span class="muscle-highlight">${primaryNames || 'Все тело'}</span>${equipHtml}`;
+      }
 
       poolNode.onclick = () => {
         if (typeof window.pulseupMeasurePerf === 'function') {
@@ -1729,6 +1726,8 @@ function renderLibraryExercises() {
   const matchedList = [];
 
   window.ALL_EXERCISES.forEach((ex) => {
+    if (!ex || !ex.name || ex.name.trim() === '' || ex.name.trim() === '.') return;
+
     const score = getCategoryMatchScore(ex, currentCategoryFilter);
     if (score === 0) return;
 
