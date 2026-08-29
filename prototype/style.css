@@ -2375,13 +2375,9 @@ body {
 
 .workout-exercise-card-wrapper {
   position: relative;
-  overflow: hidden;
-  border-radius: var(--radius-card);
-  transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.28s ease,
-    margin-bottom 0.32s ease,
-    transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity, max-height;
+  overflow: hidden !important;
+  border-radius: 20px;
+  transition: max-height 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.28s ease, margin-bottom 0.32s ease;
   user-select: none;
 }
 
@@ -2520,14 +2516,6 @@ body {
   }
 }
 
-.workout-exercise-card-wrapper {
-  position: relative;
-  overflow: hidden !important;
-  border-radius: 20px;
-  transform: translateZ(0);
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.38s ease, filter 0.38s ease;
-}
-
 /* Hidden by default, active ONLY on the first incomplete exercise */
 /* Pseudo element ::before = 1 Single Snake Beam (BEHIND CARD CONTENT) */
 .workout-exercise-card-wrapper::before {
@@ -2595,6 +2583,66 @@ body {
   opacity: 0 !important;
   animation: none !important;
 }
+
+.wec-drag-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 36px;
+  color: var(--text-muted, rgba(255, 255, 255, 0.35));
+  cursor: grab;
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  border-radius: 6px;
+  transition: color 0.15s ease, background 0.15s ease;
+  flex-shrink: 0;
+  margin-right: -2px;
+}
+
+.wec-drag-icon:hover {
+  color: var(--neon-lime, #B8F526);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.wec-drag-icon:active {
+  cursor: grabbing;
+  color: var(--neon-lime, #B8F526);
+}
+
+/* ⚡ KINETIC CARD DROP SPRING SNAP (Silky smooth start, fast & crisp end) */
+@keyframes cardDropJellySnap {
+  0% {
+    transform: scale(1.0);
+    box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65);
+    border-color: transparent !important;
+  }
+  25% {
+    transform: scale(1.02, 0.98) translateY(-1.5px);
+    box-shadow: 0 0 28px rgba(184, 245, 38, 0.65), 0 14px 36px rgba(0, 0, 0, 0.8) !important;
+    border-color: rgba(184, 245, 38, 0.85) !important;
+  }
+  60% {
+    transform: scale(0.992, 1.008) translateY(0.5px);
+    box-shadow: 0 0 14px rgba(184, 245, 38, 0.3) !important;
+    border-color: rgba(184, 245, 38, 0.4) !important;
+  }
+  100% {
+    transform: scale(1.0) translateY(0);
+    box-shadow: 0 14px 32px -6px rgba(0, 0, 0, 0.65) !important;
+    border-color: transparent !important;
+  }
+}
+
+.workout-exercise-card.drop-snap-pop,
+.preset-card-draggable.drop-snap-pop {
+  animation: cardDropJellySnap 0.42s cubic-bezier(0.2, 1, 0.35, 1) forwards !important;
+  z-index: 5 !important;
+}
+
+
+
 
 /* 👑 ULTRA-PREMIUM 60 FPS APPLE-GRADE PRESET CASCADE ENTRY */
 @keyframes presetCardWrapperEntry {
@@ -2730,9 +2778,9 @@ body {
 
 .wec-header {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
 }
 
 .wec-header-left {

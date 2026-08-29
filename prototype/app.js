@@ -833,6 +833,9 @@ function loadDayWorkoutState(day, offset = selectedOffset) {
     exercises.forEach(ex => {
       renderExerciseCardToDOM(ex.name, ex.meta, ex.sets);
     });
+    if (typeof attachWorkoutDragAndDropListeners === 'function') {
+      attachWorkoutDragAndDropListeners();
+    }
   }
 
   recalculateWorkoutStats();
@@ -2162,7 +2165,7 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
   let isHorizontal = null;
 
   function onTouchStart(e) {
-    if (e.target.closest('input, button, .wec-check-circle, .wec-header-left, .wec-completed-pill')) return;
+    if (e.target.closest('input, button, .wec-check-circle, .wec-header-left, .wec-completed-pill, .wec-drag-icon')) return;
 
     const touch = e.touches ? e.touches[0] : e;
     startX = touch.clientX;
@@ -2238,7 +2241,7 @@ function initCardSwipeToDelete(cardEl, wrapperEl, id) {
   let isMouseDown = false;
   cardEl.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
-    if (e.target.closest('input, button, .wec-check-circle, .wec-header-left')) return;
+    if (e.target.closest('input, button, .wec-check-circle, .wec-header-left, .wec-drag-icon')) return;
     isMouseDown = true;
     onTouchStart(e);
   });
@@ -2357,6 +2360,16 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
     </div>
     <div class="workout-exercise-card" data-id="${id}" data-is-cardio="${isCardio}">
       <div class="wec-header" onclick="if (this.closest('.completed-exercise-card')) toggleExpandCompletedCard(this)">
+        <div class="wec-drag-icon" title="Зажмите и тяните для перестановки упражнения">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="5" r="1.2" fill="currentColor"></circle>
+            <circle cx="9" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="9" cy="19" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="5" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="15" cy="19" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </div>
         <div class="wec-header-left" onclick="if (!this.closest('.completed-exercise-card')) openExerciseDetailByName('${name.replace(/'/g, "\\'")}')" title="Открыть технику и анатомию">
           <div class="wec-thumb-box">
             ${thumbHtml}
@@ -2400,6 +2413,9 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
     initCardSwipeToDelete(cardEl, wrapper, id);
   }
   updateActiveExerciseFocus();
+  if (typeof attachWorkoutDragAndDropListeners === 'function') {
+    attachWorkoutDragAndDropListeners();
+  }
   return wrapper;
 }
 
@@ -2567,8 +2583,7 @@ let currentActiveFocusWrapper = null;
 const FOCUS_EFFECT_CLASSES = [
   'focus-fx-snake',         // 🐍 1. Одиночная неоновая змейка по кругу с 11 часов
   'focus-fx-breath',        // 🫁 2. Мягкое неоновое дыхание всей рамочки
-  'focus-fx-corners-wave',  // ⚡ 3. Бесшовная волна 2-х углов (верхний-левый -> нижний-правый)
-  'focus-fx-double-pulse'   // ❇️ 4. Двойной неоновый импульс рамочки
+  'focus-fx-corners-wave'   // ⚡ 3. Бесшовная волна 2-х углов (верхний-левый -> нижний-правый)
 ];
 
 // Called whenever an exercise/preset is added or when navigating to the workout screen to activate 10-second silence grace period
@@ -4748,8 +4763,17 @@ function renderEditPresetExercisesList() {
     return `
       <div class="workout-exercise-card preset-card-draggable" data-index="${exIndex}" style="margin-bottom: 0; transition: transform 0.15s ease, box-shadow 0.15s ease;">
         <div class="wec-header">
+          <div class="wec-drag-icon" title="Зажмите и тяните для перестановки упражнения">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="5" r="1.2" fill="currentColor"></circle>
+              <circle cx="9" cy="12" r="1.2" fill="currentColor"></circle>
+              <circle cx="9" cy="19" r="1.2" fill="currentColor"></circle>
+              <circle cx="15" cy="5" r="1.2" fill="currentColor"></circle>
+              <circle cx="15" cy="12" r="1.2" fill="currentColor"></circle>
+              <circle cx="15" cy="19" r="1.2" fill="currentColor"></circle>
+            </svg>
+          </div>
           <div class="wec-header-left" style="display: flex; align-items: center; gap: 8px;">
-            <div class="preset-drag-handle" title="Зажмите и тяните мышкой или пальцем для перестановки" style="touch-action: none; cursor: grab; color: rgba(255,255,255,0.4); font-size: 18px; font-weight: bold; padding-right: 4px; user-select: none;">⋮⋮</div>
             <div style="display: flex; align-items: center; gap: 8px; cursor: pointer;" onclick="openPresetExerciseDetail('${ex.name.replace(/'/g, "\\'")}')" title="Открыть технику и описание упражнения">
               <div class="wec-thumb-box">
                 ${thumbHtml}
@@ -4789,26 +4813,96 @@ function renderEditPresetExercisesList() {
   attachPresetDragAndDropListeners(container);
 }
 
+function triggerKineticDropWave(droppedWrapper, container) {
+  if (!droppedWrapper || !container) return;
+
+  const allWrappers = Array.from(container.querySelectorAll('.workout-exercise-card-wrapper, .preset-card-draggable'));
+  const targetIdx = allWrappers.indexOf(droppedWrapper);
+  if (targetIdx === -1) return;
+
+  const droppedCardInner = droppedWrapper.querySelector('.workout-exercise-card') || droppedWrapper;
+  droppedCardInner.classList.remove('drop-snap-pop');
+  void droppedCardInner.offsetWidth;
+  droppedCardInner.classList.add('drop-snap-pop');
+
+  allWrappers.forEach((wrapper, idx) => {
+    if (wrapper === droppedWrapper) return;
+    const distance = Math.abs(idx - targetIdx);
+
+    if (distance <= 3) {
+      const direction = idx < targetIdx ? -1 : 1;
+      const nudgeAmount = (4 - distance) * 2 * direction;
+      const delay = distance * 40;
+
+      const inner = wrapper.querySelector('.workout-exercise-card') || wrapper;
+      inner.style.transition = 'none';
+
+      setTimeout(() => {
+        inner.style.transition = 'transform 0.32s cubic-bezier(0.2, 1, 0.35, 1)';
+        inner.style.transform = `translateY(${nudgeAmount}px)`;
+
+        setTimeout(() => {
+          inner.style.transform = 'translateY(0px)';
+          setTimeout(() => {
+            inner.style.transition = '';
+            inner.style.transform = '';
+          }, 320);
+        }, 90);
+      }, delay);
+    }
+  });
+
+  setTimeout(() => {
+    droppedCardInner.classList.remove('drop-snap-pop');
+  }, 450);
+}
+
+function getScrollParent(element) {
+  let parent = element ? element.parentElement : null;
+  while (parent && parent !== document.body && parent !== document.documentElement) {
+    const overflowY = window.getComputedStyle(parent).overflowY;
+    if ((overflowY === 'auto' || overflowY === 'scroll') && parent.scrollHeight > parent.clientHeight) {
+      return parent;
+    }
+    parent = parent.parentElement;
+  }
+  return window;
+}
+
 function attachFLIPDragAndDropListeners(container, cardSelector, handleSelector, onReorderComplete) {
   const cards = Array.from(container.querySelectorAll(cardSelector));
   if (cards.length < 2) return;
 
-  const scrollParent = container.parentElement || document.documentElement;
+  const scrollParent = getScrollParent(container);
 
   cards.forEach((card) => {
-    const handle = card.querySelector(handleSelector) || card.querySelector('.wec-header');
+    const handle = card.querySelector(handleSelector) || card.querySelector('.wec-drag-icon') || card.querySelector('.wec-header');
     if (!handle) return;
+
+    if (handle._flipDragAttached) return;
+    handle._flipDragAttached = true;
 
     handle.addEventListener('pointerdown', (e) => {
       if (e.target.closest('input, button, .wec-delete-btn, .wec-remove-row-btn, .btn-card-add-set, .btn-card-remove-set, .wec-check-circle')) {
         return;
       }
 
+      if (!e.target.closest('.wec-drag-icon') && e.target.closest('.wec-header-left')) {
+        return;
+      }
+
       e.preventDefault();
 
+      if (handle.setPointerCapture && e.pointerId !== undefined) {
+        try { handle.setPointerCapture(e.pointerId); } catch (err) { }
+      }
+
       let isDragging = true;
+      let lastPointerMoveEvent = e;
+      let autoScrollFrameId = null;
       const draggedCard = card;
 
+      document.body.classList.add('is-reordering-drag-active');
       container.classList.add('is-reordering-drag-active');
 
       const draggedRect = draggedCard.getBoundingClientRect();
@@ -4817,12 +4911,16 @@ function attachFLIPDragAndDropListeners(container, cardSelector, handleSelector,
       // Create a smooth placeholder matching draggedCard's exact height and width
       const placeholder = document.createElement('div');
       placeholder.className = 'preset-card-placeholder';
-      placeholder.style.cssText = `height: ${draggedRect.height}px; width: ${draggedRect.width}px; border: 1.5px dashed rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.03); border-radius: 20px; margin-bottom: 12px; box-sizing: border-box; transition: height 0.15s ease;`;
+      const isWorkoutStack = container.classList.contains('exercise-cards-stack');
+      const marginBottomStyle = isWorkoutStack ? 'margin-bottom: 0;' : 'margin-bottom: 12px;';
+      placeholder.style.cssText = `height: ${draggedRect.height}px; width: ${draggedRect.width}px; border: 1.5px dashed rgba(184, 245, 38, 0.4); background: rgba(184, 245, 38, 0.04); border-radius: 20px; ${marginBottomStyle} box-sizing: border-box; transition: height 0.15s ease;`;
 
       container.insertBefore(placeholder, draggedCard);
 
-      // Elevated fixed floating card (Clean 3D floating card, neutral border, zero green tint)
-      draggedCard.style.cssText = `position: fixed; top: ${draggedRect.top}px; left: ${draggedRect.left}px; width: ${draggedRect.width}px; z-index: 10000; pointer-events: none; opacity: 0.98; background: #161920; border: 1.5px solid rgba(255, 255, 255, 0.25); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95); transform: scale(1.02); transition: transform 0.15s ease;`;
+      // Append floating card directly to document.body to prevent ancestor CSS transforms from offsetting position:fixed left/top!
+      document.body.appendChild(draggedCard);
+
+      draggedCard.style.cssText = `position: fixed; top: ${draggedRect.top}px; left: ${draggedRect.left}px; width: ${draggedRect.width}px; height: ${draggedRect.height}px; z-index: 99999; pointer-events: none; opacity: 0.98; background: #161920; border: 1.5px solid rgba(184, 245, 38, 0.4); border-radius: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95); transform: scale(1.02); transition: transform 0.15s ease, box-shadow 0.15s ease; margin: 0;`;
 
       function movePlaceholderWithFLIP(targetNextSibling) {
         const siblings = Array.from(container.querySelectorAll(`${cardSelector}:not([style*="position: fixed"])`));
@@ -4846,52 +4944,98 @@ function attachFLIPDragAndDropListeners(container, cardSelector, handleSelector,
           if (deltaY !== 0) {
             c.style.setProperty('transition', 'none', 'important');
             c.style.transform = `translateY(${deltaY}px)`;
+          } else {
+            c.style.transform = '';
           }
         });
+
+        // Force browser layout flush so deltaY is committed before initiating slide transition
+        void placeholder.offsetWidth;
 
         // 4. PLAY: Animate smoothly to 0px on next frame
         requestAnimationFrame(() => {
           siblings.forEach(c => {
-            c.style.setProperty('transition', 'transform 0.22s cubic-bezier(0.2, 0, 0.2, 1)', 'important');
-            c.style.transform = 'translateY(0px)';
+            if (c.style.transform && c.style.transform !== 'none') {
+              c.style.setProperty('transition', 'transform 0.24s cubic-bezier(0.16, 1, 0.3, 1)', 'important');
+              c.style.transform = 'translateY(0px)';
+            }
           });
         });
       }
 
-      function onPointerMove(moveEvent) {
-        if (!isDragging) return;
-        moveEvent.preventDefault();
+      function findTargetNextSibling(pointerY) {
+        const siblings = Array.from(container.querySelectorAll(`${cardSelector}:not([style*="position: fixed"])`));
+        const currentNext = placeholder.nextSibling;
+        return siblings.find(sibling => {
+          if (sibling === placeholder) return false;
+          const box = sibling.getBoundingClientRect();
+          // Proximity threshold: react when approaching within 50px of top edge (or 85px if already next)
+          const activeZone = (sibling === currentNext) ? Math.min(85, box.height * 0.65) : Math.min(50, box.height * 0.45);
+          return pointerY <= box.top + activeZone;
+        });
+      }
 
-        // 1. Edge Auto Scroll
-        if (scrollParent) {
-          const scrollRect = scrollParent.getBoundingClientRect();
-          const edgeZone = 60;
-          if (moveEvent.clientY < scrollRect.top + edgeZone) {
-            scrollParent.scrollTop -= 8;
-          } else if (moveEvent.clientY > scrollRect.bottom - edgeZone) {
-            scrollParent.scrollTop += 8;
+      function checkAutoScrollAndFLIP() {
+        if (!isDragging) return;
+
+        if (lastPointerMoveEvent) {
+          const clientY = lastPointerMoveEvent.clientY;
+          const viewportHeight = window.innerHeight;
+          let containerTop = 0;
+          let containerBottom = viewportHeight;
+
+          if (scrollParent !== window && scrollParent.getBoundingClientRect) {
+            const parentRect = scrollParent.getBoundingClientRect();
+            containerTop = parentRect.top;
+            containerBottom = parentRect.bottom;
+          }
+
+          const edgeZone = 90;
+          let scrollDelta = 0;
+
+          if (clientY < containerTop + edgeZone) {
+            const intensity = Math.min(1, (containerTop + edgeZone - clientY) / edgeZone);
+            scrollDelta = -Math.max(4, Math.round(intensity * 16));
+          } else if (clientY > containerBottom - edgeZone) {
+            const intensity = Math.min(1, (clientY - (containerBottom - edgeZone)) / edgeZone);
+            scrollDelta = Math.max(4, Math.round(intensity * 16));
+          }
+
+          if (scrollDelta !== 0) {
+            if (scrollParent === window) {
+              window.scrollBy(0, scrollDelta);
+            } else {
+              scrollParent.scrollTop += scrollDelta;
+            }
+
+            const currentTop = lastPointerMoveEvent.clientY - touchOffsetY;
+            draggedCard.style.top = currentTop + 'px';
+
+            const nextSibling = findTargetNextSibling(lastPointerMoveEvent.clientY);
+            if (nextSibling !== placeholder.nextSibling) {
+              movePlaceholderWithFLIP(nextSibling || null);
+            }
           }
         }
 
-        // 2. Position floating card under finger/cursor
+        autoScrollFrameId = requestAnimationFrame(checkAutoScrollAndFLIP);
+      }
+
+      autoScrollFrameId = requestAnimationFrame(checkAutoScrollAndFLIP);
+
+      function onPointerMove(moveEvent) {
+        if (!isDragging) return;
+        moveEvent.preventDefault();
+        lastPointerMoveEvent = moveEvent;
+
+        // Position floating card under finger/cursor
         const currentTop = moveEvent.clientY - touchOffsetY;
         draggedCard.style.top = currentTop + 'px';
 
-        // 3. Find next sibling and move placeholder with 60 FPS FLIP slide animation
-        const siblings = Array.from(container.querySelectorAll(`${cardSelector}:not([style*="position: fixed"])`));
-        const nextSibling = siblings.find(sibling => {
-          const box = sibling.getBoundingClientRect();
-          return moveEvent.clientY <= box.top + box.height / 2;
-        });
-
-        if (nextSibling) {
-          if (nextSibling !== placeholder.nextSibling) {
-            movePlaceholderWithFLIP(nextSibling);
-          }
-        } else {
-          if (placeholder.nextSibling !== null) {
-            movePlaceholderWithFLIP(null);
-          }
+        // Find next sibling and move placeholder with 60 FPS FLIP slide animation
+        const nextSibling = findTargetNextSibling(moveEvent.clientY);
+        if (nextSibling !== placeholder.nextSibling) {
+          movePlaceholderWithFLIP(nextSibling || null);
         }
       }
 
@@ -4899,13 +5043,23 @@ function attachFLIPDragAndDropListeners(container, cardSelector, handleSelector,
         if (!isDragging) return;
         isDragging = false;
 
+        if (autoScrollFrameId) {
+          cancelAnimationFrame(autoScrollFrameId);
+          autoScrollFrameId = null;
+        }
+        lastPointerMoveEvent = null;
+
+        if (handle.releasePointerCapture && upEvent && upEvent.pointerId !== undefined) {
+          try { handle.releasePointerCapture(upEvent.pointerId); } catch (err) { }
+        }
+
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
         window.removeEventListener('pointercancel', onPointerUp);
 
         // Animate floating card smoothly onto placeholder
         const targetRect = placeholder.getBoundingClientRect();
-        draggedCard.style.transition = 'top 0.18s cubic-bezier(0.16, 1, 0.3, 1), left 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s ease, box-shadow 0.18s ease';
+        draggedCard.style.transition = 'top 0.12s cubic-bezier(0.2, 1, 0.35, 1), left 0.12s cubic-bezier(0.2, 1, 0.35, 1), transform 0.12s ease, box-shadow 0.12s ease';
         draggedCard.style.top = targetRect.top + 'px';
         draggedCard.style.left = targetRect.left + 'px';
         draggedCard.style.transform = 'scale(1.0)';
@@ -4915,20 +5069,38 @@ function attachFLIPDragAndDropListeners(container, cardSelector, handleSelector,
           placeholder.remove();
 
           draggedCard.style.cssText = '';
-          cards.forEach(c => c.style.transform = '');
+          const allCards = Array.from(container.querySelectorAll(cardSelector));
+          allCards.forEach(c => {
+            c.style.transform = '';
+            c.style.transition = '';
+          });
 
+          document.body.classList.remove('is-reordering-drag-active');
           container.classList.remove('is-reordering-drag-active');
+
+          triggerKineticDropWave(draggedCard, container);
 
           if (typeof onReorderComplete === 'function') {
             onReorderComplete();
           }
-        }, 180);
+        }, 120);
       }
 
       window.addEventListener('pointermove', onPointerMove, { passive: false });
       window.addEventListener('pointerup', onPointerUp);
       window.addEventListener('pointercancel', onPointerUp);
     });
+  });
+}
+
+function attachWorkoutDragAndDropListeners() {
+  const container = document.getElementById('current-workout-exercises-list');
+  if (!container) return;
+
+  attachFLIPDragAndDropListeners(container, '.workout-exercise-card-wrapper', '.wec-drag-icon, .wec-header', () => {
+    saveCurrentDayWorkoutState(selectedDay, selectedOffset);
+    updateActiveExerciseFocus();
+    recalculateWorkoutStats();
   });
 }
 
@@ -4941,29 +5113,49 @@ function syncPresetEditorDOMToData() {
   if (cardElements.length === 0) return;
 
   const reorderedExercises = [];
-  cardElements.forEach(card => {
+  cardElements.forEach((card, newIdx) => {
     const origIndexStr = card.getAttribute('data-index');
+    let exCopy = null;
     if (origIndexStr !== null) {
       const origIdx = parseInt(origIndexStr, 10);
       if (editingPresetObject.exercises[origIdx]) {
-        const exCopy = JSON.parse(JSON.stringify(editingPresetObject.exercises[origIdx]));
-
-        // Read real-time set rows inputs from card DOM
-        const rows = Array.from(card.querySelectorAll('.wec-set-row'));
-        if (rows.length > 0) {
-          exCopy.sets = rows.map(r => {
-            const wInput = r.querySelector('.wec-input.weight');
-            const rInput = r.querySelector('.wec-input.reps');
-            return {
-              weight: wInput ? wInput.value : '0',
-              reps: rInput ? rInput.value : '10',
-              isDone: false
-            };
-          });
-        }
-        reorderedExercises.push(exCopy);
+        exCopy = JSON.parse(JSON.stringify(editingPresetObject.exercises[origIdx]));
       }
     }
+
+    if (!exCopy) {
+      const exName = card.querySelector('.wec-name')?.textContent.trim() || 'Упражнение';
+      exCopy = { name: exName, muscle: 'Базовое', sets: [] };
+    }
+
+    // Read real-time set rows inputs from card DOM
+    const rows = Array.from(card.querySelectorAll('.wec-set-row'));
+    if (rows.length > 0) {
+      exCopy.sets = rows.map(r => {
+        const wInput = r.querySelector('.wec-input.weight');
+        const rInput = r.querySelector('.wec-input.reps');
+        return {
+          weight: wInput ? wInput.value : '0',
+          reps: rInput ? rInput.value : '10',
+          isDone: false
+        };
+      });
+    }
+
+    card.setAttribute('data-index', newIdx);
+
+    const deleteBtn = card.querySelector('.wec-delete-btn');
+    if (deleteBtn) deleteBtn.setAttribute('onclick', `removeExerciseFromEditingPreset(${newIdx})`);
+
+    const addSetBtn = card.querySelector('.btn-card-add-set');
+    if (addSetBtn) addSetBtn.setAttribute('onclick', `addSetToEditingExercise(${newIdx})`);
+
+    const removeRowBtns = card.querySelectorAll('.wec-remove-row-btn');
+    removeRowBtns.forEach((btn, sIdx) => {
+      btn.setAttribute('onclick', `removeSetFromEditingExercise(${newIdx}, ${sIdx})`);
+    });
+
+    reorderedExercises.push(exCopy);
   });
 
   if (reorderedExercises.length > 0) {
@@ -4972,9 +5164,8 @@ function syncPresetEditorDOMToData() {
 }
 
 function attachPresetDragAndDropListeners(container) {
-  attachFLIPDragAndDropListeners(container, '.preset-card-draggable', '.preset-drag-handle', () => {
+  attachFLIPDragAndDropListeners(container, '.preset-card-draggable', '.wec-drag-icon, .preset-drag-handle, .wec-header', () => {
     syncPresetEditorDOMToData();
-    renderEditPresetExercisesList();
   });
 }
 
@@ -5005,8 +5196,6 @@ function savePresetFromEditor() {
 
   // 2. Persist to WEB_PRESETS_V5 (matching getWebPresets key)
   localStorage.setItem('WEB_PRESETS_V5', JSON.stringify(presets));
-
-  showInAppToast('Пресет успешно сохранён!');
 
   const btn = document.querySelector('#preset-subview-editor button[onclick="savePresetFromEditor()"]');
   if (btn) {
@@ -5227,6 +5416,9 @@ function applyPresetToWorkout(presetId) {
     }
   });
 
+  if (typeof attachWorkoutDragAndDropListeners === 'function') {
+    attachWorkoutDragAndDropListeners();
+  }
   saveCurrentDayWorkoutState(selectedDay, selectedOffset);
   if (typeof renderCalendarDays === 'function') {
     renderCalendarDays();
