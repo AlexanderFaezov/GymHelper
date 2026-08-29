@@ -1571,9 +1571,50 @@ function getCategoryMatchScore(ex, categoryFilter) {
   return 0; // Not related
 }
 
-// ── Exercise Library Renderer ──
+// ── Thumbnail Canvas Pipeline (128x128) ──
+const _exerciseThumbCache = new Map();
+function getExerciseThumbnailUrl(src, targetSize = 128) {
+  if (!src) return '';
+  if (typeof src === 'string' && (src.includes('data:image/svg+xml') || src.endsWith('.svg'))) {
+    return src;
+  }
+  const cacheKey = `${src}_${targetSize}`;
+  if (_exerciseThumbCache.has(cacheKey)) {
+    return _exerciseThumbCache.get(cacheKey);
+  }
+
+  // Set initial fallback while image scales in background
+  _exerciseThumbCache.set(cacheKey, src);
+
+  try {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'medium';
+          ctx.drawImage(img, 0, 0, targetSize, targetSize);
+          const thumbUrl = canvas.toDataURL('image/jpeg', 0.82);
+          _exerciseThumbCache.set(cacheKey, thumbUrl);
+        }
+      } catch (e) {}
+    };
+    img.src = src;
+  } catch (e) {}
+
+  return src;
+}
+
+// ── Exercise Library Renderer with Virtual Scroll DOM Recycling Pool ──
 let currentVirtualMatchedList = [];
 const VIRTUAL_ITEM_HEIGHT = 92; // 82px item + 10px gap
+const VIRTUAL_POOL_SIZE = 28; // Fixed DOM Recycling Pool
+let virtualDomPool = [];
 let isVirtualScrollAttached = false;
 let lastRenderedStartIndex = -1;
 let lastRenderedEndIndex = -1;
@@ -1589,14 +1630,13 @@ function updateVirtualLibraryScroll(forceRebuild = false) {
 
   const scrollTop = container.scrollTop;
   const containerHeight = container.clientHeight || 600;
-
   const totalItems = currentVirtualMatchedList.length;
+
   phantom.style.height = `${totalItems * VIRTUAL_ITEM_HEIGHT}px`;
 
   const startIndex = Math.max(0, Math.floor(scrollTop / VIRTUAL_ITEM_HEIGHT) - 2);
   const endIndex = Math.min(totalItems, Math.ceil((scrollTop + containerHeight) / VIRTUAL_ITEM_HEIGHT) + 2);
 
-  // Skip expensive DOM re-creation if visible row range has not changed
   if (!forceRebuild &&
       startIndex === lastRenderedStartIndex &&
       endIndex === lastRenderedEndIndex &&
@@ -1608,44 +1648,75 @@ function updateVirtualLibraryScroll(forceRebuild = false) {
   lastRenderedEndIndex = endIndex;
   lastRenderedMatchedList = currentVirtualMatchedList;
 
-  viewport.style.transform = `translateY(${startIndex * VIRTUAL_ITEM_HEIGHT}px)`;
-
-  const fragment = document.createDocumentFragment();
-  for (let i = startIndex; i < endIndex; i++) {
-    const { ex, isPrimary } = currentVirtualMatchedList[i];
-    const icon = equipmentIcons[ex.equipment] || '🏋️';
-    const equipName = equipmentLabels[ex.equipment] || ex.equipment;
-    const firstMuscleKey = (ex.primary && ex.primary.length > 0) ? ex.primary[0] : null;
-    const primaryNames = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : 'Все тело';
-
-    const thumbHtml = ex.image
-      ? `<img src="${ex.image}" alt="${ex.name}" class="lib-item-thumb-img" width="44" height="44" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\\'lib-item-fallback-icon\\'>${icon}</span>';">`
-      : `<span class="lib-item-fallback-icon">${icon}</span>`;
-
-    const itemEl = document.createElement('div');
-    itemEl.className = `lib-exercise-item ${isPrimary ? 'primary-match' : 'secondary-match'}`;
-    itemEl.onclick = () => openExerciseDetail(ex);
-
-    itemEl.innerHTML = `
-      <div class="lib-item-thumb-box">
-        ${thumbHtml}
-      </div>
-      <div class="lib-item-info">
-        <span class="lib-item-name">${ex.name}</span>
-        <div class="lib-item-meta">
-          <span class="muscle-highlight">${primaryNames || 'Все тело'}</span>
-          <span style="color: var(--text-muted);">•</span>
-          <span>${equipName}</span>
+  // Build / Ensure DOM Recycling Pool inside viewport (28 fixed elements maximum)
+  if (virtualDomPool.length !== VIRTUAL_POOL_SIZE || !viewport.firstElementChild) {
+    viewport.innerHTML = '';
+    virtualDomPool = [];
+    for (let k = 0; k < VIRTUAL_POOL_SIZE; k++) {
+      const itemEl = document.createElement('div');
+      itemEl.className = 'lib-exercise-item';
+      itemEl.style.cssText = `position: absolute; left: 0; right: 0; height: 82px; top: 0; display: none; box-sizing: border-box;`;
+      itemEl.innerHTML = `
+        <div class="lib-item-thumb-box"></div>
+        <div class="lib-item-info">
+          <span class="lib-item-name"></span>
+          <div class="lib-item-meta">
+            <span class="muscle-highlight"></span>
+            <span style="color: var(--text-muted);">•</span>
+            <span class="lib-item-equip"></span>
+          </div>
         </div>
-      </div>
-      <div class="lib-item-chevron">›</div>
-    `;
-
-    fragment.appendChild(itemEl);
+        <div class="lib-item-chevron">›</div>
+      `;
+      viewport.appendChild(itemEl);
+      virtualDomPool.push(itemEl);
+    }
   }
 
-  viewport.innerHTML = '';
-  viewport.appendChild(fragment);
+  // Bind active row data onto recycled DOM nodes
+  for (let k = 0; k < VIRTUAL_POOL_SIZE; k++) {
+    const poolNode = virtualDomPool[k];
+    const itemIndex = startIndex + k;
+
+    if (itemIndex < endIndex && itemIndex < totalItems) {
+      const { ex, isPrimary } = currentVirtualMatchedList[itemIndex];
+      const icon = equipmentIcons[ex.equipment] || '🏋️';
+      const equipName = equipmentLabels[ex.equipment] || ex.equipment;
+      const firstMuscleKey = (ex.primary && ex.primary.length > 0) ? ex.primary[0] : null;
+      const primaryNames = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : 'Все тело';
+
+      // 128x128 Thumbnail pipeline
+      const thumbUrl = ex.image ? getExerciseThumbnailUrl(ex.image, 128) : null;
+      const thumbBox = poolNode.querySelector('.lib-item-thumb-box');
+      if (thumbBox) {
+        thumbBox.innerHTML = thumbUrl
+          ? `<img src="${thumbUrl}" alt="${ex.name}" class="lib-item-thumb-img" width="44" height="44" loading="lazy" decoding="async" onerror="this.onerror=null; this.parentNode.innerHTML='<span class=\\'lib-item-fallback-icon\\'>${icon}</span>';">`
+          : `<span class="lib-item-fallback-icon">${icon}</span>`;
+      }
+
+      poolNode.className = `lib-exercise-item ${isPrimary ? 'primary-match' : 'secondary-match'}`;
+      poolNode.style.top = `${itemIndex * VIRTUAL_ITEM_HEIGHT}px`;
+      poolNode.style.display = 'flex';
+
+      const nameEl = poolNode.querySelector('.lib-item-name');
+      const muscleEl = poolNode.querySelector('.muscle-highlight');
+      const equipEl = poolNode.querySelector('.lib-item-equip');
+
+      if (nameEl) nameEl.textContent = ex.name;
+      if (muscleEl) muscleEl.textContent = primaryNames || 'Все тело';
+      if (equipEl) equipEl.textContent = equipName;
+
+      poolNode.onclick = () => {
+        if (typeof window.pulseupMeasurePerf === 'function') {
+          window.pulseupMeasurePerf(`Detail open (${ex.name})`, () => openExerciseDetail(ex));
+        } else {
+          openExerciseDetail(ex);
+        }
+      };
+    } else {
+      poolNode.style.display = 'none';
+    }
+  }
 }
 
 // ── Exercise Library Renderer with Virtual Scroll ──
@@ -1683,7 +1754,7 @@ function renderLibraryExercises() {
     container.style.position = 'relative';
     container.innerHTML = `
       <div class="virtual-scroll-phantom" style="position: relative; width: 100%; pointer-events: none;"></div>
-      <div class="virtual-scroll-viewport" style="position: absolute; top: 0; left: 0; right: 0; display: flex; flex-direction: column; gap: 10px;"></div>
+      <div class="virtual-scroll-viewport" style="position: absolute; top: 0; left: 0; right: 0;"></div>
     `;
   }
 
@@ -1715,10 +1786,18 @@ function renderLibraryExercises() {
 }
 
 function openExerciseLibraryModal() {
-  const modal = document.getElementById('exercise-library-modal');
-  if (modal) {
-    modal.classList.add('open');
-    renderLibraryExercises();
+  const actionFn = () => {
+    const modal = document.getElementById('exercise-library-modal');
+    if (modal) {
+      modal.classList.add('open');
+      renderLibraryExercises();
+    }
+  };
+
+  if (typeof window.pulseupMeasurePerf === 'function') {
+    window.pulseupMeasurePerf('Library open', actionFn);
+  } else {
+    actionFn();
   }
 }
 
@@ -2276,7 +2355,7 @@ function renderExerciseCardToDOM(name, meta, customSets = null) {
   const primaryNames = firstMuscleKey ? (muscleLabels[firstMuscleKey] || firstMuscleKey) : meta;
 
   const thumbHtml = (foundEx && foundEx.image)
-    ? `<img src="${foundEx.image}" alt="${name}" class="wec-thumb-img" draggable="false">`
+    ? `<img src="${foundEx.image}" alt="${name}" class="wec-thumb-img" width="44" height="44" loading="lazy" decoding="async" draggable="false">`
     : `<span class="wec-fallback-icon">${icon}</span>`;
 
   const wrapper = document.createElement('div');
@@ -5652,6 +5731,18 @@ function getExerciseImageByName(exerciseName) {
   return null;
 }
 
+function getExerciseThumbnailByName(exerciseName) {
+  const fullImg = getExerciseImageByName(exerciseName);
+  if (!fullImg) return null;
+  if (typeof getExerciseThumbnailUrl === 'function') {
+    return getExerciseThumbnailUrl(fullImg, 128);
+  }
+  if (fullImg.includes('unsplash.com')) {
+    return fullImg.replace(/w=\d+/, 'w=128').replace(/q=\d+/, 'q=70');
+  }
+  return fullImg;
+}
+
 function getWorkoutHistory() {
   try {
     const saved = localStorage.getItem('GYM_WORKOUT_HISTORY_V8');
@@ -5668,12 +5759,20 @@ function saveWorkoutHistory(historyList) {
 }
 
 function openHistoryModal() {
-  const overlay = document.getElementById('history-modal-overlay');
-  if (overlay) {
-    overlay.classList.add('open');
-    requestAnimationFrame(() => {
-      showHistorySubView('list');
-    });
+  const actionFn = () => {
+    const overlay = document.getElementById('history-modal-overlay');
+    if (overlay) {
+      overlay.classList.add('open');
+      requestAnimationFrame(() => {
+        showHistorySubView('list');
+      });
+    }
+  };
+
+  if (typeof window.pulseupMeasurePerf === 'function') {
+    window.pulseupMeasurePerf('History open', actionFn);
+  } else {
+    actionFn();
   }
 }
 
@@ -5795,12 +5894,12 @@ function renderHistoryList() {
     const setsValue = `${totalSetsCount}`;
 
     const exerciseImageCardsHtml = (item.exercises || []).map((ex, exIdx) => {
-      const exImg = getExerciseImageByName(ex.name);
+      const exImg = getExerciseThumbnailByName(ex.name);
 
       return `
         <div class="history-ex-card-only-img" id="apple-ex-thumb-card-${item.id}-${exIdx}" onclick="openHistoryCardExerciseDetail('${item.id}', ${exIdx})" title="Перейти к ${ex.name || 'упражнению'}">
           ${exImg 
-            ? `<img src="${exImg}" class="history-ex-full-thumb" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><span style="display:none; font-size:32px;">🏋️‍♂️</span>`
+            ? `<img src="${exImg}" class="history-ex-full-thumb" width="44" height="44" loading="lazy" decoding="async" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><span style="display:none; font-size:32px;">🏋️‍♂️</span>`
             : `<span style="font-size:32px;">🏋️‍♂️</span>`
           }
         </div>
@@ -5820,7 +5919,7 @@ function renderHistoryList() {
       `).join('');
 
       const thumbMarkup = exImg
-        ? `<div class="apple-ex-thumb"><img src="${exImg}" class="history-ex-full-thumb"></div>`
+        ? `<div class="apple-ex-thumb"><img src="${exImg}" class="history-ex-full-thumb" width="44" height="44" loading="lazy" decoding="async"></div>`
         : `<div class="apple-ex-thumb"><span style="font-size:18px;">🏋️‍♂️</span></div>`;
 
       return `
@@ -5925,7 +6024,7 @@ function ensureHistoryCardDrawerRendered(workoutId) {
       `).join('');
 
       const thumbMarkup = exImg
-        ? `<div class="apple-ex-thumb"><img src="${exImg}" class="history-ex-full-thumb"></div>`
+        ? `<div class="apple-ex-thumb"><img src="${exImg}" class="history-ex-full-thumb" width="44" height="44" loading="lazy" decoding="async"></div>`
         : `<div class="apple-ex-thumb"><span style="font-size:18px;">🏋️‍♂️</span></div>`;
 
       return `

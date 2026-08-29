@@ -49,6 +49,56 @@
   // Exposed global log hook
   window.pulseupLog = addLog;
 
+  let longTaskCount = 0;
+
+  // ── PerformanceObserver for Long Tasks (> 50ms) ──
+  if ('PerformanceObserver' in window) {
+    try {
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.duration > 50) {
+            longTaskCount++;
+            const durationMs = Math.round(entry.duration);
+            addLog('LONG_TASK', `⏱️ Долгая операция: ${durationMs}ms на главном потоке`, `Экран: ${activeScreen}`);
+          }
+        }
+      });
+      observer.observe({ entryTypes: ['longtask'] });
+    } catch (e) {}
+  }
+
+  // ── Comprehensive Diagnostic Performance Observer ──
+  function measurePerf(actionName, fn) {
+    const t0 = performance.now();
+    const fpsBefore = fps;
+    const initialLongTasks = longTaskCount;
+
+    let result;
+    if (typeof fn === 'function') {
+      result = fn();
+    }
+    const t1 = performance.now();
+    const jsDuration = Math.round(t1 - t0);
+
+    requestAnimationFrame(() => {
+      const t2 = performance.now();
+      const layoutDuration = Math.round(t2 - t1);
+      const fpsMid = fps;
+      const longTasksDelta = longTaskCount - initialLongTasks;
+      const domCount = document.querySelectorAll('*').length;
+      const imgCount = document.images.length;
+
+      requestAnimationFrame(() => {
+        const fpsAfter = fps;
+        const perfLog = `[PERF]\n${actionName}:\nJS       ${jsDuration} ms\nLayout    ${layoutDuration} ms\nLongTask  ${longTasksDelta}\nImages    ${imgCount}\nDOM      ${domCount}\n\nFPS:\n${fpsBefore} → ${fpsMid} → ${fpsAfter}`;
+        addLog('PERF', perfLog);
+      });
+    });
+
+    return result;
+  }
+  window.pulseupMeasurePerf = measurePerf;
+
   let lastFpsDropLogTime = 0;
 
   // ── 2. Real-Time FPS Counter ──
@@ -184,9 +234,9 @@
     hudEl.id = 'pulseup-dev-hud';
     hudEl.style.cssText = `
       position: absolute;
-      bottom: 84px;
+      bottom: 80px;
       right: 12px;
-      z-index: 99999;
+      z-index: 999999;
       background: rgba(15, 23, 42, 0.94);
       border: 1px solid rgba(184, 245, 38, 0.5);
       border-radius: 16px;
