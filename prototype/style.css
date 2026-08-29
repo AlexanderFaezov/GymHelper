@@ -1811,6 +1811,57 @@ body {
   animation: zeroGFloat 1.4s ease-in-out;
 }
 
+/* 🌟 MASCOT ATTENTION WAVE ANIMATION FOR EMPTY WORKOUT NOTIFICATION */
+@keyframes mascotAttentionWave {
+  0% {
+    transform: translateY(0) scale(1.0);
+    box-shadow: 0 10px 30px rgba(184, 245, 38, 0.4);
+  }
+  30% {
+    transform: translateY(-9px) scale(1.12);
+    box-shadow: 0 0 45px rgba(184, 245, 38, 0.95), 0 0 0 12px rgba(184, 245, 38, 0.22);
+  }
+  55% {
+    transform: translateY(2px) scale(0.96);
+    box-shadow: 0 0 20px rgba(184, 245, 38, 0.5);
+  }
+  75% {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 0 30px rgba(184, 245, 38, 0.7);
+  }
+  100% {
+    transform: translateY(0) scale(1.0);
+    box-shadow: 0 10px 30px rgba(184, 245, 38, 0.4);
+  }
+}
+
+.giant-neon-action-btn.anim-mascot-attention-wave {
+  animation: mascotAttentionWave 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  z-index: 100 !important;
+}
+
+.giant-neon-action-btn.anim-mascot-attention-wave .mascot-icon-wrapper {
+  animation: mascotIconAttentionNod 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+@keyframes mascotIconAttentionNod {
+  0% {
+    transform: scale(1.0);
+  }
+  30% {
+    transform: scale(1.22) rotate(-8deg);
+  }
+  55% {
+    transform: scale(0.94) rotate(4deg);
+  }
+  75% {
+    transform: scale(1.05) rotate(-2deg);
+  }
+  100% {
+    transform: scale(1.0) rotate(0deg);
+  }
+}
+
 /* ==========================================================================
    HORIZONTAL CALENDAR STRIP (EXACTLY FROM REFERENCE)
    ========================================================================== */

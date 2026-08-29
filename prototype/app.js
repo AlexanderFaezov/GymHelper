@@ -2989,6 +2989,38 @@ function initHoldToFinishButton() {
     }
   }
 
+let isMascotAnimPlaying = false;
+let mascotAnimTimerId = null;
+
+function triggerMascotAttentionAnimation() {
+  if (isMascotAnimPlaying) return; // Strict Anti-Spam Lock: ignore clicks while animation is active!
+  isMascotAnimPlaying = true;
+
+  const mascotBtn = document.getElementById('mascot-giant-btn');
+  if (!mascotBtn) {
+    isMascotAnimPlaying = false;
+    return;
+  }
+
+  mascotBtn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const animClasses = ['anim-bounce', 'anim-wiggle', 'anim-pop', 'anim-jelly', 'anim-heartbeat', 'anim-float', 'anim-mascot-attention-wave'];
+  animClasses.forEach(cls => mascotBtn.classList.remove(cls));
+  void mascotBtn.offsetWidth;
+
+  mascotBtn.classList.add('anim-mascot-attention-wave');
+
+  if (navigator.vibrate) {
+    try { navigator.vibrate([40, 60, 40]); } catch (_) {}
+  }
+
+  if (mascotAnimTimerId) clearTimeout(mascotAnimTimerId);
+  mascotAnimTimerId = setTimeout(() => {
+    mascotBtn.classList.remove('anim-mascot-attention-wave');
+    isMascotAnimPlaying = false;
+  }, 950);
+}
+
   function startHold(e) {
     if (isCompleted) return;
     if (selectedOffset < 0) return; // Past day: no hold needed
@@ -3099,6 +3131,13 @@ function initHoldToFinishButton() {
   btn.addEventListener('click', (e) => {
     if (!isHolding && !isCompleted) {
       if (selectedOffset < 0) {
+        // Past day: "Записать в историю"
+        const list = document.getElementById('current-workout-exercises-list');
+        const hasExercises = list && list.querySelectorAll('.workout-exercise-card-wrapper').length > 0;
+        if (!hasExercises) {
+          triggerMascotAttentionAnimation();
+          return;
+        }
         executeFinishWorkout();
       }
     }
@@ -3543,14 +3582,12 @@ function closeWorkoutCelebration(openModal = false, redirectHome = true, clearDO
     }
   }
 
-  // If no exercises in DOM or store, show notification and abort saving empty phantom workout
+  // If no exercises in DOM or store, exit cleanly to home screen without saving empty phantom workout
   if (exercisesData.length === 0) {
-    if (wasOverlayActive) {
-      if (typeof switchScreen === 'function') switchScreen('screen-home');
-    } else {
-      showInAppToast('Сначала добавьте упражнения или загрузите пресет!');
+    if (typeof switchScreen === 'function') {
+      switchScreen('screen-home');
     }
-    return false;
+    return true;
   }
 
   const monthsShort = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
