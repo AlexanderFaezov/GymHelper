@@ -3646,14 +3646,16 @@ function closeWorkoutCelebration(openModal = false, redirectHome = true, clearDO
   if (typeof recalculateWorkoutStats === 'function') recalculateWorkoutStats();
   if (typeof updateFloatingWorkoutBar === 'function') updateFloatingWorkoutBar('screen-home');
 
-  // Re-render history list if updated
-  if (typeof renderHistoryList === 'function') renderHistoryList();
-  if (typeof renderCalendarDays === 'function') renderCalendarDays();
-  if (typeof renderFullMonthGrid === 'function') renderFullMonthGrid();
-
   if (redirectHome && typeof switchScreen === 'function') {
     switchScreen('screen-home');
   }
+
+  // Defer heavy background DOM grid re-renders to requestAnimationFrame so screen switch is 60 FPS
+  requestAnimationFrame(() => {
+    if (typeof renderHistoryList === 'function') renderHistoryList();
+    if (typeof renderCalendarDays === 'function') renderCalendarDays();
+    if (typeof renderFullMonthGrid === 'function') renderFullMonthGrid();
+  });
   return true;
 }
 
@@ -5893,8 +5895,9 @@ function openHistoryCardExerciseDetail(workoutId, exerciseIndex) {
     const thumbCard = document.getElementById(`apple-ex-thumb-card-${workoutId}-${exerciseIndex}`);
     if (thumbCard) {
       thumbCard.classList.remove('is-active-thumb');
-      void thumbCard.offsetWidth;
-      thumbCard.classList.add('is-active-thumb');
+      requestAnimationFrame(() => {
+        thumbCard.classList.add('is-active-thumb');
+      });
     }
   }
 
@@ -5908,6 +5911,8 @@ function openHistoryCardExerciseDetail(workoutId, exerciseIndex) {
     expandedHistoryCardIds.add(workoutId);
     if (chevron) chevron.classList.add('is-expanded');
     if (expandText) expandText.textContent = 'Скрыть подходы';
+    // Ensure detail cards for this workout are rendered upon expansion
+    renderHistoryList();
   }
 
   // 3. Highlight target exercise block with initial neon glow that smoothly dims down
@@ -5918,19 +5923,19 @@ function openHistoryCardExerciseDetail(workoutId, exerciseIndex) {
     const targetBlock = document.getElementById(`apple-ex-block-${workoutId}-${exerciseIndex}`);
     if (targetBlock) {
       targetBlock.classList.remove('is-active-target');
-      void targetBlock.offsetWidth;
-      targetBlock.classList.add('is-active-target');
+      requestAnimationFrame(() => {
+        targetBlock.classList.add('is-active-target');
+      });
 
       // Scroll target block into center view smoothly
       setTimeout(() => {
         targetBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }, 40);
 
-      // Flash neon glow pulse on individual set cards
+      // Flash neon glow pulse on individual set cards without forced layout reflow loop
       const setCards = targetBlock.querySelectorAll('.apple-set-card-row');
       setCards.forEach(sc => {
         sc.classList.remove('apple-set-card-glow');
-        void sc.offsetWidth;
         sc.classList.add('apple-set-card-glow');
         setTimeout(() => {
           sc.classList.remove('apple-set-card-glow');
