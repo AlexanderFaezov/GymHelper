@@ -783,9 +783,12 @@ function saveCurrentDayWorkoutState(day, offset = selectedOffset) {
 
   const dateKey = getISOKeyForOffset(offset);
   workoutDaysStore[dateKey] = exercises;
+  if (typeof day === 'number') {
+    workoutDaysStore[day] = exercises;
+  }
 
   const dayObj = daysData.find(d => d.offset === offset);
-    if (dayObj) {
+  if (dayObj) {
     dayObj.hasEvent = exercises.length > 0;
   }
 
@@ -822,6 +825,7 @@ function loadDayWorkoutState(day, offset = selectedOffset) {
 }
 
 function updateWorkoutModeForDay(day, offset) {
+  if (window.isHoldCompleted) return;
   if (typeof offset !== 'number') {
     offset = selectedOffset;
   }
@@ -841,20 +845,20 @@ function updateWorkoutModeForDay(day, offset) {
   const isPlanned = workoutDaysStore[dateKey] !== undefined && workoutDaysStore[dateKey] !== null;
 
   if (isPast) {
-    // Past day: stop live timer, display "Завершено"
+    // Past day: stop live timer, display "Запись"
     if (workoutTimer) {
       clearInterval(workoutTimer);
       workoutTimer = null;
     }
-    if (timeDisplay) timeDisplay.textContent = 'Завершено';
+    if (timeDisplay) timeDisplay.textContent = 'Запись';
 
-    if (bottomBar) bottomBar.style.display = exCount > 0 ? 'flex' : 'none';
+    if (bottomBar) bottomBar.style.display = 'flex';
     if (holdBtn) {
-      holdBtn.classList.add('plan-mode', 'past-mode');
-      holdBtn.classList.remove('plan-saved', 'today-finish-mode');
-      holdBtn.style.display = exCount > 0 ? 'flex' : 'none';
+      holdBtn.classList.add('today-finish-mode', 'past-mode');
+      holdBtn.classList.remove('plan-mode', 'plan-saved');
+      holdBtn.style.display = 'flex';
     }
-    const pastText = 'Тренировка завершена';
+    const pastText = 'Записать в историю';
     if (label) label.textContent = pastText;
     if (innerText) innerText.textContent = pastText;
   } else if (isFuture) {
@@ -2134,7 +2138,6 @@ function addCurrentDetailedExerciseToWorkout() {
 
   addExerciseToWorkout(currentSelectedExerciseForDetail.name, meta);
   closeAllExerciseModals();
-  showToastNotification(`✓ «${currentSelectedExerciseForDetail.name}» добавлено в тренировку!`);
 }
 
 // ── Workout Manager & Sets Controller ──
@@ -2754,7 +2757,7 @@ function renderEmptyStateIfNoExercises() {
   }
 
   if (fixedBar) {
-    const shouldShowBar = isWorkoutActive && (selectedOffset >= 0 || cards.length > 0);
+    const shouldShowBar = isWorkoutActive;
     fixedBar.style.display = shouldShowBar ? 'flex' : 'none';
     if (holdBtn) holdBtn.style.display = 'flex';
     if (innerText && holdBtn && holdBtn.offsetWidth > 0) {
@@ -2943,7 +2946,7 @@ function initHoldToFinishButton() {
       cancelAnimationFrame(holdAnimationId);
       holdAnimationId = null;
     }
-    if (!isCompleted) {
+    if (!isCompleted && !window.isHoldCompleted) {
       fill.style.transition = 'width 0.22s cubic-bezier(0.16, 1, 0.3, 1)';
       fill.style.width = '0%';
       btn.classList.remove('holding', 'completed');
@@ -2954,7 +2957,7 @@ function initHoldToFinishButton() {
         const isPlanned = workoutDaysStore[dateKey] !== undefined && workoutDaysStore[dateKey] !== null;
         defaultText = isPlanned ? 'Обновить план тренировки' : 'Запланировать тренировку';
       } else if (selectedOffset < 0) {
-        defaultText = 'Тренировка завершена';
+        defaultText = 'Записать в историю';
       }
       label.textContent = defaultText;
       if (innerText) innerText.textContent = defaultText;
@@ -3070,8 +3073,8 @@ function initHoldToFinishButton() {
   // Pointer & Touch events
   btn.addEventListener('click', (e) => {
     if (!isHolding && !isCompleted) {
-      if (selectedOffset === 0) {
-        openConfirmFinishModal();
+      if (selectedOffset <= 0) {
+        executeFinishWorkout();
       }
     }
   });
@@ -3093,6 +3096,20 @@ function initHoldToFinishButton() {
 function openConfirmFinishModal() {
   const modal = document.getElementById('workout-confirm-finish-modal');
   if (modal) {
+    const titleEl = modal.querySelector('h2');
+    const subtitleEl = modal.querySelector('span');
+    const isPast = selectedOffset < 0;
+
+    if (isPast && titleEl) {
+      const targetDateObj = new Date(_now.getTime() + (selectedOffset * 86400000));
+      const monthsShort = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+      const dateStr = `${targetDateObj.getDate()} ${monthsShort[targetDateObj.getMonth()]}`;
+      titleEl.textContent = `Записать тренировку за ${dateStr} в историю?`;
+      if (subtitleEl) subtitleEl.textContent = 'Все выполненные подходы и объём будут сохранены в историю за выбранную дату.';
+    } else if (titleEl) {
+      titleEl.textContent = 'Действительно завершить тренировку?';
+      if (subtitleEl) subtitleEl.textContent = 'Все выполненные подходы и поднятый объём будут сохранены в ваш недельный обзор.';
+    }
     modal.classList.add('open');
   }
 }
@@ -3104,25 +3121,93 @@ function closeConfirmFinishModal() {
   }
 }
 
+// ── FLOATING CENTERED NEON GREEN HISTORY CLOCK CELEBRATION (NO MODAL OVERLAY) ──
+function triggerHistorySaveCelebrationAnim(dateStr) {
+  document.querySelectorAll('.history-clock-floating-badge').forEach(el => el.remove());
+
+  const container = document.createElement('div');
+  container.className = 'history-clock-floating-badge';
+
+  container.innerHTML = `
+    <div class="history-clock-icon-box-neon">
+      <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#B8F526" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <polyline points="12 7 12 12 15 15"/>
+      </svg>
+    </div>
+    <div class="history-clock-toast-pill-neon">Сохранено</div>
+  `;
+
+  document.body.appendChild(container);
+
+  // Spawn neon lime vector sparkles around screen center
+  const sparkles = ['✦', '★', '✸', '❇', '✦', '★', '◆'];
+  const centerX = window.innerWidth / 2;
+  const centerY = window.innerHeight * 0.48;
+
+  for (let i = 0; i < 14; i++) {
+    const sp = document.createElement('div');
+    sp.className = 'playful-floating-sparkle';
+    sp.textContent = sparkles[i % sparkles.length];
+
+    const angle = Math.random() * Math.PI * 2;
+    const distance = Math.floor(Math.random() * 75) + 30;
+    const tx = Math.cos(angle) * distance;
+    const ty = Math.sin(angle) * distance - 30;
+    const fontSize = Math.floor(Math.random() * 10) + 13;
+
+    sp.style.color = '#B8F526';
+    sp.style.left = `${centerX + (Math.random() * 40 - 20)}px`;
+    sp.style.top = `${centerY + (Math.random() * 40 - 20)}px`;
+    sp.style.fontSize = `${fontSize}px`;
+    sp.style.setProperty('--tx', `${tx}px`);
+    sp.style.setProperty('--ty', `${ty}px`);
+
+    document.body.appendChild(sp);
+    setTimeout(() => sp.remove(), 1100);
+  }
+
+  if (navigator.vibrate) {
+    try { navigator.vibrate([40, 60, 40]); } catch (_) {}
+  }
+
+  setTimeout(() => {
+    container.remove();
+  }, 1500);
+}
+
 function executeFinishWorkout() {
   closeConfirmFinishModal();
 
-  const timeDisplay = document.getElementById('live-session-time')?.textContent || '00:00';
-  const volumeDisplay = document.getElementById('live-session-volume')?.innerText || '0 кг';
-  const setsDisplay = document.getElementById('live-session-sets')?.textContent || '0';
+  const btn = document.getElementById('btn-hold-to-finish');
+  const label = document.getElementById('hold-btn-label');
+  const innerText = document.getElementById('hold-fill-inner-text');
 
-  // Stop Live Timer
+  // 1. Save session into workout history & render calendar first
+  const savedSuccess = closeWorkoutCelebration(false);
+  if (savedSuccess === false) return;
+
+  window.isHoldCompleted = true;
+
+  // Stop Live Timer if active
   if (workoutTimer) {
     clearInterval(workoutTimer);
     workoutTimer = null;
   }
 
-  // Hide fixed bottom finish bar
-  const fixedBar = document.getElementById('workout-fixed-bottom-bar');
-  if (fixedBar) fixedBar.style.display = 'none';
+  const monthsShort = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  const targetDateObj = new Date(_now.getTime() + (selectedOffset * 86400000));
+  const shortDate = `${targetDateObj.getDate()} ${monthsShort[targetDateObj.getMonth()]}`;
 
-  // Trigger Festive Mascot Rocket Launch & Confetti Celebration
-  triggerWorkoutFinishCelebration(timeDisplay, volumeDisplay, setsDisplay);
+  // 2. Trigger Floating History Clock Launch Animation (No Modal)
+  triggerHistorySaveCelebrationAnim(shortDate);
+
+  // 3. Reset button state cleanly after animation completes
+  setTimeout(() => {
+    window.isHoldCompleted = false;
+    if (typeof resetHoldState === 'function') resetHoldState();
+    if (typeof updateWorkoutModeForDay === 'function') updateWorkoutModeForDay(selectedDay, selectedOffset);
+  }, 1400);
 }
 
 let confettiAnimationId = null;
@@ -3302,7 +3387,7 @@ function triggerWorkoutFinishCelebration(timeStr, volumeStr, setsStr) {
   }
 }
 
-function closeWorkoutCelebration() {
+function closeWorkoutCelebration(openModal = false) {
   const overlay = document.getElementById('workout-celebration-overlay');
   if (overlay) overlay.classList.remove('active');
   if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
@@ -3312,76 +3397,122 @@ function closeWorkoutCelebration() {
     modal.classList.remove('open');
   }
 
-  // Calculate finished workout stats to add to weekly overview
-  const rows = document.querySelectorAll('.wec-set-row');
-  let sessionVolumeKg = 0;
-  rows.forEach(row => {
-    const weight = parseFloat(row.querySelector('.wec-input.weight')?.value) || 0;
-    const reps = parseFloat(row.querySelector('.wec-input.reps')?.value) || 0;
-    sessionVolumeKg += (weight * reps);
-  });
+  // Calculate session duration in minutes (at least 1 minute or elapsed workoutSeconds)
+  const sessionMins = Math.max(1, Math.round(workoutSeconds / 60));
 
-  // Calculate session duration in minutes (at least 20 min or elapsed time)
-  const sessionMins = Math.max(20, Math.round(workoutSeconds / 60));
+  // 1. Force save active DOM state to workoutDaysStore for selected date
+  saveCurrentDayWorkoutState(selectedDay, selectedOffset);
 
-  // Save session into Workout History
+  // 2. Extract exercises from workoutDaysStore (checking dateKey and day number)
+  const dateKey = getISOKeyForOffset(selectedOffset);
+  const storedExercises = workoutDaysStore[dateKey] || workoutDaysStore[selectedDay] || [];
+
   const exercisesData = [];
-  const exerciseCards = document.querySelectorAll('.workout-exercise-card');
-  exerciseCards.forEach(card => {
-    const titleEl = card.querySelector('.wec-name');
-    const name = titleEl ? titleEl.textContent.trim() : 'Упражнение';
-    const setRows = card.querySelectorAll('.wec-set-row');
-    const sets = [];
-    setRows.forEach(row => {
-      const weight = parseFloat(row.querySelector('.wec-input.weight')?.value) || 0;
-      const reps = parseFloat(row.querySelector('.wec-input.reps')?.value) || 0;
-      sets.push({ weight, reps });
-    });
-    if (sets.length > 0) {
-      exercisesData.push({ name, sets });
-    }
-  });
+  let sessionVolumeKg = 0;
 
-  const now = new Date();
+  if (storedExercises.length > 0) {
+    storedExercises.forEach(ex => {
+      const sets = (ex.sets || []).map(s => ({
+        weight: parseFloat(s.weight || s.distance || s.dist || s.w) || 0,
+        reps: parseFloat(s.reps || s.minutes || s.mins || s.r) || 0
+      }));
+      const vol = sets.reduce((acc, curr) => acc + (curr.weight * curr.reps), 0);
+      sessionVolumeKg += vol;
+      exercisesData.push({
+        name: ex.name || 'Упражнение',
+        sets: sets.length > 0 ? sets : [{ weight: 60, reps: 10 }]
+      });
+    });
+  }
+
+  // 3. Fallback: if stored exercises were empty, parse DOM cards directly
+  if (exercisesData.length === 0) {
+    const listContainer = document.getElementById('current-workout-exercises-list');
+    const exerciseCards = listContainer ? listContainer.querySelectorAll('.workout-exercise-card') : [];
+    exerciseCards.forEach(card => {
+      const titleEl = card.querySelector('.wec-name');
+      const name = titleEl ? titleEl.textContent.trim() : (card.getAttribute('data-name') || 'Упражнение');
+      const setRows = card.querySelectorAll('.wec-set-row');
+      const sets = [];
+      setRows.forEach(row => {
+        const weight = parseFloat(row.querySelector('.wec-input.weight')?.value) || 0;
+        const reps = parseFloat(row.querySelector('.wec-input.reps')?.value) || 0;
+        sets.push({ weight, reps });
+        sessionVolumeKg += (weight * reps);
+      });
+      if (sets.length > 0) {
+        exercisesData.push({ name, sets });
+      }
+    });
+  }
+
+  // If no exercises in DOM or store, show notification and abort saving empty phantom workout
+  if (exercisesData.length === 0) {
+    showInAppToast('Сначала добавьте упражнения или загрузите пресет!');
+    return false;
+  }
+
   const monthsShort = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
-  const formattedDate = `${now.getDate()} ${monthsShort[now.getMonth()]} ${now.getFullYear()}`;
+  const targetDateObj = new Date(_now.getTime() + (selectedOffset * 86400000));
+  const formattedDate = `${targetDateObj.getDate()} ${monthsShort[targetDateObj.getMonth()]} ${targetDateObj.getFullYear()}`;
 
   const newHistoryItem = {
     id: 'hist_' + Date.now(),
     date: formattedDate,
-    timestamp: Date.now(),
+    timestamp: targetDateObj.getTime(),
     durationMins: sessionMins,
     totalVolumeKg: sessionVolumeKg,
     exercises: exercisesData
   };
 
+  // Upsert session in workout history storage (update if date exists, else prepend)
   const currentHistory = getWorkoutHistory();
-  currentHistory.unshift(newHistoryItem);
+  const existingIdx = currentHistory.findIndex(h => h.date === formattedDate);
+  if (existingIdx !== -1) {
+    currentHistory[existingIdx] = newHistoryItem;
+  } else {
+    currentHistory.unshift(newHistoryItem);
+  }
   saveWorkoutHistory(currentHistory);
 
   // Increment weekly overview metrics
-  weeklyStats.workouts += 1;
-  weeklyStats.totalMinutes += sessionMins;
-  weeklyStats.totalVolumeKg += sessionVolumeKg;
-  saveWeeklyStats();
+  if (typeof weeklyStats !== 'undefined') {
+    weeklyStats.workouts = (weeklyStats.workouts || 0) + 1;
+    weeklyStats.totalMinutes = (weeklyStats.totalMinutes || 0) + sessionMins;
+    weeklyStats.totalVolumeKg = (weeklyStats.totalVolumeKg || 0) + sessionVolumeKg;
+    if (typeof saveWeeklyStats === 'function') saveWeeklyStats();
+  }
 
   // Mark current selected day as completed in calendar
-  const activeDayObj = daysData.find(d => d.day === selectedDay);
-  if (activeDayObj) activeDayObj.hasEvent = true;
+  if (typeof daysData !== 'undefined' && Array.isArray(daysData)) {
+    const activeDayObj = daysData.find(d => d.day === selectedDay);
+    if (activeDayObj) activeDayObj.hasEvent = true;
+  }
 
-  // Clear current workout list
-  const list = document.getElementById('current-workout-exercises-list');
-  if (list) list.innerHTML = '';
-  renderEmptyStateIfNoExercises();
-
-  // Reset metrics
+  // Clear live workout state & timer
   workoutSeconds = 0;
-  const timeDisplay = document.getElementById('live-session-time');
-  if (timeDisplay) timeDisplay.textContent = '00:00';
-  recalculateWorkoutStats();
+  if (workoutTimer) {
+    clearInterval(workoutTimer);
+    workoutTimer = null;
+  }
+  const timeEl = document.getElementById('live-session-time');
+  if (timeEl) timeEl.textContent = '00:00';
 
-  // Navigate to Home screen
-  switchScreen('screen-home');
+  if (typeof loadDayWorkoutState === 'function') {
+    loadDayWorkoutState(selectedDay, selectedOffset);
+  } else {
+    if (listContainer) listContainer.innerHTML = '';
+    if (typeof renderEmptyStateIfNoExercises === 'function') renderEmptyStateIfNoExercises();
+    if (typeof recalculateWorkoutStats === 'function') recalculateWorkoutStats();
+  }
+
+  // Re-render history list if updated
+  if (typeof renderHistoryList === 'function') renderHistoryList();
+
+  if (openModal) {
+    openHistoryModal();
+  }
+  return true;
 }
 
 // ==========================================================================
@@ -4307,12 +4438,27 @@ const DEFAULT_WEB_PRESETS = [
 ];
 
 function getWebPresets() {
+  let presets = [];
   try {
-    const saved = localStorage.getItem('WEB_PRESETS_V2');
-    if (saved) return JSON.parse(saved);
+    const saved = localStorage.getItem('WEB_PRESETS_V5');
+    if (saved) presets = JSON.parse(saved);
   } catch(e) {}
-  localStorage.setItem('WEB_PRESETS_V2', JSON.stringify(DEFAULT_WEB_PRESETS));
-  return DEFAULT_WEB_PRESETS;
+
+  if (!presets || presets.length === 0) {
+    presets = JSON.parse(JSON.stringify(DEFAULT_WEB_PRESETS));
+  } else {
+    DEFAULT_WEB_PRESETS.forEach(defP => {
+      const idx = presets.findIndex(p => p.id === defP.id);
+      if (idx === -1) {
+        presets.push(JSON.parse(JSON.stringify(defP)));
+      } else {
+        presets[idx].exercises = JSON.parse(JSON.stringify(defP.exercises));
+      }
+    });
+  }
+
+  localStorage.setItem('WEB_PRESETS_V5', JSON.stringify(presets));
+  return presets;
 }
 
 function openPresetsModal() {
@@ -4909,7 +5055,7 @@ function applyPresetToWorkout(presetId) {
     }
   });
 
-  saveCurrentDayWorkoutState(selectedDay);
+  saveCurrentDayWorkoutState(selectedDay, selectedOffset);
   if (typeof renderCalendarDays === 'function') {
     renderCalendarDays();
   }
@@ -4920,11 +5066,12 @@ function applyPresetToWorkout(presetId) {
     recalculateWorkoutStats();
   }
   if (typeof updateWorkoutModeForDay === 'function' && typeof selectedDay !== 'undefined') {
-    updateWorkoutModeForDay(selectedDay);
+    updateWorkoutModeForDay(selectedDay, selectedOffset);
   }
 
   closePresetsModal();
   switchScreen('screen-workout');
+  showInAppToast(`✓ Загружен пресет: ${preset.name} (${preset.exercises.length} упр.)`);
 }
 
 function openCreatePresetForm() {
@@ -5051,6 +5198,7 @@ const DEFAULT_WORKOUT_HISTORY = [
 let pendingDeleteHistoryId = null;
 let editingHistoryWorkoutObject = null;
 let expandedHistoryCardIds = new Set();
+let activeGlowingThumbId = null;
 
 function getExerciseImageByName(exerciseName) {
   if (!exerciseName || !window.ALL_EXERCISES) return null;
@@ -5065,16 +5213,16 @@ function getExerciseImageByName(exerciseName) {
 
 function getWorkoutHistory() {
   try {
-    const saved = localStorage.getItem('GYM_WORKOUT_HISTORY_V7');
+    const saved = localStorage.getItem('GYM_WORKOUT_HISTORY_V8');
     if (saved) return JSON.parse(saved);
   } catch (e) { }
-  localStorage.setItem('GYM_WORKOUT_HISTORY_V7', JSON.stringify(DEFAULT_WORKOUT_HISTORY));
+  localStorage.setItem('GYM_WORKOUT_HISTORY_V8', JSON.stringify(DEFAULT_WORKOUT_HISTORY));
   return DEFAULT_WORKOUT_HISTORY;
 }
 
 function saveWorkoutHistory(historyList) {
   try {
-    localStorage.setItem('GYM_WORKOUT_HISTORY_V7', JSON.stringify(historyList));
+    localStorage.setItem('GYM_WORKOUT_HISTORY_V8', JSON.stringify(historyList));
   } catch (e) { }
 }
 
@@ -5091,6 +5239,53 @@ function closeHistoryModal() {
   if (overlay) {
     overlay.classList.remove('open');
   }
+}
+
+function parseRuDateString(dateStr, fallbackTimestamp) {
+  if (fallbackTimestamp) return new Date(fallbackTimestamp);
+  if (!dateStr) return new Date();
+
+  const monthsMap = {
+    'янв': 0, 'фев': 1, 'мар': 2, 'апр': 3, 'май': 4, 'июн': 5,
+    'июл': 6, 'авг': 7, 'сен': 8, 'окт': 9, 'ноя': 10, 'дек': 11
+  };
+
+  const parts = dateStr.trim().toLowerCase().split(/\s+/);
+  if (parts.length >= 3) {
+    const day = parseInt(parts[0], 10);
+    const monthKey = parts[1].substring(0, 3);
+    const year = parseInt(parts[2], 10);
+    if (!isNaN(day) && monthsMap[monthKey] !== undefined && !isNaN(year)) {
+      return new Date(year, monthsMap[monthKey], day);
+    }
+  }
+  return new Date();
+}
+
+function pickCardHistoryDateFromCalendar(workoutId) {
+  const history = getWorkoutHistory();
+  const item = history.find(w => w.id === workoutId);
+  if (!item) return;
+
+  const targetDate = parseRuDateString(item.date, item.timestamp);
+
+  // 1. Set full month calendar date to target month/year
+  fullCalCurrentDate = new Date(targetDate.getFullYear(), targetDate.getMonth(), 1);
+
+  // 2. Calculate offset from today (_now)
+  const todayDateObj = new Date(_now.getFullYear(), _now.getMonth(), _now.getDate());
+  const targetMidnight = new Date(targetDate.getFullYear(), targetDate.getMonth(), targetDate.getDate());
+  const diffTime = targetMidnight.getTime() - todayDateObj.getTime();
+  selectedOffset = Math.round(diffTime / (1000 * 3600 * 24));
+
+  // 3. Update main calendar strip & active day UI
+  if (typeof renderCalendarStrip === 'function') renderCalendarStrip();
+  if (typeof updateActiveDayUI === 'function') updateActiveDayUI();
+
+  // 4. Render big calendar grid & open full month modal ON TOP of history modal
+  renderFullMonthGrid();
+  const modal = document.getElementById('full-month-calendar-modal');
+  if (modal) modal.classList.add('open');
 }
 
 function showHistorySubView(viewName) {
@@ -5156,12 +5351,11 @@ function renderHistoryList() {
 
     const setsValue = `${totalSetsCount}`;
 
-    // LARGE IMAGE ONLY Exercise Gallery Cards (Clickable to Toggle Apple Drawer)
-    const exerciseImageCardsHtml = (item.exercises || []).map(ex => {
+    const exerciseImageCardsHtml = (item.exercises || []).map((ex, exIdx) => {
       const exImg = getExerciseImageByName(ex.name);
 
       return `
-        <div class="history-ex-card-only-img" onclick="toggleHistoryCardDetails('${item.id}')" title="Просмотр подходов">
+        <div class="history-ex-card-only-img" id="apple-ex-thumb-card-${item.id}-${exIdx}" onclick="openHistoryCardExerciseDetail('${item.id}', ${exIdx})" title="Перейти к ${ex.name || 'упражнению'}">
           ${exImg 
             ? `<img src="${exImg}" class="history-ex-full-thumb" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"><span style="display:none; font-size:32px;">🏋️‍♂️</span>`
             : `<span style="font-size:32px;">🏋️‍♂️</span>`
@@ -5170,17 +5364,16 @@ function renderHistoryList() {
       `;
     }).join('');
 
-    // High-end Apple Drawer Layout for Expanded Sets View
-    const expandedDetailsHtml = (item.exercises || []).map(ex => {
+    const expandedDetailsHtml = (item.exercises || []).map((ex, exIdx) => {
       const exImg = getExerciseImageByName(ex.name);
       const setCount = (ex.sets || []).length;
 
-      const setRowsHtml = (ex.sets || []).map((s, sIdx) => `
-        <tr>
-          <td style="width: 44px;"><span class="apple-set-num-badge">${sIdx + 1}</span></td>
-          <td>${s.weight ? `${s.weight} кг` : '—'}</td>
-          <td style="text-align: right; color: #B8F526; font-weight: 700;">${s.reps} <span style="font-size:10px; color:#64748B;">повт</span></td>
-        </tr>
+      const setCardsHtml = (ex.sets || []).map((s, sIdx) => `
+        <div class="apple-set-card-row" id="apple-set-card-${item.id}-${exIdx}-${sIdx}">
+          <span class="apple-set-num-badge">${sIdx + 1}</span>
+          <span class="apple-set-weight-val">${s.weight ? `${s.weight} кг` : '—'}</span>
+          <span class="apple-set-reps-val">${s.reps} повт</span>
+        </div>
       `).join('');
 
       const thumbMarkup = exImg
@@ -5188,45 +5381,32 @@ function renderHistoryList() {
         : `<div class="apple-ex-thumb"><span style="font-size:18px;">🏋️‍♂️</span></div>`;
 
       return `
-        <div class="apple-ex-block">
+        <div class="apple-ex-block" id="apple-ex-block-${item.id}-${exIdx}">
           <div class="apple-ex-header">
             ${thumbMarkup}
             <div class="apple-ex-name">${ex.name || 'Упражнение'}</div>
             <div class="apple-ex-badge">${setCount} ${setCount === 1 ? 'подход' : setCount < 5 ? 'подхода' : 'подходов'}</div>
           </div>
-          <table class="apple-sets-table">
-            <thead>
-              <tr>
-                <th>СЕТ</th>
-                <th>ВЕС</th>
-                <th style="text-align: right;">ПОВТОРЫ</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${setRowsHtml}
-            </tbody>
-          </table>
+          <div class="apple-sets-cards-list">
+            ${setCardsHtml}
+          </div>
         </div>
       `;
     }).join('');
 
     return `
       <div class="history-card" id="history-card-${item.id}">
-        <!-- Apple Header: Clean Date Chip & Vector SVG Action Buttons -->
         <div class="history-card-header">
           <button class="history-date-chip" onclick="pickCardHistoryDateFromCalendar('${item.id}')" title="Изменить дату">
             <span>${item.date || 'Сегодня'}</span>
           </button>
-
           <div class="history-action-btns-right">
-            <!-- Edit Vector SVG Icon Button -->
             <button class="history-icon-circle-btn" onclick="openEditHistoryModal('${item.id}')" title="Редактировать">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
                 <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
               </svg>
             </button>
-            <!-- Delete Vector SVG Icon Button -->
             <button class="history-icon-circle-btn delete" onclick="confirmDeleteHistoryWorkout('${item.id}')" title="Удалить">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="3 6 5 6 21 6"></polyline>
@@ -5235,8 +5415,6 @@ function renderHistoryList() {
             </button>
           </div>
         </div>
-
-        <!-- Clean Pure-Number Apple Metrics Grid -->
         <div class="apple-metrics-grid">
           <div class="apple-metric-col">
             <div class="apple-metric-val" style="color: #B8F526;">${volumeValue}</div>
@@ -5251,23 +5429,29 @@ function renderHistoryList() {
             <div class="apple-metric-lbl">ПОДХОДОВ</div>
           </div>
         </div>
-
-        <!-- Exercise Images Gallery -->
         <div class="history-exercises-grid">
           ${exerciseImageCardsHtml}
         </div>
 
-        <!-- Expanded Set Details Drawer -->
-        ${isExpanded ? `
-          <div class="apple-expanded-drawer">
-            ${expandedDetailsHtml}
+        <!-- Expanded Set Details Drawer (Always in DOM for ZERO flickering) -->
+        <div class="apple-expanded-drawer" id="apple-drawer-${item.id}" style="${isExpanded ? 'display: flex;' : 'display: none;'}">
+          <!-- Top Header Bar with Close Pill Button -->
+          <div class="apple-drawer-top-bar">
+            <span class="apple-drawer-top-title">Подробности подходов</span>
+            <button class="apple-drawer-close-btn" onclick="toggleHistoryCardDetails('${item.id}')" title="Свернуть подходы">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="18 15 12 9 6 15"></polyline>
+              </svg>
+              <span>Свернуть</span>
+            </button>
           </div>
-        ` : ''}
+          ${expandedDetailsHtml}
+        </div>
 
         <!-- Bottom Apple Navigation Bar: Minimalist Pill Chevron Expand Toggle -->
         <button class="apple-expand-bar" onclick="toggleHistoryCardDetails('${item.id}')" title="Развернуть подходы">
-          <span>${isExpanded ? 'Скрыть подходы' : 'Подходы'}</span>
-          <svg class="apple-expand-chevron ${isExpanded ? 'is-expanded' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <span id="apple-expand-text-${item.id}">${isExpanded ? 'Скрыть подходы' : 'Подходы'}</span>
+          <svg id="apple-chevron-${item.id}" class="apple-expand-chevron ${isExpanded ? 'is-expanded' : ''}" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="6 9 12 15 18 9"></polyline>
           </svg>
         </button>
@@ -5276,13 +5460,91 @@ function renderHistoryList() {
   }).join('');
 }
 
-function toggleHistoryCardDetails(workoutId) {
-  if (expandedHistoryCardIds.has(workoutId)) {
-    expandedHistoryCardIds.delete(workoutId);
-  } else {
-    expandedHistoryCardIds.add(workoutId);
+function openHistoryCardExerciseDetail(workoutId, exerciseIndex) {
+  const cardEl = document.getElementById(`history-card-${workoutId}`);
+
+  // 1. Highlight top thumbnail picture card
+  if (cardEl) {
+    const allThumbs = cardEl.querySelectorAll('.history-ex-card-only-img');
+    allThumbs.forEach(t => t.classList.remove('is-active-thumb', 'history-ex-card-glow'));
+
+    const thumbCard = document.getElementById(`apple-ex-thumb-card-${workoutId}-${exerciseIndex}`);
+    if (thumbCard) {
+      thumbCard.classList.remove('is-active-thumb');
+      void thumbCard.offsetWidth;
+      thumbCard.classList.add('is-active-thumb');
+    }
   }
-  renderHistoryList();
+
+  // 2. Expand drawer smoothly if closed
+  const drawer = document.getElementById(`apple-drawer-${workoutId}`);
+  const chevron = document.getElementById(`apple-chevron-${workoutId}`);
+  const expandText = document.getElementById(`apple-expand-text-${workoutId}`);
+
+  if (drawer && drawer.style.display === 'none') {
+    drawer.style.display = 'flex';
+    expandedHistoryCardIds.add(workoutId);
+    if (chevron) chevron.classList.add('is-expanded');
+    if (expandText) expandText.textContent = 'Скрыть подходы';
+  }
+
+  // 3. Highlight target exercise block with initial neon glow that smoothly dims down
+  if (cardEl) {
+    const allBlocks = cardEl.querySelectorAll('.apple-ex-block');
+    allBlocks.forEach(b => b.classList.remove('is-active-target'));
+
+    const targetBlock = document.getElementById(`apple-ex-block-${workoutId}-${exerciseIndex}`);
+    if (targetBlock) {
+      targetBlock.classList.remove('is-active-target');
+      void targetBlock.offsetWidth;
+      targetBlock.classList.add('is-active-target');
+
+      // Scroll target block into center view smoothly
+      setTimeout(() => {
+        targetBlock.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 40);
+
+      // Flash neon glow pulse on individual set cards
+      const setCards = targetBlock.querySelectorAll('.apple-set-card-row');
+      setCards.forEach(sc => {
+        sc.classList.remove('apple-set-card-glow');
+        void sc.offsetWidth;
+        sc.classList.add('apple-set-card-glow');
+        setTimeout(() => {
+          sc.classList.remove('apple-set-card-glow');
+        }, 1800);
+      });
+    }
+  }
+}
+
+function toggleHistoryCardDetails(workoutId) {
+  const drawer = document.getElementById(`apple-drawer-${workoutId}`);
+  const chevron = document.getElementById(`apple-chevron-${workoutId}`);
+  const expandText = document.getElementById(`apple-expand-text-${workoutId}`);
+  const cardEl = document.getElementById(`history-card-${workoutId}`);
+
+  if (drawer) {
+    const isCurrentlyHidden = drawer.style.display === 'none';
+    if (isCurrentlyHidden) {
+      drawer.style.display = 'flex';
+      expandedHistoryCardIds.add(workoutId);
+      if (chevron) chevron.classList.add('is-expanded');
+      if (expandText) expandText.textContent = 'Скрыть подходы';
+    } else {
+      drawer.style.display = 'none';
+      expandedHistoryCardIds.delete(workoutId);
+      if (chevron) chevron.classList.remove('is-expanded');
+      if (expandText) expandText.textContent = 'Подходы';
+
+      // Clear all active highlights when collapsing!
+      if (cardEl) {
+        cardEl.querySelectorAll('.history-ex-card-only-img').forEach(t => t.classList.remove('is-active-thumb', 'history-ex-card-glow'));
+        cardEl.querySelectorAll('.apple-ex-block').forEach(b => b.classList.remove('is-active-target'));
+        cardEl.querySelectorAll('.apple-set-card-row').forEach(sc => sc.classList.remove('apple-set-card-glow'));
+      }
+    }
+  }
 }
 
 function confirmDeleteHistoryWorkout(workoutId) {

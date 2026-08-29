@@ -3042,6 +3042,10 @@ body {
   display: flex !important;
 }
 
+#full-month-calendar-modal {
+  z-index: 350 !important;
+}
+
 #screen-workout .scroll-body {
   padding-bottom: 120px;
 }
@@ -3072,24 +3076,45 @@ body {
   box-shadow: 0 0 25px rgba(239, 68, 68, 0.45);
 }
 
-/* ── 1. Today Live Workout Finish Button (STRICTLY CORAL RED THEME) ── */
-.btn-finish-workout-hold.today-finish-mode:not(.holding),
-.btn-finish-workout-hold.today-finish-mode:not(.holding):hover {
+/* ── 1. Today Live Workout Finish Button (STRICTLY CORAL RED THEME FOR TODAY ONLY) ── */
+.btn-finish-workout-hold.today-finish-mode:not(.past-mode):not(.holding):not(.plan-confirm-morph-active),
+.btn-finish-workout-hold.today-finish-mode:not(.past-mode):not(.holding):not(.plan-confirm-morph-active):hover {
   border-color: #EF4444 !important;
   box-shadow: 0 0 25px rgba(239, 68, 68, 0.45), 0 4px 20px rgba(0, 0, 0, 0.6) !important;
 }
 
-.btn-finish-workout-hold.today-finish-mode .btn-finish-label.base {
+.btn-finish-workout-hold.today-finish-mode:not(.past-mode):not(.plan-confirm-morph-active) .btn-finish-label.base {
   color: #F87171 !important;
 }
 
-.btn-finish-workout-hold.today-finish-mode #hold-progress-fill {
+.btn-finish-workout-hold.today-finish-mode:not(.past-mode) #hold-progress-fill {
   background: #EF4444 !important;
 }
 
-.btn-finish-workout-hold.today-finish-mode #hold-fill-inner-text {
+.btn-finish-workout-hold.today-finish-mode:not(.past-mode) #hold-fill-inner-text {
   color: #FFFFFF !important;
   font-weight: 800 !important;
+}
+
+/* ── 1.1 Past Date "Записать в историю" Button (NEON LIME THEME) ── */
+.btn-finish-workout-hold.past-mode,
+.btn-finish-workout-hold.past-mode:hover {
+  border-color: #B8F526 !important;
+  box-shadow: 0 0 25px rgba(184, 245, 38, 0.45), 0 4px 20px rgba(0, 0, 0, 0.6) !important;
+}
+
+.btn-finish-workout-hold.past-mode .btn-finish-label.base {
+  color: #B8F526 !important;
+  font-weight: 800 !important;
+}
+
+.btn-finish-workout-hold.past-mode #hold-progress-fill {
+  background: #B8F526 !important;
+}
+
+.btn-finish-workout-hold.past-mode #hold-fill-inner-text {
+  color: #0A0C10 !important;
+  font-weight: 900 !important;
 }
 
 /* ── 2. Plan Mode Action Button (RED ONLY when NOT holding and NOT confirmed) ── */
@@ -5973,7 +5998,8 @@ button:active,
 
 /* ── 13. Liquid Color Morph Transition for Plan Confirmation (100% GREEN, ZERO RED OUTLINE) ── */
 .btn-finish-workout-hold.plan-confirm-morph-active,
-.btn-finish-workout-hold.plan-confirmed {
+.btn-finish-workout-hold.plan-confirmed,
+.btn-finish-workout-hold.today-finish-mode.plan-confirm-morph-active {
   background: #B8F526 !important;
   border: 2px solid #B8F526 !important;
   border-color: #B8F526 !important;
@@ -5984,7 +6010,8 @@ button:active,
 }
 
 .btn-finish-workout-hold.plan-confirm-morph-active #hold-progress-fill,
-.btn-finish-workout-hold.plan-confirmed #hold-progress-fill {
+.btn-finish-workout-hold.plan-confirmed #hold-progress-fill,
+.btn-finish-workout-hold.today-finish-mode.plan-confirm-morph-active #hold-progress-fill {
   opacity: 0 !important;
   background: transparent !important;
 }
@@ -5992,10 +6019,72 @@ button:active,
 .btn-finish-workout-hold.plan-confirm-morph-active #hold-btn-label,
 .btn-finish-workout-hold.plan-confirm-morph-active #hold-fill-inner-text,
 .btn-finish-workout-hold.plan-confirmed #hold-btn-label,
-.btn-finish-workout-hold.plan-confirmed #hold-fill-inner-text {
+.btn-finish-workout-hold.plan-confirmed #hold-fill-inner-text,
+.btn-finish-workout-hold.today-finish-mode.plan-confirm-morph-active #hold-btn-label,
+.btn-finish-workout-hold.today-finish-mode.plan-confirm-morph-active #hold-fill-inner-text {
   color: #0A0C10 !important;
   font-weight: 900 !important;
   letter-spacing: 0.2px;
+}
+
+/* ── Floating Centered Neon Green History Clock Celebration ("Сохранено") ── */
+@keyframes historyClockNeonPopCenter {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -40%) scale(0.4);
+  }
+  25% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+  75% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -60%) scale(0.85);
+  }
+}
+
+.history-clock-floating-badge {
+  position: fixed;
+  left: 50%;
+  top: 48%;
+  transform: translate(-50%, -50%);
+  z-index: 99999;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: historyClockNeonPopCenter 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.history-clock-icon-box-neon {
+  width: 78px;
+  height: 78px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 2px solid #B8F526;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 50px rgba(184, 245, 38, 0.85), inset 0 0 18px rgba(184, 245, 38, 0.35);
+}
+
+.history-clock-toast-pill-neon {
+  background: rgba(15, 23, 42, 0.94);
+  border: 1.5px solid rgba(184, 245, 38, 0.5);
+  border-radius: 20px;
+  padding: 8px 20px;
+  color: #B8F526;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  backdrop-filter: blur(20px);
+  box-shadow: 0 0 30px rgba(184, 245, 38, 0.4), 0 10px 25px rgba(0,0,0,0.6);
 }
 
 .btn-finish-workout-hold.plan-morph-returning {
@@ -6148,7 +6237,7 @@ button:active,
   grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
   gap: 12px;
   width: 100%;
-  padding: 6px 0;
+  padding: 6px 0 0 0;
   box-sizing: border-box;
 }
 
@@ -6174,6 +6263,25 @@ button:active,
   border-color: #B8F526;
   box-shadow: 0 0 18px rgba(184, 245, 38, 0.35);
   transform: none !important;
+}
+
+.history-ex-card-glow {
+  animation: appleExThumbGlow 1.6s ease-in-out forwards !important;
+}
+
+@keyframes appleExThumbGlow {
+  0% {
+    border-color: #B8F526 !important;
+    box-shadow: 0 0 24px rgba(184, 245, 38, 0.85) !important;
+  }
+  60% {
+    border-color: #B8F526 !important;
+    box-shadow: 0 0 16px rgba(184, 245, 38, 0.5) !important;
+  }
+  100% {
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
+  }
 }
 
 /* Sleek Apple Expand Bar (Replaces text button) */
@@ -6214,12 +6322,51 @@ button:active,
 /* Apple Expanded Exercise Drawer */
 .apple-expanded-drawer {
   margin-top: 14px;
+  margin-bottom: 14px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  padding-top: 14px;
+  padding-top: 12px;
   animation: appleFadeIn 0.25s ease-out;
+}
+
+.apple-drawer-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 12px 2px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 14px;
+}
+
+.apple-drawer-top-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: #94A3B8;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.apple-drawer-close-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 20px;
+  padding: 4px 11px;
+  color: #E2E8F0;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.apple-drawer-close-btn:hover {
+  background: rgba(184, 245, 38, 0.12);
+  border-color: #B8F526;
+  color: #B8F526;
 }
 
 @keyframes appleFadeIn {
@@ -6227,11 +6374,53 @@ button:active,
   to { opacity: 1; transform: translateY(0); }
 }
 
+.history-ex-card-only-img.is-active-thumb {
+  animation: appleThumbGlowDim 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes appleThumbGlowDim {
+  0% {
+    border-color: #B8F526;
+    box-shadow: 0 0 28px rgba(184, 245, 38, 0.95);
+  }
+  25% {
+    border-color: #B8F526;
+    box-shadow: 0 0 20px rgba(184, 245, 38, 0.7);
+  }
+  100% {
+    border-color: rgba(184, 245, 38, 0.6);
+    box-shadow: 0 0 12px rgba(184, 245, 38, 0.35);
+  }
+}
+
 .apple-ex-block {
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1.5px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   padding: 12px 14px;
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, background-color 0.4s ease;
+}
+
+.apple-ex-block.is-active-target {
+  animation: appleBlockGlowDim 2.2s cubic-bezier(0.25, 1, 0.5, 1) forwards;
+}
+
+@keyframes appleBlockGlowDim {
+  0% {
+    border-color: #B8F526;
+    box-shadow: 0 0 32px rgba(184, 245, 38, 0.75), inset 0 0 16px rgba(184, 245, 38, 0.15);
+    background: rgba(184, 245, 38, 0.12);
+  }
+  25% {
+    border-color: #B8F526;
+    box-shadow: 0 0 20px rgba(184, 245, 38, 0.5), inset 0 0 10px rgba(184, 245, 38, 0.08);
+    background: rgba(184, 245, 38, 0.07);
+  }
+  100% {
+    border-color: rgba(184, 245, 38, 0.55);
+    box-shadow: 0 0 14px rgba(184, 245, 38, 0.28), inset 0 0 8px rgba(184, 245, 38, 0.05);
+    background: rgba(184, 245, 38, 0.05);
+  }
 }
 
 .apple-ex-header {
@@ -6242,12 +6431,12 @@ button:active,
 }
 
 .apple-ex-thumb {
-  width: 38px;
-  height: 38px;
-  min-width: 38px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 13px;
   background: #1E2432;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -6255,11 +6444,11 @@ button:active,
 }
 
 .apple-ex-name {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   color: #F8FAFC;
   flex: 1;
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
 .apple-ex-badge {
@@ -6273,45 +6462,70 @@ button:active,
 }
 
 /* Apple Sets Table */
-.apple-sets-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 12px;
+/* Apple Mini Set Cards inside Exercise Block */
+.apple-sets-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
 }
 
-.apple-sets-table th {
-  text-align: left;
-  font-size: 9px;
-  font-weight: 800;
-  color: #64748B;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  padding-bottom: 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+.apple-set-card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 8px 12px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
 }
 
-.apple-sets-table td {
-  padding: 6px 0;
-  color: #E2E8F0;
-  font-weight: 600;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+.apple-set-card-glow {
+  animation: appleSetCardGlow 1.6s ease-in-out forwards !important;
 }
 
-.apple-sets-table tr:last-child td {
-  border-bottom: none;
+@keyframes appleSetCardGlow {
+  0% {
+    border-color: #B8F526 !important;
+    box-shadow: 0 0 16px rgba(184, 245, 38, 0.7) !important;
+    background: rgba(184, 245, 38, 0.12) !important;
+  }
+  65% {
+    border-color: #B8F526 !important;
+    box-shadow: 0 0 10px rgba(184, 245, 38, 0.4) !important;
+    background: rgba(184, 245, 38, 0.08) !important;
+  }
+  100% {
+    border-color: rgba(255, 255, 255, 0.06) !important;
+    box-shadow: none !important;
+    background: rgba(255, 255, 255, 0.04) !important;
+  }
 }
 
 .apple-set-num-badge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 6px;
-  background: rgba(184, 245, 38, 0.12);
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  background: rgba(184, 245, 38, 0.15);
   color: #B8F526;
   font-size: 11px;
   font-weight: 800;
+}
+
+.apple-set-weight-val {
+  font-size: 13px;
+  font-weight: 700;
+  color: #F8FAFC;
+}
+
+.apple-set-reps-val {
+  font-size: 12px;
+  font-weight: 800;
+  color: #B8F526;
 }
 
 .history-expanded-sets-container {
