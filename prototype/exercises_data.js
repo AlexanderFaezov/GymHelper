@@ -168,7 +168,6 @@
       "front-delts",
       "triceps"
     ],
-    "image": "assets/bench_press_lyfta.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -189,7 +188,6 @@
       "front-delts",
       "triceps"
     ],
-    "image": "assets/incline_barbell_bench_press.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
