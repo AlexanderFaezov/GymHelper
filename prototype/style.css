@@ -2936,9 +2936,9 @@ body {
 }
 
 .wec-check-circle.done {
-  background: #22C55E;
-  color: #FFFFFF;
-  box-shadow: 0 0 10px rgba(34, 197, 94, 0.4);
+  background: var(--neon-lime) !important;
+  color: #0E1107 !important;
+  box-shadow: 0 0 14px rgba(184, 245, 38, 0.5) !important;
 }
 
 .wec-remove-row-btn {
