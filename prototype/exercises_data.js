@@ -472,7 +472,6 @@
       "front-delts",
       "triceps"
     ],
-    "image": "assets/flat_dumbbell_bench_press.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus",
@@ -516,7 +515,6 @@
       "triceps",
       "front-delts"
     ],
-    "image": "assets/chest_dips.jpg",
     "tertiary": [
       "serratus",
       "pectoralis-minor",
@@ -647,7 +645,6 @@
       "biceps",
       "brachialis"
     ],
-    "image": "assets/wide_pullups.jpg",
     "tertiary": [
       "brachioradialis",
       "forearms",
@@ -699,7 +696,6 @@
       "rhomboids",
       "trapezius-middle"
     ],
-    "image": "assets/barbell_bent_row.jpg",
     "tertiary": [
       "rear-delts",
       "teres-major",
@@ -1516,7 +1512,6 @@
       "lower-back",
       "adductor-magnus"
     ],
-    "image": "assets/deadlift_barbell.jpg",
     "tertiary": [
       "forearms",
       "trapezius-middle",
@@ -3027,7 +3022,6 @@
     "secondary": [
       "triceps-long"
     ],
-    "image": "assets/chest_dips.jpg",
     "tertiary": [
       "forearms",
       "infraspinatus",
