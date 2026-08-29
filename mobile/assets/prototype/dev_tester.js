@@ -57,8 +57,8 @@
     // Ignore frames after tab inactivity / window blur (delta > 150ms)
     if (delta > 0 && delta < 150) {
       const currentFps = Math.round(1000 / delta);
-      // Smooth FPS reading
-      fps = Math.min(60, Math.max(1, currentFps));
+      // Dynamic FPS reading (supports 60Hz, 90Hz, 120Hz, 144Hz displays)
+      fps = Math.max(1, currentFps);
 
       if (fps < minFps) minFps = fps;
       if (fps > maxFps) maxFps = fps;
