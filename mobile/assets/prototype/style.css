@@ -2588,6 +2588,14 @@ body {
   animation: fxRhythmicDoublePulse 2.6s ease-in-out forwards;
 }
 
+/* 🚫 DISABLE ALL FOCUS FX GREEN ANIMATIONS DURING DRAG AND DROP REORDERING */
+.is-reordering-drag-active .workout-exercise-card-wrapper::before,
+.is-reordering-drag-active .workout-exercise-card-wrapper::after {
+  display: none !important;
+  opacity: 0 !important;
+  animation: none !important;
+}
+
 /* 👑 ULTRA-PREMIUM 60 FPS APPLE-GRADE PRESET CASCADE ENTRY */
 @keyframes presetCardWrapperEntry {
   0% {
@@ -3422,10 +3430,10 @@ body {
 .history-ex-full-thumb {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: cover;
   object-position: center;
-  padding: 3px;
-  box-sizing: border-box;
+  padding: 0;
+  display: block;
 }
 
 .lib-item-thumb-img {
@@ -6087,6 +6095,39 @@ button:active,
   box-shadow: 0 0 30px rgba(184, 245, 38, 0.4), 0 10px 25px rgba(0,0,0,0.6);
 }
 
+/* ── Ultra-Clean Smooth Height Fold Animation (Apple Native Quality, 60 FPS) ── */
+@keyframes cleanCardHeightFold {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    max-height: 250px;
+    margin-bottom: 12px;
+  }
+  30% {
+    opacity: 0.85;
+    transform: translate3d(0, -2px, 0) scale(0.98);
+    border-color: rgba(184, 245, 38, 0.4) !important;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -8px, 0) scale(0.94);
+    max-height: 0px;
+    margin-top: 0px;
+    margin-bottom: 0px;
+    padding-top: 0px;
+    padding-bottom: 0px;
+    border-width: 0px;
+  }
+}
+
+.card-clean-fold-active {
+  position: relative !important;
+  overflow: hidden !important;
+  animation: cleanCardHeightFold 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+  will-change: transform, opacity, max-height;
+  pointer-events: none !important;
+}
+
 .btn-finish-workout-hold.plan-morph-returning {
   transition: background 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
               color 0.5s cubic-bezier(0.16, 1, 0.3, 1), 
@@ -6101,14 +6142,14 @@ button:active,
 .history-card {
   background: rgba(20, 24, 33, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 24px;
-  padding: 18px 20px;
+  border-radius: 20px;
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   backdrop-filter: blur(28px);
   -webkit-backdrop-filter: blur(28px);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   transition: border-color 0.24s ease, box-shadow 0.24s ease;
 }
 
@@ -6186,8 +6227,8 @@ button:active,
   gap: 0;
   background: rgba(255, 255, 255, 0.03);
   border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 16px;
-  padding: 14px 0;
+  border-radius: 14px;
+  padding: 10px 0;
 }
 
 .apple-metric-col {
@@ -6234,18 +6275,19 @@ button:active,
 /* Exercise Image Cards Gallery (STRETCHED EQUAL-GAP GRID ACROSS FULL CARD WIDTH) */
 .history-exercises-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
   width: 100%;
-  padding: 6px 0 0 0;
+  padding: 4px 0 0 0;
   box-sizing: border-box;
 }
 
 .history-ex-card-only-img {
   width: 100%;
-  height: 82px;
+  aspect-ratio: 1 / 1;
+  height: auto;
   min-width: 0;
-  border-radius: 18px;
+  border-radius: 14px;
   background: radial-gradient(circle at 50% 35%, #1E2432 0%, #0D1017 100%);
   border: 1px solid rgba(255, 255, 255, 0.12);
   position: relative;
@@ -6588,4 +6630,27 @@ button:active,
 .history-btn-toggle-details:hover {
   background: rgba(184, 245, 38, 0.12);
   border-color: rgba(184, 245, 38, 0.3);
+}
+
+/* Mobile Drag & Drop Touch Optimizations */
+.preset-drag-handle, .wec-drag-icon {
+  touch-action: none !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+  -webkit-touch-callout: none !important;
+  cursor: grab;
+}
+
+.preset-drag-handle:active, .wec-drag-icon:active {
+  cursor: grabbing;
+}
+
+.preset-card-placeholder {
+  pointer-events: none;
+  animation: pulsePlaceholder 2s infinite alternate ease-in-out;
+}
+
+@keyframes pulsePlaceholder {
+  0% { border-color: rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.02); }
+  100% { border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.05); }
 }

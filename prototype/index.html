@@ -1340,10 +1340,10 @@
          WORKOUT HISTORY MODAL OVERLAY (ИСТОРИЯ ТРЕНИРОВОК)
          ========================================================================== -->
     <div class="exercise-library-modal-overlay" id="history-modal-overlay">
-      <div class="library-modal-card" style="height: 92%; max-height: 780px; padding: 16px; display: flex; flex-direction: column; box-sizing: border-box;">
+      <div class="library-modal-card" style="height: 90%; max-height: 740px; padding: 16px; display: flex; flex-direction: column; box-sizing: border-box;">
         <div class="modal-drag-indicator"></div>
 
-        <!-- Dynamic Header (Back Arrow + Title + Close) -->
+        <!-- Dynamic Header (Back Arrow + Title + Clear All + Close) -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-shrink: 0;">
           <div style="display: flex; align-items: center; gap: 10px;">
             <button id="history-back-btn" onclick="navHistoryBack()" style="display: none; background: rgba(255,255,255,0.08); border: none; color: #fff; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px; align-items: center; justify-content: center;">←</button>
@@ -1352,7 +1352,16 @@
               <span style="font-size: 11px; color: var(--text-grey);" id="history-modal-subtitle">Завершённые сессии, объём и подходы</span>
             </div>
           </div>
-          <button class="modal-close-btn" onclick="closeHistoryModal()">✕</button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button id="btn-clear-all-history" onclick="confirmClearAllHistory()" style="background: rgba(239, 68, 68, 0.1); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 10px; padding: 6px 12px; font-size: 11px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 5px; transition: all 0.2s ease;" title="Очистить всю историю">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Очистить всё</span>
+            </button>
+            <button class="modal-close-btn" onclick="closeHistoryModal()">✕</button>
+          </div>
         </div>
 
         <!-- SUBVIEW 1: WORKOUT HISTORY LIST -->
@@ -1417,6 +1426,26 @@
         </div>
       </div>
     </div>
+
+    <!-- ==========================================================================
+         HISTORY CLEAR ALL CONFIRM MODAL OVERLAY
+         ========================================================================== -->
+    <div class="exercise-library-modal-overlay" id="history-clear-all-confirm-modal">
+      <div class="library-modal-card" style="height: auto; padding: 24px 18px 20px; text-align: center;">
+        <div class="modal-drag-indicator"></div>
+        <h2 style="font-size: 18px; font-weight: 800; color: #fff; margin: 6px 0 6px;">Очистить всю историю?</h2>
+        <span style="font-size: 13px; color: var(--text-grey); display: block; margin-bottom: 18px;">Все данные о прошлых тренировках будут безвозвратно удалены.</span>
+        <div style="display: flex; gap: 10px; margin-top: 6px;">
+          <button onclick="executeClearAllHistory()" style="flex: 1; height: 44px; background: rgba(239,68,68,0.18); color: #EF4444; border: 1px solid rgba(239,68,68,0.4); border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            <span>Удалить всё</span>
+          </button>
+          <button onclick="closeClearAllHistoryModal()" style="flex: 1; height: 44px; background: rgba(255,255,255,0.08); color: #FFFFFF; border: 1px solid rgba(255,255,255,0.12); border-radius: 12px; font-weight: 700; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            <span>Отмена</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
 
     <!-- IN-APP TOAST POPUP (INSIDE PHONE SCREEN) -->
     <div id="in-app-toast" style="position: absolute; top: 52px; left: 14px; right: 14px; z-index: 99999; display: none; background: #1E222A; border: 1.5px solid #B8F526; border-radius: 14px; padding: 12px 16px; color: #fff; font-size: 13px; font-weight: 700; box-shadow: 0 10px 30px rgba(0,0,0,0.8), 0 0 20px rgba(184,245,38,0.25); align-items: center; gap: 10px;">

@@ -357,20 +357,7 @@ function updateMascotIconForScreen(screenId) {
   }
 
   if (screenId === 'screen-workout') {
-    // 1. Show Dumbbell icon initially when entering workout screen
-    setMascotActiveIcon('mascot-icon-workout');
-
-    // 2. After 2.5 seconds, morph to Plus (+) icon with a soft expressive liquid wave
-    mascotWorkoutMorphTimer = setTimeout(() => {
-      if (isWorkoutScreenActive() && !isMascotTimerRunning && !isMascotScrubbing) {
-        setMascotActiveIcon('mascot-icon-home');
-        const btn = document.querySelector('.giant-neon-action-btn');
-        if (btn) {
-          btn.classList.add('anim-mascot-soft-breathe');
-          setTimeout(() => btn.classList.remove('anim-mascot-soft-breathe'), 650);
-        }
-      }
-    }, 2500);
+    setMascotActiveIcon('mascot-icon-home');
   } else if (screenId === 'screen-nutrition') {
     setMascotActiveIcon('mascot-icon-nutrition');
   } else if (screenId === 'screen-profile') {
@@ -659,6 +646,34 @@ function loadSavedWorkoutDaysStore() {
 }
 loadSavedWorkoutDaysStore();
 
+function hasWorkoutOnDate(year, month, day) {
+  const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+
+  // 1. Active or planned workout in store
+  const hasStore = (workoutDaysStore[dateKey] && workoutDaysStore[dateKey].length > 0) ||
+    (year === _now.getFullYear() && month === _now.getMonth() && workoutDaysStore[day] && workoutDaysStore[day].length > 0);
+  if (hasStore) return true;
+
+  // 2. Completed workout in history
+  if (typeof getWorkoutHistory === 'function') {
+    const history = getWorkoutHistory();
+    if (history && history.length > 0) {
+      return history.some(item => {
+        let d = null;
+        if (item.timestamp) {
+          d = new Date(item.timestamp);
+        } else if (item.date) {
+          d = parseRuDateString(item.date, item.timestamp);
+        }
+        if (!d || isNaN(d.getTime())) return false;
+        return d.getFullYear() === year && d.getMonth() === month && d.getDate() === day;
+      });
+    }
+  }
+  return false;
+}
+
+
 // ── CARDIO / RUNNING LOGIC HELPERS ──
 function checkIfCardioExercise(name, foundEx = null) {
   if (foundEx) {
@@ -929,10 +944,7 @@ function renderCalendarDays(autoCenter = false) {
     const isFuture = (item.offset > 0);
     const isSelected = (item.offset === selectedOffset);
 
-    const dateKey = `${item.year}-${String(item.month + 1).padStart(2, '0')}-${String(item.day).padStart(2, '0')}`;
-    const hasStoredExercises = (workoutDaysStore[dateKey] && workoutDaysStore[dateKey].length > 0) ||
-      (item.year === _now.getFullYear() && item.month === _now.getMonth() && workoutDaysStore[item.day] && workoutDaysStore[item.day].length > 0);
-    const showDot = item.hasEvent || hasStoredExercises;
+    const showDot = item.hasEvent || hasWorkoutOnDate(item.year, item.month, item.day);
 
     const el = document.createElement('div');
     el.className = `cal-day-item ${isSelected ? 'active' : ''} ${isToday ? 'is-today' : ''} ${isPast ? 'is-past' : ''} ${isFuture ? 'is-future' : ''}`;
@@ -1085,9 +1097,7 @@ function buildMonthGridDOM(gridEl, dateObj) {
     const isToday = (offset === 0);
     const isSelected = (offset === selectedOffset);
 
-    const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
-    const hasWorkout = (workoutDaysStore[dateKey] && workoutDaysStore[dateKey].length > 0) ||
-      (year === _now.getFullYear() && month === _now.getMonth() && workoutDaysStore[dayNum] && workoutDaysStore[dayNum].length > 0);
+    const hasWorkout = hasWorkoutOnDate(year, month, dayNum);
 
     const cell = document.createElement('div');
     cell.className = `full-cal-day-cell ${isToday ? 'is-today' : ''} ${isSelected ? 'is-selected' : ''}`;
@@ -3073,7 +3083,7 @@ function initHoldToFinishButton() {
   // Pointer & Touch events
   btn.addEventListener('click', (e) => {
     if (!isHolding && !isCompleted) {
-      if (selectedOffset <= 0) {
+      if (selectedOffset < 0) {
         executeFinishWorkout();
       }
     }
@@ -3176,18 +3186,43 @@ function triggerHistorySaveCelebrationAnim(dateStr) {
   }, 1500);
 }
 
+// ── ULTRA-CLEAN SMOOTH HEIGHT FOLD ANIMATION (APPLE NATIVE QUALITY, 60 FPS) ──
+function triggerCleanCardFoldAnimation(callback) {
+  const list = document.getElementById('current-workout-exercises-list');
+  const cards = list ? list.querySelectorAll('.workout-exercise-card') : [];
+
+  if (cards.length === 0) {
+    if (typeof callback === 'function') callback();
+    return;
+  }
+
+  cards.forEach((card, index) => {
+    setTimeout(() => {
+      card.classList.add('card-clean-fold-active');
+    }, index * 40);
+  });
+
+  const totalDuration = 380 + cards.length * 40;
+  setTimeout(() => {
+    if (list) list.innerHTML = '';
+    if (typeof renderEmptyStateIfNoExercises === 'function') renderEmptyStateIfNoExercises();
+    if (typeof recalculateWorkoutStats === 'function') recalculateWorkoutStats();
+    if (typeof callback === 'function') callback();
+  }, totalDuration);
+}
+
+let isExecutingFinish = false;
+
 function executeFinishWorkout() {
+  if (isExecutingFinish) return;
+  isExecutingFinish = true;
+  setTimeout(() => { isExecutingFinish = false; }, 1000);
+
   closeConfirmFinishModal();
 
   const btn = document.getElementById('btn-hold-to-finish');
   const label = document.getElementById('hold-btn-label');
   const innerText = document.getElementById('hold-fill-inner-text');
-
-  // 1. Save session into workout history & render calendar first
-  const savedSuccess = closeWorkoutCelebration(false);
-  if (savedSuccess === false) return;
-
-  window.isHoldCompleted = true;
 
   // Stop Live Timer if active
   if (workoutTimer) {
@@ -3199,15 +3234,54 @@ function executeFinishWorkout() {
   const targetDateObj = new Date(_now.getTime() + (selectedOffset * 86400000));
   const shortDate = `${targetDateObj.getDate()} ${monthsShort[targetDateObj.getMonth()]}`;
 
-  // 2. Trigger Floating History Clock Launch Animation (No Modal)
-  triggerHistorySaveCelebrationAnim(shortDate);
+  if (selectedOffset < 0) {
+    // ── PAST DATES: Save to history & play center neon green "Сохранено" animation ──
+    const savedSuccess = closeWorkoutCelebration(false, false, false);
+    if (savedSuccess === false) {
+      isExecutingFinish = false;
+      return;
+    }
+    window.isHoldCompleted = true;
 
-  // 3. Reset button state cleanly after animation completes
-  setTimeout(() => {
-    window.isHoldCompleted = false;
-    if (typeof resetHoldState === 'function') resetHoldState();
-    if (typeof updateWorkoutModeForDay === 'function') updateWorkoutModeForDay(selectedDay, selectedOffset);
-  }, 1400);
+    triggerHistorySaveCelebrationAnim(shortDate);
+
+    if (typeof saveWorkoutDebounceTimer !== 'undefined' && saveWorkoutDebounceTimer) {
+      clearTimeout(saveWorkoutDebounceTimer);
+    }
+
+    triggerCleanCardFoldAnimation(() => {
+      const dateKey = getISOKeyForOffset(selectedOffset);
+      delete workoutDaysStore[dateKey];
+      delete workoutDaysStore[selectedDay];
+      try {
+        localStorage.setItem('GYM_WORKOUT_DAYS_STORE', JSON.stringify(workoutDaysStore));
+      } catch (e) {}
+
+      window.isHoldCompleted = false;
+      if (typeof resetHoldState === 'function') resetHoldState();
+      if (typeof updateWorkoutModeForDay === 'function') updateWorkoutModeForDay(selectedDay, selectedOffset);
+      if (typeof switchScreen === 'function') switchScreen('screen-home');
+      if (typeof openHistoryModal === 'function') openHistoryModal();
+    });
+  } else {
+    // ── TODAY LIVE WORKOUT: Open Celebration Trophy Modal with Rocket Launch & Confetti Burst ──
+    const rows = document.querySelectorAll('.wec-set-row');
+    let setsCount = 0;
+    rows.forEach(row => {
+      if (row.querySelector('.wec-check-circle')?.classList.contains('done')) {
+        setsCount++;
+      }
+    });
+
+    if (typeof triggerWorkoutFinishCelebration === 'function') {
+      triggerWorkoutFinishCelebration(formatWorkoutTime(workoutSeconds), '0 кг', `${setsCount} подходов`);
+    }
+
+    window.isHoldCompleted = true;
+    setTimeout(() => {
+      window.isHoldCompleted = false;
+    }, 1200);
+  }
 }
 
 let confettiAnimationId = null;
@@ -3387,8 +3461,9 @@ function triggerWorkoutFinishCelebration(timeStr, volumeStr, setsStr) {
   }
 }
 
-function closeWorkoutCelebration(openModal = false) {
+function closeWorkoutCelebration(openModal = false, redirectHome = true, clearDOM = true) {
   const overlay = document.getElementById('workout-celebration-overlay');
+  const wasOverlayActive = overlay && overlay.classList.contains('active');
   if (overlay) overlay.classList.remove('active');
   if (confettiAnimationId) cancelAnimationFrame(confettiAnimationId);
 
@@ -3397,58 +3472,69 @@ function closeWorkoutCelebration(openModal = false) {
     modal.classList.remove('open');
   }
 
-  // Calculate session duration in minutes (at least 1 minute or elapsed workoutSeconds)
-  const sessionMins = Math.max(1, Math.round(workoutSeconds / 60));
+  const dateKey = getISOKeyForOffset(selectedOffset);
+
+  // Calculate session duration in minutes (0 for past recorded workouts, or elapsed workoutSeconds for live workouts)
+  const sessionMins = selectedOffset < 0 ? 0 : Math.max(1, Math.round(workoutSeconds / 60));
 
   // 1. Force save active DOM state to workoutDaysStore for selected date
   saveCurrentDayWorkoutState(selectedDay, selectedOffset);
 
-  // 2. Extract exercises from workoutDaysStore (checking dateKey and day number)
-  const dateKey = getISOKeyForOffset(selectedOffset);
-  const storedExercises = workoutDaysStore[dateKey] || workoutDaysStore[selectedDay] || [];
-
+  // 2. Parse active DOM cards directly if present, else fallback to workoutDaysStore
   const exercisesData = [];
   let sessionVolumeKg = 0;
 
-  if (storedExercises.length > 0) {
-    storedExercises.forEach(ex => {
-      const sets = (ex.sets || []).map(s => ({
-        weight: parseFloat(s.weight || s.distance || s.dist || s.w) || 0,
-        reps: parseFloat(s.reps || s.minutes || s.mins || s.r) || 0
-      }));
-      const vol = sets.reduce((acc, curr) => acc + (curr.weight * curr.reps), 0);
-      sessionVolumeKg += vol;
-      exercisesData.push({
-        name: ex.name || 'Упражнение',
-        sets: sets.length > 0 ? sets : [{ weight: 60, reps: 10 }]
-      });
-    });
-  }
+  const listContainer = document.getElementById('current-workout-exercises-list');
+  const domCards = listContainer ? listContainer.querySelectorAll('.workout-exercise-card') : [];
 
-  // 3. Fallback: if stored exercises were empty, parse DOM cards directly
-  if (exercisesData.length === 0) {
-    const listContainer = document.getElementById('current-workout-exercises-list');
-    const exerciseCards = listContainer ? listContainer.querySelectorAll('.workout-exercise-card') : [];
-    exerciseCards.forEach(card => {
-      const titleEl = card.querySelector('.wec-name');
-      const name = titleEl ? titleEl.textContent.trim() : (card.getAttribute('data-name') || 'Упражнение');
+  if (domCards.length > 0) {
+    domCards.forEach(card => {
+      const name = card.querySelector('.wec-name')?.textContent.trim() || 'Упражнение';
       const setRows = card.querySelectorAll('.wec-set-row');
       const sets = [];
       setRows.forEach(row => {
-        const weight = parseFloat(row.querySelector('.wec-input.weight')?.value) || 0;
-        const reps = parseFloat(row.querySelector('.wec-input.reps')?.value) || 0;
-        sets.push({ weight, reps });
-        sessionVolumeKg += (weight * reps);
+        const isCardioRow = row.classList.contains('cardio-row');
+        if (isCardioRow) {
+          const distance = parseFloat(row.querySelector('.wec-input.distance')?.value) || 0;
+          const minutes = parseFloat(row.querySelector('.wec-input.minutes')?.value) || 0;
+          sets.push({ distance, minutes, isCardio: true });
+        } else {
+          const weight = parseFloat(row.querySelector('.wec-input.weight')?.value) || 0;
+          const reps = parseFloat(row.querySelector('.wec-input.reps')?.value) || 0;
+          sets.push({ weight, reps });
+          sessionVolumeKg += (weight * reps);
+        }
       });
-      if (sets.length > 0) {
-        exercisesData.push({ name, sets });
-      }
+      exercisesData.push({
+        name,
+        sets: sets.length > 0 ? sets : [{ weight: 60, reps: 10 }]
+      });
     });
+  } else {
+    const storedExercises = workoutDaysStore[dateKey] || workoutDaysStore[selectedDay] || [];
+    if (storedExercises.length > 0) {
+      storedExercises.forEach(ex => {
+        const sets = (ex.sets || []).map(s => ({
+          weight: parseFloat(s.weight || s.distance || s.dist || s.w) || 0,
+          reps: parseFloat(s.reps || s.minutes || s.mins || s.r) || 0
+        }));
+        const vol = sets.reduce((acc, curr) => acc + (curr.weight * curr.reps), 0);
+        sessionVolumeKg += vol;
+        exercisesData.push({
+          name: ex.name || 'Упражнение',
+          sets: sets.length > 0 ? sets : [{ weight: 60, reps: 10 }]
+        });
+      });
+    }
   }
 
   // If no exercises in DOM or store, show notification and abort saving empty phantom workout
   if (exercisesData.length === 0) {
-    showInAppToast('Сначала добавьте упражнения или загрузите пресет!');
+    if (wasOverlayActive) {
+      if (typeof switchScreen === 'function') switchScreen('screen-home');
+    } else {
+      showInAppToast('Сначала добавьте упражнения или загрузите пресет!');
+    }
     return false;
   }
 
@@ -3465,14 +3551,9 @@ function closeWorkoutCelebration(openModal = false) {
     exercises: exercisesData
   };
 
-  // Upsert session in workout history storage (update if date exists, else prepend)
+  // Always append new workout session so multiple workouts per day are preserved!
   const currentHistory = getWorkoutHistory();
-  const existingIdx = currentHistory.findIndex(h => h.date === formattedDate);
-  if (existingIdx !== -1) {
-    currentHistory[existingIdx] = newHistoryItem;
-  } else {
-    currentHistory.unshift(newHistoryItem);
-  }
+  currentHistory.unshift(newHistoryItem);
   saveWorkoutHistory(currentHistory);
 
   // Increment weekly overview metrics
@@ -3498,19 +3579,25 @@ function closeWorkoutCelebration(openModal = false) {
   const timeEl = document.getElementById('live-session-time');
   if (timeEl) timeEl.textContent = '00:00';
 
-  if (typeof loadDayWorkoutState === 'function') {
-    loadDayWorkoutState(selectedDay, selectedOffset);
-  } else {
-    if (listContainer) listContainer.innerHTML = '';
-    if (typeof renderEmptyStateIfNoExercises === 'function') renderEmptyStateIfNoExercises();
-    if (typeof recalculateWorkoutStats === 'function') recalculateWorkoutStats();
-  }
+  // Clear active day store & list for completed live workout so active mini bar vanishes
+  delete workoutDaysStore[dateKey];
+  delete workoutDaysStore[selectedDay];
+  try {
+    localStorage.setItem('GYM_WORKOUT_DAYS_STORE', JSON.stringify(workoutDaysStore));
+  } catch (e) {}
+
+  if (clearDOM && listContainer) listContainer.innerHTML = '';
+  if (typeof renderEmptyStateIfNoExercises === 'function') renderEmptyStateIfNoExercises();
+  if (typeof recalculateWorkoutStats === 'function') recalculateWorkoutStats();
+  if (typeof updateFloatingWorkoutBar === 'function') updateFloatingWorkoutBar('screen-home');
 
   // Re-render history list if updated
   if (typeof renderHistoryList === 'function') renderHistoryList();
+  if (typeof renderCalendarDays === 'function') renderCalendarDays();
+  if (typeof renderFullMonthGrid === 'function') renderFullMonthGrid();
 
-  if (openModal) {
-    openHistoryModal();
+  if (redirectHome && typeof switchScreen === 'function') {
+    switchScreen('screen-home');
   }
   return true;
 }
@@ -4451,8 +4538,6 @@ function getWebPresets() {
       const idx = presets.findIndex(p => p.id === defP.id);
       if (idx === -1) {
         presets.push(JSON.parse(JSON.stringify(defP)));
-      } else {
-        presets[idx].exercises = JSON.parse(JSON.stringify(defP.exercises));
       }
     });
   }
@@ -4704,109 +4789,192 @@ function renderEditPresetExercisesList() {
   attachPresetDragAndDropListeners(container);
 }
 
-function attachPresetDragAndDropListeners(container) {
-  const cards = Array.from(container.querySelectorAll('.preset-card-draggable'));
+function attachFLIPDragAndDropListeners(container, cardSelector, handleSelector, onReorderComplete) {
+  const cards = Array.from(container.querySelectorAll(cardSelector));
   if (cards.length < 2) return;
 
-  let isDragging = false;
-  let draggedCard = null;
-  let draggedIndex = -1;
-  let targetIndex = -1;
-  let initialY = 0;
-  let cardRects = [];
+  const scrollParent = container.parentElement || document.documentElement;
 
-  cards.forEach((card, index) => {
-    const handle = card.querySelector('.preset-drag-handle') || card.querySelector('.wec-header');
+  cards.forEach((card) => {
+    const handle = card.querySelector(handleSelector) || card.querySelector('.wec-header');
     if (!handle) return;
 
     handle.addEventListener('pointerdown', (e) => {
-      if (e.target.closest('.wec-delete-btn') || e.target.closest('.wec-input') || e.target.closest('.wec-remove-row-btn') || e.target.closest('.btn-card-add-set')) {
+      if (e.target.closest('input, button, .wec-delete-btn, .wec-remove-row-btn, .btn-card-add-set, .btn-card-remove-set, .wec-check-circle')) {
         return;
       }
 
       e.preventDefault();
-      isDragging = true;
-      draggedCard = card;
-      draggedIndex = index;
-      targetIndex = index;
-      initialY = e.clientY;
 
-      // Measure current positions of all cards
-      cardRects = cards.map(c => c.getBoundingClientRect());
+      let isDragging = true;
+      const draggedCard = card;
 
-      card.style.transition = 'box-shadow 0.2s ease, border-bottom-color 0.2s ease, transform 0.04s linear';
-      card.style.zIndex = '500';
-      card.style.position = 'relative';
-      card.style.boxShadow = '0 14px 28px rgba(0,0,0,0.75), 0 8px 16px rgba(184,245,38,0.2)';
-      card.style.borderBottom = '2px solid #B8F526';
+      container.classList.add('is-reordering-drag-active');
 
-      handle.setPointerCapture(e.pointerId);
-    });
+      const draggedRect = draggedCard.getBoundingClientRect();
+      const touchOffsetY = e.clientY - draggedRect.top;
 
-    handle.addEventListener('pointermove', (e) => {
-      if (!isDragging || draggedCard !== card) return;
+      // Create a smooth placeholder matching draggedCard's exact height and width
+      const placeholder = document.createElement('div');
+      placeholder.className = 'preset-card-placeholder';
+      placeholder.style.cssText = `height: ${draggedRect.height}px; width: ${draggedRect.width}px; border: 1.5px dashed rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.03); border-radius: 20px; margin-bottom: 12px; box-sizing: border-box; transition: height 0.15s ease;`;
 
-      const deltaY = e.clientY - initialY;
-      card.style.transform = `translateY(${deltaY}px) scale(1.02)`;
+      container.insertBefore(placeholder, draggedCard);
 
-      const cardHeight = cardRects[draggedIndex].height;
-      const draggedCenterY = cardRects[draggedIndex].top + (cardHeight / 2) + deltaY;
+      // Elevated fixed floating card (Clean 3D floating card, neutral border, zero green tint)
+      draggedCard.style.cssText = `position: fixed; top: ${draggedRect.top}px; left: ${draggedRect.left}px; width: ${draggedRect.width}px; z-index: 10000; pointer-events: none; opacity: 0.98; background: #161920; border: 1.5px solid rgba(255, 255, 255, 0.25); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.95); transform: scale(1.02); transition: transform 0.15s ease;`;
 
-      // Find which slot center is nearest
-      let newTargetIndex = draggedIndex;
-      for (let i = 0; i < cardRects.length; i++) {
-        const r = cardRects[i];
-        if (draggedCenterY >= r.top - 10 && draggedCenterY <= r.bottom + 10) {
-          newTargetIndex = i;
-          break;
+      function movePlaceholderWithFLIP(targetNextSibling) {
+        const siblings = Array.from(container.querySelectorAll(`${cardSelector}:not([style*="position: fixed"])`));
+
+        // 1. FIRST: Measure initial screen positions
+        const firstPositions = new Map();
+        siblings.forEach(c => firstPositions.set(c, c.getBoundingClientRect().top));
+
+        // 2. DOM MOVE: Insert placeholder in target slot
+        if (targetNextSibling) {
+          container.insertBefore(placeholder, targetNextSibling);
+        } else {
+          container.appendChild(placeholder);
+        }
+
+        // 3. INVERT: Instantly offset siblings back to their initial positions
+        siblings.forEach(c => {
+          const firstTop = firstPositions.get(c);
+          const lastTop = c.getBoundingClientRect().top;
+          const deltaY = firstTop - lastTop;
+          if (deltaY !== 0) {
+            c.style.setProperty('transition', 'none', 'important');
+            c.style.transform = `translateY(${deltaY}px)`;
+          }
+        });
+
+        // 4. PLAY: Animate smoothly to 0px on next frame
+        requestAnimationFrame(() => {
+          siblings.forEach(c => {
+            c.style.setProperty('transition', 'transform 0.22s cubic-bezier(0.2, 0, 0.2, 1)', 'important');
+            c.style.transform = 'translateY(0px)';
+          });
+        });
+      }
+
+      function onPointerMove(moveEvent) {
+        if (!isDragging) return;
+        moveEvent.preventDefault();
+
+        // 1. Edge Auto Scroll
+        if (scrollParent) {
+          const scrollRect = scrollParent.getBoundingClientRect();
+          const edgeZone = 60;
+          if (moveEvent.clientY < scrollRect.top + edgeZone) {
+            scrollParent.scrollTop -= 8;
+          } else if (moveEvent.clientY > scrollRect.bottom - edgeZone) {
+            scrollParent.scrollTop += 8;
+          }
+        }
+
+        // 2. Position floating card under finger/cursor
+        const currentTop = moveEvent.clientY - touchOffsetY;
+        draggedCard.style.top = currentTop + 'px';
+
+        // 3. Find next sibling and move placeholder with 60 FPS FLIP slide animation
+        const siblings = Array.from(container.querySelectorAll(`${cardSelector}:not([style*="position: fixed"])`));
+        const nextSibling = siblings.find(sibling => {
+          const box = sibling.getBoundingClientRect();
+          return moveEvent.clientY <= box.top + box.height / 2;
+        });
+
+        if (nextSibling) {
+          if (nextSibling !== placeholder.nextSibling) {
+            movePlaceholderWithFLIP(nextSibling);
+          }
+        } else {
+          if (placeholder.nextSibling !== null) {
+            movePlaceholderWithFLIP(null);
+          }
         }
       }
 
-      if (newTargetIndex !== targetIndex) {
-        targetIndex = newTargetIndex;
+      function onPointerUp(upEvent) {
+        if (!isDragging) return;
+        isDragging = false;
 
-        cards.forEach((otherCard, idx) => {
-          if (idx === draggedIndex) return;
-          otherCard.style.transition = 'transform 0.25s cubic-bezier(0.2, 0, 0.2, 1)';
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
 
-          if (draggedIndex < targetIndex && idx > draggedIndex && idx <= targetIndex) {
-            const shiftY = -cardHeight - 12;
-            otherCard.style.transform = `translateY(${shiftY}px)`;
-          } else if (draggedIndex > targetIndex && idx < draggedIndex && idx >= targetIndex) {
-            const shiftY = cardHeight + 12;
-            otherCard.style.transform = `translateY(${shiftY}px)`;
-          } else {
-            otherCard.style.transform = 'translateY(0px)';
+        // Animate floating card smoothly onto placeholder
+        const targetRect = placeholder.getBoundingClientRect();
+        draggedCard.style.transition = 'top 0.18s cubic-bezier(0.16, 1, 0.3, 1), left 0.18s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s ease, box-shadow 0.18s ease';
+        draggedCard.style.top = targetRect.top + 'px';
+        draggedCard.style.left = targetRect.left + 'px';
+        draggedCard.style.transform = 'scale(1.0)';
+
+        setTimeout(() => {
+          container.insertBefore(draggedCard, placeholder);
+          placeholder.remove();
+
+          draggedCard.style.cssText = '';
+          cards.forEach(c => c.style.transform = '');
+
+          container.classList.remove('is-reordering-drag-active');
+
+          if (typeof onReorderComplete === 'function') {
+            onReorderComplete();
           }
-        });
+        }, 180);
       }
+
+      window.addEventListener('pointermove', onPointerMove, { passive: false });
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
     });
+  });
+}
 
-    const endDrag = (e) => {
-      if (!isDragging || draggedCard !== card) return;
-      isDragging = false;
+function syncPresetEditorDOMToData() {
+  if (!editingPresetObject) return;
+  const container = document.getElementById('preset-editor-exercises-list');
+  if (!container) return;
 
-      if (targetIndex !== draggedIndex && targetIndex >= 0) {
-        const targetOffset = cardRects[targetIndex].top - cardRects[draggedIndex].top;
-        card.style.transition = 'transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease';
-        card.style.transform = `translateY(${targetOffset}px) scale(1.0)`;
+  const cardElements = Array.from(container.querySelectorAll('.preset-card-draggable'));
+  if (cardElements.length === 0) return;
 
-        setTimeout(() => {
-          const item = editingPresetObject.exercises.splice(draggedIndex, 1)[0];
-          editingPresetObject.exercises.splice(targetIndex, 0, item);
-          renderEditPresetExercisesList();
-        }, 220);
-      } else {
-        card.style.transition = 'transform 0.2s cubic-bezier(0.16, 1, 0.3, 1)';
-        card.style.transform = 'translateY(0px) scale(1.0)';
-        setTimeout(() => {
-          renderEditPresetExercisesList();
-        }, 200);
+  const reorderedExercises = [];
+  cardElements.forEach(card => {
+    const origIndexStr = card.getAttribute('data-index');
+    if (origIndexStr !== null) {
+      const origIdx = parseInt(origIndexStr, 10);
+      if (editingPresetObject.exercises[origIdx]) {
+        const exCopy = JSON.parse(JSON.stringify(editingPresetObject.exercises[origIdx]));
+
+        // Read real-time set rows inputs from card DOM
+        const rows = Array.from(card.querySelectorAll('.wec-set-row'));
+        if (rows.length > 0) {
+          exCopy.sets = rows.map(r => {
+            const wInput = r.querySelector('.wec-input.weight');
+            const rInput = r.querySelector('.wec-input.reps');
+            return {
+              weight: wInput ? wInput.value : '0',
+              reps: rInput ? rInput.value : '10',
+              isDone: false
+            };
+          });
+        }
+        reorderedExercises.push(exCopy);
       }
-    };
+    }
+  });
 
-    handle.addEventListener('pointerup', endDrag);
-    handle.addEventListener('pointercancel', endDrag);
+  if (reorderedExercises.length > 0) {
+    editingPresetObject.exercises = reorderedExercises;
+  }
+}
+
+function attachPresetDragAndDropListeners(container) {
+  attachFLIPDragAndDropListeners(container, '.preset-card-draggable', '.preset-drag-handle', () => {
+    syncPresetEditorDOMToData();
+    renderEditPresetExercisesList();
   });
 }
 
@@ -4822,6 +4990,9 @@ function savePresetFromEditor() {
 
   editingPresetObject.name = name;
 
+  // 1. Sync real-time DOM card order and input values into editingPresetObject before saving
+  syncPresetEditorDOMToData();
+
   const presets = getWebPresets();
   const index = presets.findIndex(p => p.id === editingPresetObject.id);
   const savedId = editingPresetObject.id;
@@ -4832,9 +5003,11 @@ function savePresetFromEditor() {
     presets.unshift(editingPresetObject);
   }
 
-  localStorage.setItem('WEB_PRESETS_V1', JSON.stringify(presets));
+  // 2. Persist to WEB_PRESETS_V5 (matching getWebPresets key)
+  localStorage.setItem('WEB_PRESETS_V5', JSON.stringify(presets));
 
-  // 1. Sleek button glow effect without scale layout shift
+  showInAppToast('Пресет успешно сохранён!');
+
   const btn = document.querySelector('#preset-subview-editor button[onclick="savePresetFromEditor()"]');
   if (btn) {
     btn.style.transition = 'box-shadow 0.14s ease, opacity 0.14s ease';
@@ -4845,7 +5018,6 @@ function savePresetFromEditor() {
       btn.style.opacity = '1';
       btn.style.boxShadow = '0 6px 20px rgba(184,245,38,0.35)';
 
-      // 2. Smooth View Switch & Inner Neon Glow Highlight
       showPresetView('list');
       highlightSavedPresetCard(savedId);
     }, 120);
@@ -5071,7 +5243,6 @@ function applyPresetToWorkout(presetId) {
 
   closePresetsModal();
   switchScreen('screen-workout');
-  showInAppToast(`✓ Загружен пресет: ${preset.name} (${preset.exercises.length} упр.)`);
 }
 
 function openCreatePresetForm() {
@@ -5342,7 +5513,7 @@ function renderHistoryList() {
       : `${item.totalVolumeKg || 0}`;
     const volumeLabel = isTons ? 'ОБЪЁМ, Т' : 'ОБЪЁМ, КГ';
 
-    const mins = parseInt(item.durationMins, 10) || 45;
+    const mins = (item.durationMins !== undefined && item.durationMins !== null) ? (parseInt(item.durationMins, 10) || 0) : 0;
     const hours = Math.floor(mins / 60);
     const remMins = mins % 60;
     const formattedDurationValue = hours > 0
@@ -5577,6 +5748,32 @@ function executeDeleteHistoryWorkout() {
 
   closeDeleteHistoryConfirmModal();
   renderHistoryList();
+  if (typeof renderCalendarDays === 'function') renderCalendarDays();
+  if (typeof renderFullMonthGrid === 'function') renderFullMonthGrid();
+}
+
+function confirmClearAllHistory() {
+  const history = getWorkoutHistory();
+  if (!history || history.length === 0) {
+    showInAppToast('История тренировок уже пуста');
+    return;
+  }
+  const modal = document.getElementById('history-clear-all-confirm-modal');
+  if (modal) modal.classList.add('open');
+}
+
+function closeClearAllHistoryModal() {
+  const modal = document.getElementById('history-clear-all-confirm-modal');
+  if (modal) modal.classList.remove('open');
+}
+
+function executeClearAllHistory() {
+  saveWorkoutHistory([]);
+  closeClearAllHistoryModal();
+  renderHistoryList();
+  if (typeof updateAdminSummaryStats === 'function') updateAdminSummaryStats();
+  if (typeof renderCalendarDays === 'function') renderCalendarDays();
+  if (typeof renderFullMonthGrid === 'function') renderFullMonthGrid();
 }
 
 function openEditHistoryModal(workoutId) {
@@ -5703,6 +5900,8 @@ function saveEditedHistoryWorkout() {
 
   saveWorkoutHistory(history);
   showHistorySubView('list');
+  if (typeof renderCalendarDays === 'function') renderCalendarDays();
+  if (typeof renderFullMonthGrid === 'function') renderFullMonthGrid();
 }
 
 // ── Search & Filter & App Boot Listeners ──
