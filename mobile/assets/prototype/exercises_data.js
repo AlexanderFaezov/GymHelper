@@ -228,7 +228,6 @@
       "front-delts",
       "pectoralis-minor"
     ],
-    "image": "assets/flat_dumbbell_flyes.jpg",
     "tertiary": [
       "serratus",
       "infraspinatus"
@@ -2180,7 +2179,6 @@
       "supraspinatus",
       "trapezius-upper"
     ],
-    "image": "assets/military_press.jpg",
     "tertiary": [
       "front-delts",
       "forearms",
