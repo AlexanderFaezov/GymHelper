@@ -1,0 +1,634 @@
+<mxfile host="app.diagrams.net" agent="OpenCode" pages="5">
+  <diagram id="page-architecture" name="01 · Архитектура системы">
+    <mxGraphModel dx="2022" dy="1145" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="1120" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p1-title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#0F172A;fontSize=24;fontStyle=1;" value="GymHelper / PulseUp — модель системы с sEMG и пульсометром" vertex="1">
+          <mxGeometry height="40" width="1520" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p1-sub" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#0F172A;fontSize=12;fontColor=#475569;" value="Розовая зона — то, что используется в проекте (эмуляция). Оранжевая и фиолетовая зоны — возможный реальный контур с Arduino, который эмулятор заменяет." vertex="1">
+          <mxGeometry height="30" width="1520" x="40" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="c-hard" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fontSize=15;fontStyle=1;fillColor=#FFFBF5;strokeColor=#FDBA74;strokeWidth=2;fontColor=#0F172A;arcSize=6;" value="1 · Железо (реальный контур, в проекте эмулируется)" vertex="1">
+          <mxGeometry height="690" width="440" x="40" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c-trans" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fontSize=15;fontStyle=1;fillColor=#FBF8FF;strokeColor=#C4B5FD;strokeWidth=2;fontColor=#0F172A;arcSize=6;" value="2 · Транспорт" vertex="1">
+          <mxGeometry height="690" width="220" x="520" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c-bridge" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fontSize=15;fontStyle=1;fillColor=#F0F9FF;strokeColor=#7DD3FC;strokeWidth=2;fontColor=#0F172A;arcSize=6;" value="3 · Мост на ПК (Node.js)" vertex="1">
+          <mxGeometry height="690" width="320" x="780" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="c-client" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fontSize=15;fontStyle=1;fillColor=#F7FEE7;strokeColor=#BEF264;strokeWidth=2;fontColor=#0F172A;arcSize=6;" value="4 · Клиент, действия и данные" vertex="1">
+          <mxGeometry height="690" width="400" x="1140" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="hw-electrodes" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Электроды Ag/AgCl&lt;/b&gt;&lt;br&gt;2 на мышце + референс&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;±1–2 мВ · 20–450 Гц&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="175" x="65" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="hw-myoware" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;MyoWare 2.0&lt;/b&gt;&lt;br&gt;×1000 · 20–450 Гц&lt;br&gt;notch 50 Гц&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;выходы RAW / ENV&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="190" x="265" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="hw-ppg" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;MAX30102 (PPG)&lt;/b&gt;&lt;br&gt;пульсовая волна + BPM&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;I²C · 3,3 В&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="175" x="65" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="hw-power" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Питание&lt;/b&gt;&lt;br&gt;батарея 3,3–5 В&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;гальваническая развязка&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="190" x="265" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="hw-mcu" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Arduino / ESP32&lt;/b&gt;&lt;br&gt;ADC 10–12 бит · 1 кГц · огибающая 25 Гц&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;детектор повторов; ESP32 — BLE / Wi-Fi&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="390" x="65" y="410" as="geometry" />
+        </mxCell>
+        <mxCell id="hw-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;fontColor=#0F172A;size=14;" value="&lt;b&gt;Сигнальный тракт&lt;/b&gt;&lt;br&gt;электроды → диф. усилитель → bandpass 20–450 Гц → notch 50 Гц → ADC 1 кГц → выпрямление + RMS (окно 50–100 мс) → 25 Гц наружу.&lt;br&gt;&lt;br&gt;&lt;b&gt;Безопасность&lt;/b&gt;&lt;br&gt;только батарейное питание, никакой сети на теле;" vertex="1">
+          <mxGeometry height="220" width="390" x="65" y="525" as="geometry" />
+        </mxCell>
+        <mxCell id="e-el-my" edge="1" parent="1" source="hw-electrodes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="hw-myoware" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-my-mcu" edge="1" parent="1" source="hw-myoware" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="hw-mcu" value="">
+          <mxGeometry relative="1" x="-0.3373" as="geometry">
+            <Array as="points">
+              <mxPoint x="260" y="249" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e-ppg-mcu" edge="1" parent="1" source="hw-ppg" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" target="hw-mcu" value="I²C">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-pwr-mcu" edge="1" parent="1" source="hw-power" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0;entryDx=0;entryDy=0;" target="hw-mcu" value="VCC / GND">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="tr-usb" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;USB Serial&lt;/b&gt;&lt;br&gt;115200 бод&lt;br&gt;JSON-строки" vertex="1">
+          <mxGeometry height="64" width="180" x="540" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="tr-wifi" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;BLE / Wi-Fi&lt;/b&gt;&lt;br&gt;(ESP32)" vertex="1">
+          <mxGeometry height="64" width="180" x="540" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="tr-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;fontColor=#0F172A;size=14;" value="&lt;b&gt;Нагрузка&lt;/b&gt;&lt;br&gt;20–50 событий/с&lt;br&gt;≈1–2 КБ/с&lt;br&gt;&lt;br&gt;Один JSON-объект = одна строка. Для эмуляции этот слой не нужен: события идут сразу в мост." vertex="1">
+          <mxGeometry height="260" width="180" x="540" y="400" as="geometry" />
+        </mxCell>
+        <mxCell id="e-mcu-usb" edge="1" parent="1" source="hw-mcu" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="tr-usb" value="USB">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-mcu-wifi" edge="1" parent="1" source="hw-mcu" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;" target="tr-wifi" value="ESP32">
+          <mxGeometry relative="1" x="-0.0541" as="geometry">
+            <Array as="points">
+              <mxPoint x="510" y="450" />
+              <mxPoint x="510" y="317" />
+            </Array>
+            <mxPoint x="455" y="462" as="sourcePoint" />
+            <mxPoint x="540" y="313" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="br-serial" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;serialport reader&lt;/b&gt;&lt;br&gt;читает и парсит JSON-строки" vertex="1">
+          <mxGeometry height="64" width="280" x="800" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="br-ws" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;WebSocket-хаб&lt;/b&gt;&lt;br&gt;ws://localhost:8080/device&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;broadcast всем клиентам&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="280" x="800" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="br-static" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Статика прототипа&lt;/b&gt;&lt;br&gt;http://localhost:8080&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;уже есть в server.js&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="280" x="800" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="br-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;fontColor=#0F172A;size=14;" value="&lt;b&gt;Один процесс Node, без сборки&lt;/b&gt;&lt;br&gt;server.js раздаёт prototype/.&lt;br&gt;Добавляем WS-хаб и приёмник.&lt;br&gt;Serial и HTTP → один формат." vertex="1">
+          <mxGeometry height="100" width="280" x="800" y="485" as="geometry" />
+        </mxCell>
+        <mxCell id="br-http" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;HTTP-приёмник&lt;/b&gt;&lt;br&gt;POST /api/device/event&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;для эмулятора и отладки&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="280" x="800" y="615" as="geometry" />
+        </mxCell>
+        <mxCell id="e-usb-br" edge="1" parent="1" source="tr-usb" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="br-serial" value="Serial">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-wifi-br" edge="1" parent="1" source="tr-wifi" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="br-ws" value="WS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-brser-brws" edge="1" parent="1" source="br-serial" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="br-ws" value="нормализация">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-brhttp-brws" edge="1" parent="1" source="br-http" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DB2777;strokeWidth=2;dashed=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#9D174D;exitX=0;exitY=0.5;exitDx=0;exitDy=0;" target="br-ws" value="эмулятор">
+          <mxGeometry relative="1" x="0.0327" as="geometry">
+            <Array as="points">
+              <mxPoint x="760" y="647" />
+              <mxPoint x="760" y="330" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="cl-app" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFCCB;strokeColor=#4D7C0F;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;prototype/app.js&lt;/b&gt;&lt;br&gt;веб-приложение (vanilla JS)&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;экраны, тренировка, пресеты, история&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="360" x="1160" y="185" as="geometry" />
+        </mxCell>
+        <mxCell id="cl-recv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFCCB;strokeColor=#4D7C0F;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;device-receiver.js (новый модуль)&lt;/b&gt;&lt;br&gt;WS-клиент · реконнект · буфер&lt;br&gt;нормализация и дедупликация" vertex="1">
+          <mxGeometry height="64" width="360" x="1160" y="285" as="geometry" />
+        </mxCell>
+        <mxCell id="cl-actions" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFCCB;strokeColor=#4D7C0F;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Существующие функции&lt;/b&gt;&lt;br&gt;toggleSetDone() · startMascotRestTimer()&lt;br&gt;счётчик повторов · графики EMG/HR&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;визуальная индикация устройства&lt;/font&gt;" vertex="1">
+          <mxGeometry height="110" width="360" x="1160" y="385" as="geometry" />
+        </mxCell>
+        <mxCell id="cl-storage" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;localStorage&lt;/b&gt;&lt;br&gt;GYM_WORKOUT_DAYS_STORE&lt;br&gt;HISTORY_V8 · PRESETS_V5 · WEEKLY_STATS" vertex="1">
+          <mxGeometry height="64" width="360" x="1160" y="535" as="geometry" />
+        </mxCell>
+        <mxCell id="cl-flutter" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Flutter WebView (Android)&lt;/b&gt;&lt;br&gt;assets/prototype или http://IP_ПК:8080&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;сейчас грузится из assets&lt;/font&gt;" vertex="1">
+          <mxGeometry height="64" width="360" x="1160" y="635" as="geometry" />
+        </mxCell>
+        <mxCell id="cl-backend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;NestJS + Prisma (backend)&lt;/b&gt;&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;пока не подключён к прототипу&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="360" x="1160" y="715" as="geometry" />
+        </mxCell>
+        <mxCell id="e-brws-recv" edge="1" parent="1" source="br-ws" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="cl-recv" value="JSON · 25 Гц">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-recv-act" edge="1" parent="1" source="cl-recv" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="cl-actions" value="события">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-act-store" edge="1" parent="1" source="cl-actions" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="cl-storage" value="запись">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-static-flutter" edge="1" parent="1" source="br-static" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DB2777;strokeWidth=2;dashed=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#9D174D;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="cl-flutter" value="раздаёт assets">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c-emu" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fontSize=15;fontStyle=1;fillColor=#FFF1F7;strokeColor=#F9A8D4;strokeWidth=2;dashed=1;fontColor=#0F172A;arcSize=6;" value="5 · Эмулятор" vertex="1">
+          <mxGeometry height="260" width="360" x="780" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="em-sim" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=1.5;dashed=1;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Скрипт-эмулятор&lt;/b&gt;&lt;br&gt;Node / Python&lt;br&gt;синтетические sEMG + HR" vertex="1">
+          <mxGeometry height="70" width="310" x="805" y="880" as="geometry" />
+        </mxCell>
+        <mxCell id="em-ctl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FCE7F3;strokeColor=#DB2777;strokeWidth=1.5;dashed=1;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Управление&lt;/b&gt;&lt;br&gt;BPM 60–180 · профиль нагрузки · шум&lt;br&gt;&lt;font style=&#39;font-size:10px&#39;&gt;{&amp;quot;emg&amp;quot;:0.42,&amp;quot;hr&amp;quot;:72}&lt;/font&gt;&lt;br&gt;заменяет блоки 1–2 целиком" vertex="1">
+          <mxGeometry height="90" width="310" x="805" y="965" as="geometry" />
+        </mxCell>
+        <mxCell id="e-em-br" edge="1" parent="1" source="em-sim" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#DB2777;strokeWidth=2;dashed=1;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#9D174D;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="br-http" value="HTTP / WS вместо железа">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="c-legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;verticalAlign=top;align=left;spacingLeft=14;spacingTop=10;fontSize=15;fontStyle=1;fillColor=#F7FEE7;strokeColor=#BEF264;strokeWidth=2;fontColor=#0F172A;arcSize=6;" value="Легенда" vertex="1">
+          <mxGeometry height="260" width="400" x="1160" y="830" as="geometry" />
+        </mxCell>
+        <mxCell id="legend-note" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;fontColor=#0F172A;size=14;" value="&lt;font color=&#39;#EA580C&#39;&gt;■&lt;/font&gt; &lt;b&gt;Железо&lt;/b&gt; — реальные датчики и плата&lt;br&gt;&lt;font color=&#39;#7C3AED&#39;&gt;■&lt;/font&gt; &lt;b&gt;Транспорт&lt;/b&gt; — Serial / BLE / Wi-Fi&lt;br&gt;&lt;font color=&#39;#0369A1&#39;&gt;■&lt;/font&gt; &lt;b&gt;Мост&lt;/b&gt; — Node.js на ПК&lt;br&gt;&lt;font color=&#39;#4D7C0F&#39;&gt;■&lt;/font&gt; &lt;b&gt;Клиент&lt;/b&gt; — прототип и действия&lt;br&gt;&lt;font color=&#39;#DB2777&#39;&gt;■&lt;/font&gt; &lt;b&gt;Эмулятор&lt;/b&gt; — используется в проекте&lt;br&gt;&lt;font color=&#39;#64748B&#39;&gt;■&lt;/font&gt; &lt;b&gt;Данные&lt;/b&gt; — localStorage / backend&lt;br&gt;&lt;br&gt;Сплошная стрелка — реальный поток, пунктир — эмуляция или опциональный путь." vertex="1">
+          <mxGeometry height="190" width="360" x="1180" y="880" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="page-signal" name="02 · Сигнальный тракт sEMG">
+    <mxGraphModel dx="2022" dy="1145" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="960" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2-title" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#0F172A;fontSize=24;fontStyle=1;" value="Сигнальный тракт sEMG: от мышцы до интерфейса" vertex="1">
+          <mxGeometry height="40" width="1520" x="40" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="p2-sub" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#0F172A;fontSize=12;fontColor=#475569;" value="Что происходит с сигналом на каждом шаге и где именно эмулятор подменяет физику." vertex="1">
+          <mxGeometry height="30" width="1520" x="40" y="62" as="geometry" />
+        </mxCell>
+        <mxCell id="sig-muscle" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;1 · Мышца + электроды&lt;/b&gt;&lt;br&gt;Дифференциальный потенциал&lt;br&gt;±1–2 мВ · 20–450 Гц&lt;br&gt;&lt;i&gt;+ шум 50 Гц и артефакты движения&lt;/i&gt;" vertex="1">
+          <mxGeometry height="130" width="220" x="40" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="sig-front" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;2 · MyoWare 2.0&lt;/b&gt;&lt;br&gt;×1000 · bandpass 20–450 Гц&lt;br&gt;notch 50 Гц&lt;br&gt;выходы RAW и ENV" vertex="1">
+          <mxGeometry height="130" width="220" x="300" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="sig-adc" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;3 · ADC + огибающая&lt;/b&gt;&lt;br&gt;1 кГц · 10–12 бит&lt;br&gt;выпрямление + RMS 50–100 мс&lt;br&gt;→ 25 Гц, 0..1" vertex="1">
+          <mxGeometry height="130" width="220" x="560" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="sig-trans" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;4 · Транспорт&lt;/b&gt;&lt;br&gt;USB Serial 115200&lt;br&gt;или BLE / Wi-Fi&lt;br&gt;JSON-строки" vertex="1">
+          <mxGeometry height="130" width="220" x="820" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="sig-bridge" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#E0F2FE;strokeColor=#0369A1;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;5 · Мост&lt;/b&gt;&lt;br&gt;парсинг · валидация&lt;br&gt;нормализация&lt;br&gt;broadcast в WebSocket" vertex="1">
+          <mxGeometry height="130" width="220" x="1080" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="sig-app" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFCCB;strokeColor=#4D7C0F;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;6 · Приложение&lt;/b&gt;&lt;br&gt;порог → повтор&lt;br&gt;автоотдых · графики&lt;br&gt;история в localStorage" vertex="1">
+          <mxGeometry height="130" width="220" x="1340" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="e-chain-0" edge="1" parent="1" source="sig-muscle" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sig-front" value="мВ">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-chain-1" edge="1" parent="1" source="sig-front" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sig-adc" value="ENV">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-chain-2" edge="1" parent="1" source="sig-adc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sig-trans" value="0..1023">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-chain-3" edge="1" parent="1" source="sig-trans" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sig-bridge" value="JSON">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e-chain-4" edge="1" parent="1" source="sig-bridge" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#334155;strokeWidth=2;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#FFFFFF;fontColor=#334155;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" target="sig-app" value="WS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2-sec1" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#0F172A;fontSize=16;fontStyle=1;fontColor=#0F172A;" value="Обработка в приложении: что делает эмулятор сейчас и что будет с железом потом" vertex="1">
+          <mxGeometry height="30" width="1520" x="40" y="320" as="geometry" />
+        </mxCell>
+        <mxCell id="fx-rep" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFCCB;strokeColor=#4D7C0F;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Детектор повторов&lt;/b&gt;&lt;br&gt;порог high 0.35 / low 0.15&lt;br&gt;мин. длительность 300 мс&lt;br&gt;рефрактерность 400 мс&lt;br&gt;гистерезис против дребезга" vertex="1">
+          <mxGeometry height="170" width="360" x="40" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="fx-rest" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#ECFCCB;strokeColor=#4D7C0F;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Автостарт отдыха&lt;/b&gt;&lt;br&gt;конец всплеска EMG →&lt;br&gt;startMascotRestTimer(90)&lt;br&gt;отмена при новом повторе&lt;br&gt;+ вибрация / звук" vertex="1">
+          <mxGeometry height="170" width="360" x="440" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="fx-fatigue" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#F1F5F9;strokeColor=#64748B;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Утомление (опция)&lt;/b&gt;&lt;br&gt;падение медианной частоты&lt;br&gt;нужен RAW-сигнал + FFT&lt;br&gt;считать на ПК или ESP32&lt;br&gt;не на Arduino Uno" vertex="1">
+          <mxGeometry height="170" width="360" x="840" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="fx-hr" parent="1" style="rounded=1;whiteSpace=wrap;html=1;arcSize=10;fillColor=#FFF7ED;strokeColor=#EA580C;strokeWidth=1.5;fontColor=#0F172A;fontSize=12;align=center;verticalAlign=middle;" value="&lt;b&gt;Пульс&lt;/b&gt;&lt;br&gt;MAX30102 → BPM&lt;br&gt;зоны 60–180&lt;br&gt;тренд восстановления&lt;br&gt;фильтр движения" vertex="1">
+          <mxGeometry height="170" width="320" x="1240" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="p2-sec2" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontColor=#0F172A;fontSize=16;fontStyle=1;fontColor=#0F172A;" value="Параметры" vertex="1">
+          <mxGeometry height="30" width="760" x="40" y="600" as="geometry" />
+        </mxCell>
+        <mxCell id="tab-params" parent="1" style="shape=note;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=10;spacingTop=8;fontSize=11;fillColor=#FFFFFF;strokeColor=#CBD5E1;strokeWidth=1;fontColor=#0F172A;size=14;" value="Частота дискретизации&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;1000–2000 Гц&lt;br&gt;Полоса sEMG&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;20–450 Гц&lt;br&gt;Усиление фронтенда&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;≈1000×&lt;br&gt;Разрядность ADC&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;10 бит (Uno) / 12 (ESP32)&lt;br&gt;Частота огибающей&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;20–50 Гц&lt;br&gt;Транспорт&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;USB 115200 / BLE / Wi-Fi&lt;br&gt;Формат&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;nbsp;JSON, 1 объект = 1 строка&lt;br&gt;Задержка в приложении&amp;nbsp;&amp;nbsp;&amp;nbsp;&amp;lt; 150 мс" vertex="1">
+          <mxGeometry height="260" width="760" x="40" y="640" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="1. Архитектура системы" id="964BB0krpT6iKOF_Abzr">
+    <mxGraphModel dx="2022" dy="1145" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" background="#0A0C10" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p1_title" parent="1" style="text;html=1;fontSize=26;fontStyle=1;fontColor=#FFFFFF;align=left;verticalAlign=middle;" value="GymHelper — модель системы с sEMG и пульсом" vertex="1">
+          <mxGeometry height="40" width="900" x="40" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_sub" parent="1" style="text;html=1;fontSize=13;fontColor=#9CA3AF;align=left;verticalAlign=middle;" value="Сплошная линия — рабочий контур. Пунктир — эмуляция и перспектива (реальное железо)." vertex="1">
+          <mxGeometry height="24" width="900" x="40" y="56" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_hw" parent="1" style="swimlane;html=1;startSize=34;fillColor=#111827;swimlaneFillColor=#111827;strokeColor=#374151;fontColor=#B8F526;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="ЖЕЛЕЗО — перспектива" vertex="1">
+          <mxGeometry height="440" width="520" x="40" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_el" parent="p1_hw" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Электроды Ag/AgCl&lt;br&gt;мышца + / сухожилие − / REF" vertex="1">
+          <mxGeometry height="60" width="220" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_myo" parent="p1_hw" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;" value="MyoWare 2.0&lt;br&gt;sEMG фронтенд: усиление, фильтры" vertex="1">
+          <mxGeometry height="70" width="220" x="20" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_max" parent="p1_hw" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="MAX30102&lt;br&gt;PPG: пульсовая волна, BPM" vertex="1">
+          <mxGeometry height="60" width="220" x="270" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_bat" parent="p1_hw" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#F97316;fontColor=#E5E7EB;fontSize=12;" value="Батарея 4×AA / 6×AA&lt;br&gt;только автономное питание" vertex="1">
+          <mxGeometry height="60" width="220" x="270" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ard" parent="p1_hw" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#00F0FF;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="Arduino Uno / ESP32&lt;br&gt;ADC + огибающая + Serial / BLE" vertex="1">
+          <mxGeometry height="80" width="220" x="145" y="250" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e1" edge="1" parent="p1_hw" source="p1_el" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=10;" target="p1_myo" value="сигнал">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e2" edge="1" parent="p1_hw" source="p1_myo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=10;" target="p1_ard" value="ENV → A0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e3" edge="1" parent="p1_hw" source="p1_max" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=10;" target="p1_ard" value="I²C A4 / A5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_e4" edge="1" parent="p1_hw" source="p1_bat" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#F97316;strokeWidth=2;endArrow=block;endFill=1;fontColor=#F97316;fontSize=10;" target="p1_ard" value="5V / GND">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_emu" parent="1" style="swimlane;html=1;startSize=34;fillColor=#111827;swimlaneFillColor=#111827;strokeColor=#00F0FF;fontColor=#00F0FF;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;dashed=1;" value="ЭМУЛЯЦИЯ — текущий режим" vertex="1">
+          <mxGeometry height="280" width="520" x="40" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_emu_src" parent="p1_emu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#00F0FF;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="Эмулятор сигналов&lt;br&gt;Python / Node, 25 Гц" vertex="1">
+          <mxGeometry height="80" width="220" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_emu_scen" parent="p1_emu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Сценарии: покой → подход&lt;br&gt;→ утомление → отдых" vertex="1">
+          <mxGeometry height="80" width="220" x="270" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_emu_proto" parent="p1_emu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#9CA3AF;fontSize=12;" value="Тот же JSON-контракт, что и у Arduino. Подмена источника не меняет bridge и приложение." vertex="1">
+          <mxGeometry height="70" width="470" x="20" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_bridge" parent="1" style="swimlane;html=1;startSize=34;fillColor=#111827;swimlaneFillColor=#111827;strokeColor=#B8F526;fontColor=#B8F526;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="МОСТ — Node.js" vertex="1">
+          <mxGeometry height="440" width="300" x="640" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_b_ser" parent="p1_bridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Serial / TCP reader" vertex="1">
+          <mxGeometry height="70" width="260" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_b_val" parent="p1_bridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Валидация кадра&lt;br&gt;clamp 0..1, throttle" vertex="1">
+          <mxGeometry height="70" width="260" x="20" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_b_ws" parent="p1_bridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="WebSocket сервер&lt;br&gt;ws://localhost:8080/device" vertex="1">
+          <mxGeometry height="70" width="260" x="20" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_b_e1" edge="1" parent="p1_bridge" source="p1_b_ser" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p1_b_val">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_b_e2" edge="1" parent="p1_bridge" source="p1_b_val" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p1_b_ws">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_app" parent="1" style="swimlane;html=1;startSize=34;fillColor=#111827;swimlaneFillColor=#111827;strokeColor=#9CA3AF;fontColor=#E5E7EB;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="ПРИЛОЖЕНИЕ — prototype (WebView)" vertex="1">
+          <mxGeometry height="440" width="580" x="1000" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ui" parent="p1_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="UI: экран тренировки&lt;br&gt;карточки, подходы, таймер" vertex="1">
+          <mxGeometry height="70" width="250" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_rx" parent="p1_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;" value="app.js: приёмник событий&lt;br&gt;WebSocket-клиент" vertex="1">
+          <mxGeometry height="70" width="250" x="300" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_det" parent="p1_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Детектор повторов&lt;br&gt;порог + гистерезис" vertex="1">
+          <mxGeometry height="70" width="250" x="20" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_ls" parent="p1_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="localStorage&lt;br&gt;дни, история, пресеты" vertex="1">
+          <mxGeometry height="70" width="250" x="300" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_an" parent="p1_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Аналитика активации&lt;br&gt;EMG и пульс по упражнению" vertex="1">
+          <mxGeometry height="70" width="250" x="20" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_and" parent="p1_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Android: Flutter WebView&lt;br&gt;грузит assets/prototype" vertex="1">
+          <mxGeometry height="70" width="250" x="300" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_a_e1" edge="1" parent="p1_app" source="p1_rx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p1_det">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_a_e2" edge="1" parent="p1_app" source="p1_det" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p1_ui">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_a_e3" edge="1" parent="p1_app" source="p1_det" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=10;dashed=1;" target="p1_ls" value="save">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_a_e4" edge="1" parent="p1_app" source="p1_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=10;" target="p1_an" value="данные">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_be" parent="1" style="swimlane;html=1;startSize=34;fillColor=#111827;swimlaneFillColor=#111827;strokeColor=#4B5563;fontColor=#9CA3AF;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;dashed=1;" value="BACKEND — опционально" vertex="1">
+          <mxGeometry height="280" width="580" x="1000" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_be_api" parent="p1_be" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#4B5563;fontColor=#9CA3AF;fontSize=12;" value="NestJS API :3000" vertex="1">
+          <mxGeometry height="70" width="250" x="20" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_be_db" parent="p1_be" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#4B5563;fontColor=#9CA3AF;fontSize=12;" value="Prisma + SQLite dev.db" vertex="1">
+          <mxGeometry height="70" width="250" x="300" y="50" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_be_sw" parent="p1_be" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#4B5563;fontColor=#9CA3AF;fontSize=12;" value="Swagger /api/docs" vertex="1">
+          <mxGeometry height="70" width="250" x="20" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_be_off" parent="p1_be" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#4B5563;fontColor=#9CA3AF;fontSize=12;" value="Сейчас не подключён к прототипу" vertex="1">
+          <mxGeometry height="70" width="250" x="300" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_x1" edge="1" parent="1" source="p1_ard" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=11;" target="p1_b_ser" value="USB Serial / BLE">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_x2" edge="1" parent="1" source="p1_emu_src" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#00F0FF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#00F0FF;fontSize=11;dashed=1;" target="p1_b_ser" value="JSON 25 Гц">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_x3" edge="1" parent="1" source="p1_b_ws" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=11;" target="p1_rx" value="ws frame">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_x4" edge="1" parent="1" source="p1_ui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#4B5563;strokeWidth=2;endArrow=block;endFill=1;fontColor=#6B7280;fontSize=11;dashed=1;" target="p1_be_api" value="REST — план">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p1_note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#111827;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=13;align=left;spacingLeft=16;spacingRight=16;" value="Главная идея: эмулятор и Arduino отдают один и тот же контракт. Приложение реагирует на события, а не на конкретное железо. Переход на реальные датчики = замена источника кадров." vertex="1">
+          <mxGeometry height="90" width="1540" x="40" y="900" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="2. Диаграмма активности" id="PvZ1_aqyj3OYePkfqHSC">
+    <mxGraphModel dx="2436" dy="1380" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1650" background="#0A0C10" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p2_title" parent="1" style="text;html=1;fontSize=22;fontStyle=1;fontColor=#FFFFFF;align=left;verticalAlign=middle;" value="Сценарий: тренировка с автоматическим подсчётом повторов по sEMG" vertex="1">
+          <mxGeometry height="36" width="1000" x="20" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_sub" parent="1" style="text;html=1;fontSize=12;fontColor=#9CA3AF;align=left;" value="Сплошные стрелки — основной поток. Пунктир — физическое/звуковое воздействие." vertex="1">
+          <mxGeometry height="24" width="1000" x="20" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_l_user" parent="1" style="swimlane;html=1;startSize=36;fillColor=#111827;swimlaneFillColor=#0F172A;strokeColor=#374151;fontColor=#B8F526;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="ПОЛЬЗОВАТЕЛЬ" vertex="1">
+          <mxGeometry height="1520" width="300" x="20" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_start" parent="p2_l_user" style="ellipse;whiteSpace=wrap;html=1;fillColor=#B8F526;strokeColor=#B8F526;fontColor=#0A0C10;fontStyle=1;fontSize=12;" value="Старт" vertex="1">
+          <mxGeometry height="70" width="70" x="115" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_u_open" parent="p2_l_user" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Открывает тренировку&lt;br&gt;в календаре" vertex="1">
+          <mxGeometry height="70" width="220" x="40" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_u_do" parent="p2_l_user" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Выполняет повторения" vertex="1">
+          <mxGeometry height="70" width="220" x="40" y="420" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_u_rest" parent="p2_l_user" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Следит за таймером&lt;br&gt;отдыха" vertex="1">
+          <mxGeometry height="70" width="220" x="40" y="940" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_end" parent="p2_l_user" style="ellipse;whiteSpace=wrap;html=1;fillColor=#EF4444;strokeColor=#EF4444;fontColor=#FFFFFF;fontStyle=1;fontSize=12;" value="Конец" vertex="1">
+          <mxGeometry height="70" width="70" x="115" y="1400" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a1" edge="1" parent="p2_l_user" source="p2_start" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=10;" target="p2_u_open" value="старт">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_l_emu" parent="1" style="swimlane;html=1;startSize=36;fillColor=#111827;swimlaneFillColor=#0F172A;strokeColor=#00F0FF;fontColor=#00F0FF;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;dashed=1;" value="ЭМУЛЯТОР / ARDUINO" vertex="1">
+          <mxGeometry height="1520" width="300" x="340" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e_scen" parent="p2_l_emu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#00F0FF;fontColor=#E5E7EB;fontSize=12;" value="Сценарий: EMG-всплески&lt;br&gt;+ пульс" vertex="1">
+          <mxGeometry height="70" width="220" x="40" y="244" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e_stream" parent="p2_l_emu" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#00F0FF;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="Поток кадров 25 Гц&lt;br&gt;{t, emg, hr, q}" vertex="1">
+          <mxGeometry height="80" width="220" x="40" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e1" edge="1" parent="p2_l_emu" source="p2_e_scen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#00F0FF;strokeWidth=2;endArrow=block;endFill=1;" target="p2_e_stream">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_l_bridge" parent="1" style="swimlane;html=1;startSize=36;fillColor=#111827;swimlaneFillColor=#0F172A;strokeColor=#B8F526;fontColor=#B8F526;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="BRIDGE (Node.js)" vertex="1">
+          <mxGeometry height="1520" width="300" x="660" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_b_val" parent="p2_l_bridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Валидация кадра&lt;br&gt;+ фильтр" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_b_ws" parent="p2_l_bridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;" value="Broadcast в WebSocket" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_b1" edge="1" parent="p2_l_bridge" source="p2_b_val" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p2_b_ws">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_l_app" parent="1" style="swimlane;html=1;startSize=36;fillColor=#111827;swimlaneFillColor=#0F172A;strokeColor=#9CA3AF;fontColor=#E5E7EB;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="ПРИЛОЖЕНИЕ (prototype)" vertex="1">
+          <mxGeometry height="1520" width="340" x="980" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_sub" parent="p2_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Старт: подписка на /device" vertex="1">
+          <mxGeometry height="70" width="260" x="40" y="170" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_rx" parent="p2_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Приём кадров" vertex="1">
+          <mxGeometry height="70" width="260" x="40" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_env" parent="p2_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Огибающая + буфер 200 мс" vertex="1">
+          <mxGeometry height="70" width="260" x="40" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_det" parent="p2_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Детектор повторов&lt;br&gt;порог + гистерезис" vertex="1">
+          <mxGeometry height="70" width="260" x="40" y="470" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_dec1" parent="p2_l_app" style="rhombus;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="Цель по повторам?" vertex="1">
+          <mxGeometry height="100" width="220" x="60" y="580" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_done" parent="p2_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="toggleSetDone() + ✓" vertex="1">
+          <mxGeometry height="70" width="260" x="40" y="720" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_timer" parent="p2_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="startMascotRestTimer(90)" vertex="1">
+          <mxGeometry height="70" width="260" x="40" y="820" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_dec2" parent="p2_l_app" style="rhombus;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="Отдых окончен?" vertex="1">
+          <mxGeometry height="100" width="220" x="60" y="930" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_dec3" parent="p2_l_app" style="rhombus;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="Тренировка окончена?" vertex="1">
+          <mxGeometry height="100" width="220" x="60" y="1070" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_next" parent="p2_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Следующий подход" vertex="1">
+          <mxGeometry height="70" width="260" x="40" y="1210" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a_fin" parent="p2_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Сводка + история&lt;br&gt;(localStorage)" vertex="1">
+          <mxGeometry height="70" width="260" x="40" y="1310" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a3" edge="1" parent="p2_l_app" source="p2_a_sub" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p2_a_rx">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a4" edge="1" parent="p2_l_app" source="p2_a_rx" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p2_a_env">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a5" edge="1" parent="p2_l_app" source="p2_a_env" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p2_a_det">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a6" edge="1" parent="p2_l_app" source="p2_a_det" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p2_a_dec1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a7" edge="1" parent="p2_l_app" source="p2_a_dec1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=11;" target="p2_a_done" value="да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a8" edge="1" parent="p2_l_app" source="p2_a_dec1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=10;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" target="p2_a_det" value="нет, продолжаем">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a9" edge="1" parent="p2_l_app" source="p2_a_done" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p2_a_timer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a10" edge="1" parent="p2_l_app" source="p2_a_timer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p2_a_dec2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a11" edge="1" parent="p2_l_app" source="p2_a_dec2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=10;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" target="p2_a_timer" value="нет, ждём">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a12" edge="1" parent="p2_l_app" source="p2_a_dec2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=11;" target="p2_a_dec3" value="да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a13" edge="1" parent="p2_l_app" source="p2_a_dec3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=11;" target="p2_a_next" value="нет">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a14" edge="1" parent="p2_l_app" source="p2_a_dec3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=11;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" target="p2_a_fin" value="да">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_a2" edge="1" parent="1" source="p2_u_open" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=10;" target="p2_a_sub" value="открывает экран">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_e2" edge="1" parent="1" source="p2_e_stream" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#00F0FF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#00F0FF;fontSize=10;" target="p2_b_val" value="кадры">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_b2" edge="1" parent="1" source="p2_b_ws" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=10;" target="p2_a_rx" value="ws">
+          <mxGeometry relative="1" x="0.0026" as="geometry">
+            <Array as="points">
+              <mxPoint x="990" y="601" />
+              <mxPoint x="990" y="401" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p2_u1" edge="1" parent="1" source="p2_u_do" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#00F0FF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#00F0FF;fontSize=10;dashed=1;" target="p2_e_stream" value="мышечная активность">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_u2" edge="1" parent="1" source="p2_a_timer" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=10;dashed=1;" target="p2_u_rest" value="вибро / звук">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_u3" edge="1" parent="1" source="p2_a_next" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=10;exitX=0;exitY=0.5;entryX=0;entryY=0.5;" target="p2_u_do" value="следующий подход">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_u4" edge="1" parent="1" source="p2_a_fin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=10;" target="p2_end" value="финиш">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p2_note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#111827;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;align=left;spacingLeft=14;verticalAlign=top;spacingTop=12;" value="Пороги (стартовые)&lt;br&gt;&lt;br&gt;EMG: 30% MVC&lt;br&gt;Гистерезис: 15%&lt;br&gt;Окно: 200 мс&lt;br&gt;Мин. повтор: 300 мс&lt;br&gt;Пульс-предупреждение: 180 уд/мин&lt;br&gt;&lt;br&gt;Эмулятор воспроизводит&lt;br&gt;тот же контракт, что и Arduino." vertex="1">
+          <mxGeometry height="520" width="270" x="1350" y="96" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram name="3. Протокол и данные" id="s78hFs1V5oTei8wIwyGi">
+    <mxGraphModel dx="2436" dy="1380" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1654" pageHeight="1169" background="#0A0C10" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="p4_title" parent="1" style="text;html=1;fontSize=24;fontStyle=1;fontColor=#FFFFFF;align=left;verticalAlign=middle;" value="Поток данных: от кадра датчика до сохранённого подхода" vertex="1">
+          <mxGeometry height="36" width="1100" x="60" y="16" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_sub" parent="1" style="text;html=1;fontSize=12;fontColor=#9CA3AF;align=left;" value="Один и тот же контракт для эмулятора и реального Arduino." vertex="1">
+          <mxGeometry height="24" width="1100" x="60" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_l_dev" parent="1" style="swimlane;html=1;startSize=36;fillColor=#111827;swimlaneFillColor=#0F172A;strokeColor=#00F0FF;fontColor=#00F0FF;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="ДАТЧИК / ЭМУЛЯТОР" vertex="1">
+          <mxGeometry height="900" width="300" x="60" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_d1" parent="p4_l_dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Старт сессии" vertex="1">
+          <mxGeometry height="60" width="240" x="30" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_d2" parent="p4_l_dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Генерация кадра&lt;br&gt;каждые 40 мс" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_d3" parent="p4_l_dev" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#B8F526;fontSize=14;fontStyle=1;fontFamily=Courier New;" value="{t, emg, hr, q}" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e1" edge="1" parent="p4_l_dev" source="p4_d1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#00F0FF;strokeWidth=2;endArrow=block;endFill=1;" target="p4_d2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e2" edge="1" parent="p4_l_dev" source="p4_d2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#00F0FF;strokeWidth=2;endArrow=block;endFill=1;" target="p4_d3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_l_bridge" parent="1" style="swimlane;html=1;startSize=36;fillColor=#111827;swimlaneFillColor=#0F172A;strokeColor=#B8F526;fontColor=#B8F526;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="BRIDGE" vertex="1">
+          <mxGeometry height="900" width="300" x="400" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_b1" parent="p4_l_bridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Парсинг + валидация" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_b3" parent="p4_l_bridge" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;" value="Broadcast всем&lt;br&gt;подписчикам" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e5" edge="1" parent="p4_l_bridge" source="p4_b1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p4_b3">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="149.99999999999955" y="450" as="sourcePoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p4_l_app" parent="1" style="swimlane;html=1;startSize=36;fillColor=#111827;swimlaneFillColor=#0F172A;strokeColor=#9CA3AF;fontColor=#E5E7EB;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="ПРИЛОЖЕНИЕ" vertex="1">
+          <mxGeometry height="900" width="380" x="740" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_a1" parent="p4_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Буфер 200 мс" vertex="1">
+          <mxGeometry height="60" width="320" x="30" y="270" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_a2" parent="p4_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Порог 30% MVC&lt;br&gt;гистерезис 15%" vertex="1">
+          <mxGeometry height="70" width="320" x="30" y="370" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_a3" parent="p4_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Счёт повторов&lt;br&gt;+ контроль отдыха" vertex="1">
+          <mxGeometry height="70" width="320" x="30" y="480" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_a4" parent="p4_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=12;fontStyle=1;" value="toggleSetDone()&lt;br&gt;галочка подхода" vertex="1">
+          <mxGeometry height="70" width="320" x="30" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_a5" parent="p4_l_app" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#374151;fontColor=#E5E7EB;fontSize=12;" value="Таймер отдыха 90 с" vertex="1">
+          <mxGeometry height="70" width="320" x="30" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e7" edge="1" parent="p4_l_app" source="p4_a1" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p4_a2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e8" edge="1" parent="p4_l_app" source="p4_a2" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p4_a3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e9" edge="1" parent="p4_l_app" source="p4_a3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p4_a4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e10" edge="1" parent="p4_l_app" source="p4_a4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;" target="p4_a5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_l_ls" parent="1" style="swimlane;html=1;startSize=36;fillColor=#111827;swimlaneFillColor=#0F172A;strokeColor=#4B5563;fontColor=#9CA3AF;fontStyle=1;fontSize=13;rounded=1;verticalAlign=top;" value="LOCALSTORAGE" vertex="1">
+          <mxGeometry height="900" width="300" x="1160" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_s1" parent="p4_l_ls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#4B5563;fontColor=#E5E7EB;fontSize=11;fontFamily=Courier New;" value="GYM_WORKOUT_DAYS_STORE" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="620" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_s2" parent="p4_l_ls" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#0F172A;strokeColor=#4B5563;fontColor=#E5E7EB;fontSize=11;fontFamily=Courier New;" value="GYM_WORKOUT_HISTORY_V8" vertex="1">
+          <mxGeometry height="70" width="240" x="30" y="730" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e3" edge="1" parent="1" source="p4_d3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#00F0FF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#00F0FF;fontSize=11;" target="p4_b1" value="Serial / WS">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e6" edge="1" parent="1" source="p4_b3" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#B8F526;strokeWidth=2;endArrow=block;endFill=1;fontColor=#B8F526;fontSize=11;" target="p4_a1" value="ws">
+          <mxGeometry relative="1" x="0.0022" as="geometry">
+            <Array as="points">
+              <mxPoint x="720" y="621" />
+              <mxPoint x="720" y="400" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="p4_e11" edge="1" parent="1" source="p4_a4" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=11;dashed=1;" target="p4_s1" value="сохранить">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_e12" edge="1" parent="1" source="p4_a5" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9CA3AF;strokeWidth=2;endArrow=block;endFill=1;fontColor=#9CA3AF;fontSize=11;dashed=1;" target="p4_s2" value="история">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="p4_json" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#111827;strokeColor=#B8F526;fontColor=#E5E7EB;fontSize=13;align=left;spacingLeft=16;verticalAlign=top;spacingTop=12;fontFamily=Courier New;" value="Пример кадра (25 Гц):&lt;br&gt;{&quot;t&quot;: 123456, &quot;emg&quot;: 0.42, &quot;hr&quot;: 132, &quot;q&quot;: 0.93}&lt;br&gt;&lt;br&gt;t — мс с начала сессии&lt;br&gt;emg — огибающая 0..1 (нормировка к MVC)&lt;br&gt;hr — пульс, уд/мин&lt;br&gt;q — качество контакта 0..1" vertex="1">
+          <mxGeometry height="140" width="1400" x="60" y="1020" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

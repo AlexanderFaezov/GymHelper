@@ -877,6 +877,23 @@
           <span style="font-size: 12px; color: var(--neon-lime); font-weight: 700;">GymHelper Master Admin</span>
         </div>
 
+        <!-- Activation analytics card -->
+        <div class="streak-card-wrapper" style="cursor: pointer;" onclick="openActivationAnalytics()">
+          <div style="display: flex; align-items: center; justify-content: space-between;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <div
+                style="width: 42px; height: 42px; border-radius: 12px; background: rgba(0,240,255,0.12); display: flex; align-items: center; justify-content: center; font-size: 20px;">
+                📈
+              </div>
+              <div>
+                <div style="font-size: 15px; font-weight: 800; color: #fff;">Активация мышц</div>
+                <div style="font-size: 11px; color: var(--text-grey);" id="activation-mini-summary">Нет данных по sEMG</div>
+              </div>
+            </div>
+            <span style="font-size: 18px; color: var(--neon-lime);">›</span>
+          </div>
+        </div>
+
         <!-- Quick Admin Navigation Card -->
         <div class="streak-card-wrapper" style="cursor: pointer;" onclick="switchScreen('screen-admin')">
           <div style="display: flex; align-items: center; justify-content: space-between;">
@@ -1525,15 +1542,34 @@
 
   <script src="exercises_data.js" defer></script>
   <script src="app.js" defer></script>
+  <script src="device-core.js" defer></script>
+  <script src="device-analytics.js" defer></script>
+  <script src="device-panel.js" defer></script>
   <script src="dev_tester.js" defer></script>
   <script>
-    if ('serviceWorker' in navigator) {
+    (function () {
+      var demo = null;
+      try {
+        demo = new URLSearchParams(location.search).get('device');
+        if (!demo && localStorage.getItem('GYM_DEVICE_DEMO') === '1') demo = 'demo';
+      } catch (err) { demo = null; }
+
+      if (!('serviceWorker' in navigator)) return;
+
+      // В demo-режиме service worker отключён, чтобы не отдавать старые device-*.js
+      if (demo) {
+        navigator.serviceWorker.getRegistrations().then(function (list) {
+          list.forEach(function (registration) { registration.unregister(); });
+        }).catch(function () {});
+        return;
+      }
+
       window.addEventListener('load', function() {
         navigator.serviceWorker.register('sw.js').catch(function(err) {
           console.log('ServiceWorker registration ignored:', err);
         });
       });
-    }
+    })();
   </script>
 </body>
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pulseup-v2026.2';
+const CACHE_NAME = 'pulseup-v2026.4';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -51,6 +51,30 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
+
+  // Device-скрипты: network-first (свежие правки важнее), с офлайн-фолбэком
+  if (url.pathname.endsWith('/device-core.js') ||
+      url.pathname.endsWith('/device-panel.js') ||
+      url.pathname.endsWith('/device-analytics.js')) {
+    event.respondWith(
+      fetch(event.request)
+        .then((response) => {
+          if (response && response.status === 200) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+
+  // Device API никогда не кэшируем
+  if (url.pathname.startsWith('/device/')) {
+    event.respondWith(fetch(event.request));
+    return;
+  }
 
   // Runtime caching for exercise images (assets/ directory)
   if (url.pathname.includes('/assets/') && /\.(jpg|jpeg|png|webp|svg)$/i.test(url.pathname)) {
